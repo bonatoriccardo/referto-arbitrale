@@ -51,76 +51,79 @@ const teamSeg = path => seg(path, [[1, team(1)], [2, team(2)]], 'Squadra');
 const halfSeg = path => seg(path, [[1, '1° tempo'], [2, '2° tempo']], 'Tempo');
 
 const LISTS = {
-  sostTemp: { titolo: 'Sostituzioni temporanee', nuovo: () => ({ squadra: 1, tempo: ui.half }),
+  sostTemp: { titolo: 'Sostituzioni temporanee', add: 'Aggiungi sostituzione temporanea', nuovo: () => ({ squadra: 1, tempo: ui.half }),
     campi: [['nEsce', 'N° esce', 'numeric'], ['esce', 'Giocatore uscito'], ['nEntra', 'N° entra', 'numeric'], ['entra', 'Giocatore entrato'], ['min', 'Minuto', 'numeric'], ['minRientro', 'Minuto rientro', 'numeric']] },
-  sostDef: { titolo: 'Sostituzioni definitive', nuovo: () => ({ squadra: 1, tempo: ui.half }),
+  sostDef: { titolo: 'Sostituzioni definitive', add: 'Aggiungi sostituzione definitiva', nuovo: () => ({ squadra: 1, tempo: ui.half }),
     campi: [['al', 'Minuto', 'numeric'], ['esce', 'N° esce', 'numeric'], ['entra', 'N° entra', 'numeric']] },
-  gialli: { titolo: 'Cartellini gialli', css: 'yellow', nuovo: () => ({ squadra: 1, tempo: ui.half }),
+  gialli: { titolo: 'Cartellini gialli', add: 'Aggiungi giallo', css: 'yellow', nuovo: () => ({ squadra: 1, tempo: ui.half }),
     campi: [['minuto', 'Minuto', 'numeric'], ['maglia', 'N° maglia', 'numeric'], ['cognome', 'Cognome'], ['tessera', 'N° tessera', 'numeric']] },
-  secondiGialli: { titolo: 'Espulsi per 2° giallo', css: 'yellow', nuovo: () => ({ squadra: 1, tempo: ui.half }),
+  secondiGialli: { titolo: 'Espulsi per 2° giallo', add: 'Aggiungi 2° giallo', chip: 'yellow2', css: 'yellow', nuovo: () => ({ squadra: 1, tempo: ui.half }),
     campi: [['minuto', 'Minuto', 'numeric'], ['maglia', 'N° maglia', 'numeric'], ['cognome', 'Cognome'], ['tessera', 'N° tessera', 'numeric']] },
-  rossi: { titolo: 'Cartellini rossi', css: 'red', nuovo: () => ({ squadra: 1, tempo: ui.half }),
+  rossi: { titolo: 'Cartellini rossi', add: 'Aggiungi rosso', css: 'red', nuovo: () => ({ squadra: 1, tempo: ui.half }),
     campi: [['minuto', 'Minuto', 'numeric'], ['maglia', 'N° maglia', 'numeric'], ['cognome', 'Cognome'], ['tessera', 'N° tessera', 'numeric'], ['motivo', 'Motivo', 'area']] },
-  tesseratiEspulsi: { titolo: 'Tesserati espulsi (non giocatori)', css: 'red', nuovo: () => ({ squadra: 1, tempo: ui.half }),
+  tesseratiEspulsi: { titolo: 'Tesserati espulsi (non giocatori)', add: 'Aggiungi tesserato espulso', css: 'red', nuovo: () => ({ squadra: 1, tempo: ui.half }),
     campi: [['minuto', 'Minuto', 'numeric'], ['nome', 'Cognome e nome'], ['tessera', 'N° tessera', 'numeric'], ['motivo', 'Motivo', 'area']] },
 };
 function list(key) {
   const L = LISTS[key];
   const items = S[key].map((e, i) => `<div class="item ${L.css || ''}">
-      <div class="head"><span>${i + 1}.</span><button type="button" class="btn small danger" data-act="del" data-list="${key}" data-i="${i}">Elimina</button></div>
+      <div class="head"><span>N. ${i + 1}</span><button type="button" class="link danger" data-act="del" data-list="${key}" data-i="${i}">Elimina</button></div>
       <div class="grid">${teamSeg(`${key}.${i}.squadra`)}${halfSeg(`${key}.${i}.tempo`)}</div>
       <div class="grid">${L.campi.map(([k, l, m]) => field(l, `${key}.${i}.${k}`, m === 'area' ? { type: 'area', wide: true } : { mode: m })).join('')}</div>
     </div>`).join('');
-  return `<h2>${L.titolo}</h2><div class="list">${items || '<div class="empty">Nessuna.</div>'}</div>
-    <button type="button" class="btn" data-act="add" data-list="${key}">Aggiungi</button>`;
+  const chip = L.css ? `<span class="chip ${L.chip || L.css}" aria-hidden="true"></span>` : '';
+  return `<section class="panel"><h2>${chip}${L.titolo}${S[key].length ? ` <span class="count">${S[key].length}</span>` : ''}</h2>
+    <div class="list">${items}</div>
+    <button type="button" class="btn add" data-act="add" data-list="${key}">+ ${L.add}</button></section>`;
 }
 
 // ---------- passi
 const VIEWS = {
   io: () => `<h1>I tuoi dati</h1><p class="hint">Li inserisci una volta: restano su questo dispositivo per i prossimi referti.</p>
-    <div class="grid">${field('Nome', 'arbitro.nome', { ac: 'given-name' })}${field('Cognome', 'arbitro.cognome', { ac: 'family-name' })}
+    <section class="panel"><div class="grid">${field('Nome', 'arbitro.nome', { ac: 'given-name' })}${field('Cognome', 'arbitro.cognome', { ac: 'family-name' })}
     ${field('Telefono', 'arbitro.telefono', { type: 'tel', ac: 'tel' })}${field('E-mail', 'arbitro.email', { type: 'email', ac: 'email' })}
     ${field('N° tessera FIR', 'arbitro.tessera', { mode: 'numeric' })}
-    ${field('Comitato', 'arbitro.comitato', { type: 'select', opts: COMITATI.map(c => c.nome), wide: true })}</div>`,
+    ${field('Comitato', 'arbitro.comitato', { type: 'select', opts: COMITATI.map(c => c.nome), wide: true })}</div></section>`,
 
-  gara: () => `<h1>Gara</h1><div class="grid">
+  gara: () => `<h1>Gara</h1><section class="panel"><div class="grid">
     ${field('Data', 'gara.data', { type: 'date' })}${field('Ora', 'gara.ora', { type: 'time' })}
     ${field('Campionato', 'gara.campionato', { list: 'campionati', wide: true })}
     ${field('Squadra di casa', 'gara.casa')}${field('Squadra ospite', 'gara.ospite')}
-    ${field('Località', 'gara.localita')}${field('Campo', 'gara.campo')}</div>
+    ${field('Località', 'gara.localita')}${field('Campo', 'gara.campo')}</div></section>
     <datalist id="campionati">${CAMPIONATI.map(c => `<option value="${esc(c)}">`).join('')}</datalist>
-    <h2>Giudici di linea</h2><div class="grid">
+    <section class="panel"><h2>Giudici di linea</h2><div class="grid">
     ${field('1° giudice di linea', 'team.gdl1.nome')}${field('Tessera', 'team.gdl1.tessera', { mode: 'numeric' })}
-    ${field('2° giudice di linea', 'team.gdl2.nome')}${field('Tessera', 'team.gdl2.tessera', { mode: 'numeric' })}</div>`,
+    ${field('2° giudice di linea', 'team.gdl2.nome')}${field('Tessera', 'team.gdl2.tessera', { mode: 'numeric' })}</div></section>`,
 
   partita: () => {
     const sc = score(S), h = ui.half;
     const add = q => Object.entries(TIPI).map(([tipo, [l, p]]) =>
       `<button type="button" data-act="punto" data-q="${q}" data-tipo="${tipo}" aria-label="Aggiungi ${NOME_BTN[tipo]} a ${team(q)}">${NOME_BTN[tipo]}<small>+${p}</small></button>`).join('');
     const ev = S.punti.map((p, i) => [p, i]).filter(([p]) => p.tempo == h).map(([p, i]) => `<div class="event">
-      <span>${team(p.squadra)}: ${TIPI[p.tipo][0]}</span>
+      <span><b>${NOME_BTN[p.tipo]}</b> ${team(p.squadra)}</span>
       <input data-k="punti.${i}.nota" value="${esc(p.nota)}" inputmode="numeric" placeholder="minuto" aria-label="Nota nella casella del cartellino">
-      <button type="button" class="btn small danger" data-act="del" data-list="punti" data-i="${i}" aria-label="Elimina">Elimina</button></div>`).join('');
+      <button type="button" class="link danger" data-act="del" data-list="punti" data-i="${i}">Elimina</button></div>`).join('');
     return `<h1>Partita</h1>
     <div class="board"><div class="half"><div class="seg" role="group" aria-label="Tempo">
       ${[1, 2].map(t => `<button type="button" data-act="half" data-v="${t}" aria-pressed="${h === t}">${t}° tempo</button>`).join('')}</div></div>
       <div class="teams">${[1, 2].map(q => `<div class="team"><div class="name">${team(q)}</div><div class="pts" aria-live="polite">${sc[q].tot}</div><div class="add">${add(q)}</div></div>`).join('')}</div></div>
-    <p class="hint">Nella casella del cartellino va il minuto (o quello che scrivi). Vuota: viene stampata una X.</p>
-    <div class="list">${ev || `<div class="empty">Nessun punto nel ${h}° tempo.</div>`}</div>
-    <h2>Orari</h2>
+    <section class="panel"><h2>Punti del ${h}° tempo</h2>
+    <p class="hint">Scrivi il minuto: finisce nella casella del cartellino. Se la lasci vuota viene stampata una X.</p>
+    <div class="events">${ev || '<div class="empty">Tocca Meta, Trasf., Punizione o Drop sul tabellone.</div>'}</div></section>
+    <section class="panel"><h2>Orari</h2>
     <div class="grid">${field('Inizio 1° tempo', 'tempi.0.inizio', { type: 'time' })}${field('Fine 1° tempo', 'tempi.0.fine', { type: 'time' })}
-    ${field('Inizio 2° tempo', 'tempi.1.inizio', { type: 'time' })}${field('Fine 2° tempo', 'tempi.1.fine', { type: 'time' })}</div>
-    ${list('sostTemp')}${list('sostDef')}
-    <h2>Fine gara</h2><div class="grid">${field('Ho lasciato il campo alle ore', 'uscitaCampo', { type: 'time' })}</div>`;
+    ${field('Inizio 2° tempo', 'tempi.1.inizio', { type: 'time' })}${field('Fine 2° tempo', 'tempi.1.fine', { type: 'time' })}
+    ${field('Ho lasciato il campo alle ore', 'uscitaCampo', { type: 'time', wide: true })}</div></section>
+    ${list('sostTemp')}${list('sostDef')}`;
   },
 
-  provv: () => `<h1>Provvedimenti</h1><p class="hint">Vanno nel MOD C / C1 e, gialli e rossi, anche nel cartellino.</p>
+  provv: () => `<h1>Provvedimenti</h1><p class="hint">Finiscono nel MOD C / C1 e, gialli e rossi, anche nel cartellino.</p>
     ${list('gialli')}${list('secondiGialli')}${list('rossi')}${list('tesseratiEspulsi')}`,
 
   modd: () => {
     const q = (t, path, opts) => `<div class="q"><span class="t">${t}</span>${seg(path, opts.map(o => (Array.isArray(o) ? o : [o, o])), t)}</div>`;
     const inc = S.modD.incidenti || [];
-    return `<h1>MOD D</h1>
+    return `<h1>MOD D</h1><section class="panel">
     ${q('Il medico era presente al campo?', 'modD.medico', ['SI', 'NO'])}
     ${q('Gli accompagnatori erano entrambi presenti?', 'modD.accompagnatori', ['SI', 'NO'])}
     ${q('Comportamento del dirigente addetto all\'arbitro', 'modD.dirigente', ['Normale', 'Censurabile'])}
@@ -129,9 +132,9 @@ const VIEWS = {
     ${q('Rilievi su terreno e spogliatoi?', 'modD.rilievi', ['NO', 'SI'])}
     ${q('Infortuni?', 'modD.infortuni', ['NO', 'SI'])}
     <div class="q"><span class="t">Incidenti avvenuti</span><div class="seg" role="group" aria-label="Incidenti">${[['prima', 'Prima'], ['durante', 'Durante'], ['dopo', 'Dopo']].map(([v, l]) =>
-      `<button type="button" data-act="inc" data-v="${v}" aria-pressed="${inc.includes(v)}">${l}</button>`).join('')}</div></div>
-    <h2>Descrizione</h2><p class="hint">Descrivi nell'ordine quanto segnalato sopra.</p>
-    <div class="grid">${field('Descrizione', 'modD.descrizione', { type: 'area', wide: true })}</div>`;
+      `<button type="button" data-act="inc" data-v="${v}" aria-pressed="${inc.includes(v)}">${l}</button>`).join('')}</div></div></section>
+    <section class="panel"><h2>Descrizione</h2><p class="hint">Descrivi nell'ordine quanto segnalato sopra.</p>
+    <textarea data-k="modD.descrizione" aria-label="Descrizione" rows="8">${esc(S.modD.descrizione)}</textarea></section>`;
   },
 
   allegati: async () => {
@@ -140,14 +143,15 @@ const VIEWS = {
     const thumb = a => {
       const img = a.tipo === 'application/pdf' ? '<span class="pdf">PDF</span>' : `<img alt="" src="${URL.createObjectURL(new Blob([a.bytes], { type: a.tipo }))}">`;
       return `<div class="thumb">${img}<span class="n">${esc(a.nome)}</span>
-        <button type="button" class="btn small" data-act="att-up" data-id="${a.id}" aria-label="Sposta prima">Su</button>
-        <button type="button" class="btn small danger" data-act="att-del" data-id="${a.id}">Elimina</button></div>`;
+        <button type="button" class="link" data-act="att-up" data-id="${a.id}" aria-label="Sposta prima">Su</button>
+        <button type="button" class="link danger" data-act="att-del" data-id="${a.id}">Elimina</button></div>`;
     };
     return `<h1>Allegati</h1><p class="hint">Fotografa i documenti cartacei: finiscono nello stesso PDF del referto, nell'ordine dei fogli.</p>
-    <label class="row"><input type="checkbox" data-act="scan" ${ui.scan ? 'checked' : ''} style="width:auto;min-height:0"> Effetto scansione (bianco e nero, più leggibile)</label>
-    ${Object.entries(att.CATEGORIE).map(([k, l]) => `<h2>${l}</h2><div class="thumbs">${by[k].map(thumb).join('') || '<div class="empty">Nessun allegato.</div>'}</div>
-      <div class="row"><label class="btn">Scatta foto<input type="file" accept="image/*" capture="environment" data-att="${k}" hidden></label>
-      <label class="btn">Carica file<input type="file" accept="image/*,application/pdf" multiple data-att="${k}" hidden></label></div>`).join('')}`;
+    <label class="check"><input type="checkbox" data-act="scan" ${ui.scan ? 'checked' : ''}> Effetto scansione: bianco e nero, più leggibile</label>
+    ${Object.entries(att.CATEGORIE).map(([k, l]) => `<section class="panel"><h2>${l}${by[k].length ? ` <span class="count">${by[k].length}</span>` : ''}</h2>
+      <div class="thumbs">${by[k].map(thumb).join('')}</div>
+      <div class="row"><label class="btn primary">Scatta foto<input type="file" accept="image/*" capture="environment" data-att="${k}" hidden></label>
+      <label class="btn">Carica file<input type="file" accept="image/*,application/pdf" multiple data-att="${k}" hidden></label></div></section>`).join('')}`;
   },
 
   invio: async () => {
@@ -160,12 +164,13 @@ const VIEWS = {
     return `<h1>Invio</h1>
     ${err.length ? `<div class="alert err">Da correggere prima di creare il PDF:<ul>${err.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
     ${lunghi.length ? `<div class="alert">Testo troppo lungo per il modulo, verrà tagliato in: ${esc(lunghi.map(k => k.replace('!', ' cella ')).join(', '))}. Accorcialo (es. nomi squadra abbreviati).</div>` : ''}
-    <div class="q"><span class="t">Presenza di modello "concussion"</span>${seg('mail.concussion', [[false, 'No'], [true, 'Sì']], 'Concussion')}</div>
-    <div class="grid">${field('Note per la federazione', 'mail.note', { type: 'area', wide: true })}</div>
-    <h2>Fogli consegnati a parte</h2><p class="hint">Solo se non li hai allegati qui: vengono contati nel numero di fogli.</p>
+    <section class="panel"><div class="q"><span class="t">Presenza di modello "concussion"</span>${seg('mail.concussion', [[false, 'No'], [true, 'Sì']], 'Concussion')}</div>
+    <div class="grid">${field('Note per la federazione', 'mail.note', { type: 'area', wide: true })}</div></section>
+    <section class="panel"><h2>Fogli consegnati a parte</h2><p class="hint">Solo se non li hai allegati qui: vengono contati nel numero di fogli.</p>
     <div class="grid">${[['B', 'MOD B'], ['DAA', 'D integrativo'], ['DAE', 'DAE'], ['DOC', 'Altri doc.']].map(([k, l]) => field(l, `mail.extra.${k}`, { type: 'number', mode: 'numeric' })).join('')}</div>
-    <p class="hint">Totale fogli del referto: ${toCells(S)['Mail!J13']}</p>
-    <div class="row" style="margin-top:16px"><button type="button" class="btn primary" data-act="pdf" ${err.length ? 'disabled' : ''}>Crea PDF</button></div>
+    </section>
+    <div class="final"><div><span class="big">${toCells(S)['Mail!J13']}</span> fogli nel referto</div>
+    <button type="button" class="btn primary" data-act="pdf" ${err.length ? 'disabled' : ''}>Crea PDF</button></div>
     ${ui.msg ? `<div class="alert ${ui.msgErr ? 'err' : ''}">${esc(ui.msg)}</div>` : ''}
     ${pdf ? `<div class="row" style="margin-top:12px">
       <a class="btn" href="${pdf.url}" target="_blank" rel="noopener">Anteprima</a>
@@ -203,24 +208,43 @@ async function buildPdf() {
   ui.msgErr = file.size > 15e6;
 }
 
+// Campo da rugby stilizzato per lo storico vuoto.
+const PITCH = `<svg viewBox="0 0 240 140" role="img" aria-label="Campo da rugby"><rect width="240" height="140" rx="10" fill="var(--pitch)"/>
+  ${[0, 1, 2, 3, 4, 5].map(i => `<rect x="${i * 40}" width="20" height="140" fill="#fff" opacity=".05"/>`).join('')}
+  <g stroke="#fff" stroke-width="2" fill="none" opacity=".85"><rect x="14" y="12" width="212" height="116"/><line x1="34" y1="12" x2="34" y2="128"/><line x1="206" y1="12" x2="206" y2="128"/><line x1="120" y1="12" x2="120" y2="128"/>
+  <line x1="78" y1="12" x2="78" y2="128" stroke-dasharray="6 6"/><line x1="162" y1="12" x2="162" y2="128" stroke-dasharray="6 6"/></g>
+  <g stroke="#fff" stroke-width="3"><line x1="26" y1="56" x2="26" y2="84"/><line x1="214" y1="56" x2="214" y2="84"/></g>
+  <rect x="150" y="44" width="22" height="30" rx="3" fill="var(--yellow)" transform="rotate(12 161 59)"/></svg>`;
+
+const DONE = {
+  io: () => S.arbitro.cognome && S.arbitro.comitato,
+  gara: () => S.gara.casa && S.gara.ospite && S.gara.data,
+  partita: () => S.tempi[1].fine,
+  provv: () => false,
+  modd: () => ['medico', 'accompagnatori', 'dirigente', 'pubblico', 'ordine', 'rilievi', 'infortuni'].every(k => S.modD[k]),
+  allegati: () => false,
+  invio: () => S.inviato,
+};
+
 // ---------- home
 function home() {
   const items = store.listReports();
   const fmt = d => (d ? d.split('-').reverse().join('/') : 'senza data');
-  return `<h1>I tuoi referti</h1>
-    <div class="row" style="margin-bottom:16px"><button type="button" class="btn primary" data-act="new">Nuovo referto</button></div>
+  return `<div class="homehead"><h1>I tuoi referti</h1><button type="button" class="btn primary" data-act="new">+ Nuovo referto</button></div>
     ${store.available() ? '' : '<div class="alert err">Questo browser non permette di salvare: lo storico non verrà conservato.</div>'}
-    <div class="cards">${items.map(r => `<div class="card">
-      <span class="m">${esc(r.casa || 'Casa')} – ${esc(r.ospite || 'Ospite')}</span>
-      <span class="score">${esc(r.punteggio)}</span>
-      <span class="s">${esc(fmt(r.data))} ${esc(r.campionato || '')}<span class="tag ${r.stato === 'inviato' ? 'sent' : ''}">${esc(r.stato)}</span></span>
-      <div class="acts"><button type="button" class="btn small" data-act="open" data-id="${esc(r.id)}">Apri</button>
-        <button type="button" class="btn small" data-act="dup" data-id="${esc(r.id)}">Duplica</button>
-        <button type="button" class="btn small danger" data-act="rm" data-id="${esc(r.id)}">Elimina</button></div></div>`).join('')
-      || '<div class="empty">Ancora nessun referto. Inizia dal primo: i tuoi dati di arbitro li inserisci una volta sola.</div>'}</div>
-    <h2>Backup</h2><p class="hint">Per passare i referti su un altro telefono o PC (gli allegati non sono inclusi).</p>
+    <div class="cards">${items.map(r => `<article class="card">
+      <button type="button" class="open" data-act="open" data-id="${esc(r.id)}">
+        <span class="teams"><span>${esc(r.casa || 'Casa')}</span><span>${esc(r.ospite || 'Ospite')}</span></span>
+        <span class="score">${esc(r.punteggio).replace(' - ', '<i>–</i>')}</span>
+        <span class="s">${esc(fmt(r.data))}${r.campionato ? ` · ${esc(r.campionato)}` : ''}</span>
+        <span class="tag ${r.stato === 'inviato' ? 'sent' : ''}">${r.stato === 'inviato' ? 'Inviato' : 'Bozza'}</span>
+      </button>
+      <div class="acts"><button type="button" class="link" data-act="dup" data-id="${esc(r.id)}">Duplica per la prossima gara</button>
+        <button type="button" class="link danger" data-act="rm" data-id="${esc(r.id)}">Elimina</button></div></article>`).join('')
+      || `<div class="emptyhome">${PITCH}<p><b>Nessun referto ancora.</b><br>Tocca "Nuovo referto": i tuoi dati di arbitro li inserisci una volta sola.</p></div>`}</div>
+    <section class="panel quiet"><h2>Backup</h2><p class="hint">Per passare i referti su un altro telefono o PC (gli allegati non sono inclusi).</p>
     <div class="row"><button type="button" class="btn" data-act="export">Esporta backup</button>
-      <label class="btn">Importa backup<input type="file" accept="application/json,.json" data-act="import" hidden></label></div>
+      <label class="btn">Importa backup<input type="file" accept="application/json,.json" data-act="import" hidden></label></div></section>
     ${ui.msg ? `<div class="alert">${esc(ui.msg)}</div>` : ''}`;
 }
 
@@ -231,9 +255,13 @@ async function render() {
   const html = ui.view === 'home' ? home() : await VIEWS[STEPS[ui.step][0]]();
   if (my !== seq) return;
   $('#main').innerHTML = html;
-  $('#steps').innerHTML = ui.view === 'home' ? '' : STEPS.map(([, l], i) => `<button type="button" data-act="step" data-i="${i}" ${i === ui.step ? 'aria-current="step"' : ''}>${i + 1}. ${l}</button>`).join('');
-  $('#nav').innerHTML = ui.view === 'home' ? '' : `<button type="button" class="btn" data-act="prev">${ui.step ? 'Indietro' : 'Storico'}</button>
-    ${ui.step < STEPS.length - 1 ? '<button type="button" class="btn primary" data-act="next">Avanti</button>' : ''}`;
+  const edit = ui.view !== 'home';
+  const sc = edit && score(S);
+  $('#ctx').innerHTML = edit ? `<span class="m">${team(1)} <b>${sc[1].tot}–${sc[2].tot}</b> ${team(2)}</span>` : '';
+  $('#steps').innerHTML = edit ? STEPS.map(([k, l], i) => `<button type="button" data-act="step" data-i="${i}" ${i === ui.step ? 'aria-current="step"' : ''} class="${DONE[k]() ? 'done' : ''}"><span class="n">${DONE[k]() ? '✓' : i + 1}</span>${l}</button>`).join('') : '';
+  $('#nav').innerHTML = edit ? `<button type="button" class="btn" data-act="prev">${ui.step ? 'Indietro' : 'Storico'}</button>
+    ${ui.step < STEPS.length - 1 ? `<button type="button" class="btn primary" data-act="next">Avanti: ${STEPS[ui.step + 1][1]}</button>` : ''}` : '';
+  $('#steps [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
 }
 const go = step => { ui.step = step; ui.msg = ''; render(); scrollTo(0, 0); };
 

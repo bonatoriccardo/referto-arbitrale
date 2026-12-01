@@ -63,5 +63,5 @@ const card = await page.textContent('.card');
 await shot('7-storico');
 await browser.close();
 if (errors.length) { console.error('Errori JS:', errors); process.exit(1); }
-if (!/Rugby Casa/.test(card) || !/7 - 3/.test(card)) { console.error('Storico errato:', card); process.exit(1); }
+if (!/Rugby Casa/.test(card) || !/7\s*[–-]\s*3/.test(card)) { console.error('Storico errato:', card); process.exit(1); }
 console.log('E2E OK');

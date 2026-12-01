@@ -1,5 +1,5 @@
 // Offline: tutti i file dell'app in cache alla prima visita. Cambia VERSION a ogni rilascio.
-const VERSION = 'referto-v2';
+const VERSION = 'referto-v3';
 const FILES = ['./', 'index.html', 'src/style.css', 'src/app.js', 'src/cells.js', 'src/data.js', 'src/pdf.js', 'src/store.js', 'src/allegati.js',
   'src/fields.json', 'template/referto-vuoto.pdf', 'vendor/pdf-lib.esm.min.js', 'vendor/fontkit.umd.min.js', 'fonts/tahoma.ttf', 'fonts/tahomabd.ttf', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 
