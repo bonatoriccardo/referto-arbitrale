@@ -14,7 +14,11 @@ node tools/e2e.mjs /tmp   # prova completa nel browser (Playwright)
 node tools/e2e-drive.mjs /tmp   # sincronizzazione tra due telefoni, con Google finto
 ```
 
-## Carattere
+## Grafica
+
+Stessa identità dell'app Quiz Arbitri (repo `quiz-arbitri-veneto`, SOP 02): navy `#002060`, blu FIR `#025FA8`, oro `#9F8946` come unico accento; Barlow e Barlow Condensed in `fonts/` (licenza OFL); logo FIR in `brand/`.
+
+## Carattere del PDF
 
 Il modulo Excel usa Tahoma. `fonts/` contiene il clone libero di Wine (licenza LGPL-2.1+), usato sia per scrivere i dati nel PDF sia, installato in `~/.fonts`, per generare il PDF vuoto con LibreOffice.
 

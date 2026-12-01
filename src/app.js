@@ -214,13 +214,7 @@ async function buildPdf() {
   ui.msgErr = file.size > 15e6;
 }
 
-// Campo da rugby stilizzato per lo storico vuoto.
-const PITCH = `<svg viewBox="0 0 240 140" role="img" aria-label="Campo da rugby"><rect width="240" height="140" rx="10" fill="var(--pitch)"/>
-  ${[0, 1, 2, 3, 4, 5].map(i => `<rect x="${i * 40}" width="20" height="140" fill="#fff" opacity=".05"/>`).join('')}
-  <g stroke="#fff" stroke-width="2" fill="none" opacity=".85"><rect x="14" y="12" width="212" height="116"/><line x1="34" y1="12" x2="34" y2="128"/><line x1="206" y1="12" x2="206" y2="128"/><line x1="120" y1="12" x2="120" y2="128"/>
-  <line x1="78" y1="12" x2="78" y2="128" stroke-dasharray="6 6"/><line x1="162" y1="12" x2="162" y2="128" stroke-dasharray="6 6"/></g>
-  <g stroke="#fff" stroke-width="3"><line x1="26" y1="56" x2="26" y2="84"/><line x1="214" y1="56" x2="214" y2="84"/></g>
-  <rect x="150" y="44" width="22" height="30" rx="3" fill="var(--yellow)" transform="rotate(12 161 59)"/></svg>`;
+const PITCH = '<img src="brand/fir-logo-colore.png" alt="" width="88" height="101">';
 
 const DONE = {
   io: () => S.arbitro.cognome && S.arbitro.comitato,
