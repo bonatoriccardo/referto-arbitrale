@@ -11,7 +11,7 @@ const get = (o, path) => path.split('.').reduce((x, k) => x?.[k], o);
 function set(o, path, v) { const ks = path.split('.'); const last = ks.pop(); ks.reduce((x, k) => (x[k] ??= {}), o)[last] = v; }
 
 const NOME_BTN = { meta: 'Meta', trasf: 'Trasf.', puniz: 'Punizione', drop: 'Drop' };
-const STEPS = [['io', 'Arbitro'], ['gara', 'Gara'], ['partita', 'Partita'], ['provv', 'Provvedimenti'], ['modd', 'MOD D'], ['allegati', 'Allegati'], ['invio', 'Invio']];
+const STEPS = [['io', 'Arbitro'], ['gara', 'Gara'], ['partita', 'Partita'], ['sost', 'Sostituzioni'], ['provv', 'Provvedimenti'], ['modd', 'MOD D'], ['allegati', 'Allegati'], ['invio', 'Invio']];
 const ui = { view: 'home', step: 0, half: 1, scan: true, pdf: null, msg: '' };
 let S = null;
 
@@ -118,9 +118,11 @@ const VIEWS = {
     <section class="panel"><h2>Orari</h2>
     <div class="grid">${field('Inizio 1° tempo', 'tempi.0.inizio', { type: 'time' })}${field('Fine 1° tempo', 'tempi.0.fine', { type: 'time' })}
     ${field('Inizio 2° tempo', 'tempi.1.inizio', { type: 'time' })}${field('Fine 2° tempo', 'tempi.1.fine', { type: 'time' })}
-    ${field('Ho lasciato il campo alle ore', 'uscitaCampo', { type: 'time', wide: true })}</div></section>
-    ${list('sostTemp')}${list('sostDef')}`;
+    ${field('Ho lasciato il campo alle ore', 'uscitaCampo', { type: 'time', wide: true })}</div></section>`;
   },
+
+  sost: () => `<h1>Sostituzioni</h1><p class="hint">Le temporanee finiscono nel MOD A e nel cartellino (uscita e rientro); le definitive nel cartellino.</p>
+    ${list('sostTemp')}${list('sostDef')}`,
 
   provv: () => `<h1>Provvedimenti</h1><p class="hint">Finiscono nel MOD C / C1 e, gialli e rossi, anche nel cartellino.</p>
     ${list('gialli')}${list('secondiGialli')}${list('rossi')}${list('tesseratiEspulsi')}`,
@@ -221,6 +223,7 @@ const DONE = {
   io: () => S.arbitro.cognome && S.arbitro.comitato,
   gara: () => S.gara.casa && S.gara.ospite && S.gara.data,
   partita: () => S.tempi[1].fine,
+  sost: () => S.sostTemp.length + S.sostDef.length > 0,
   provv: () => ['gialli', 'secondiGialli', 'rossi', 'tesseratiEspulsi'].some(k => S[k].length),
   modd: () => ['medico', 'accompagnatori', 'dirigente', 'pubblico', 'ordine', 'rilievi', 'infortuni'].every(k => S.modD[k]),
   allegati: () => ui.nAtt > 0 || Object.values(S.mail.extra || {}).some(v => +v > 0), // foto/PDF caricati o fogli consegnati a parte
