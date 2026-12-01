@@ -52,21 +52,19 @@ const teamSeg = path => seg(path, [[1, team(1)], [2, team(2)]], 'Squadra');
 const halfSeg = (path, label = 'Tempo') => seg(path, [[1, '1° tempo'], [2, '2° tempo']], label);
 
 const LISTS = {
-  sostTemp: { titolo: 'Sostituzioni temporanee', add: 'Aggiungi sostituzione temporanea', nuovo: () => ({ squadra: 1, tempo: ui.half, tempoRientro: ui.half }),
-    form: p => `<div class="grid">${teamSeg(`${p}.squadra`)}</div>
-      <div class="who"><span class="lab">Esce</span>${field('N°', `${p}.nEsce`, { mode: 'numeric' })}${field('Cognome', `${p}.esce`)}</div>
+  sostTemp: { titolo: 'Sostituzioni temporanee', breve: 'Temporanee', add: 'Aggiungi sostituzione temporanea', nuovo: () => ({ squadra: 1, tempo: ui.half, tempoRientro: ui.half }),
+    form: p => `<div class="who"><span class="lab">Esce</span>${field('N°', `${p}.nEsce`, { mode: 'numeric' })}${field('Cognome', `${p}.esce`)}</div>
       <div class="who"><span class="lab">Entra</span>${field('N°', `${p}.nEntra`, { mode: 'numeric' })}${field('Cognome', `${p}.entra`)}</div>
       <div class="when"><span class="lab">Uscita</span>${halfSeg(`${p}.tempo`, 'Tempo uscita')}${field('Minuto', `${p}.min`, { mode: 'numeric' })}</div>
       <div class="when"><span class="lab">Rientro</span>${halfSeg(`${p}.tempoRientro`, 'Tempo rientro')}${field('Minuto', `${p}.minRientro`, { mode: 'numeric', ph: 'non rientrato' })}</div>`,
-    riga: e => [`${team(e.squadra)}: esce ${[e.nEsce || '?', e.esce].filter(Boolean).join(' ')}, entra ${[e.nEntra || '?', e.entra].filter(Boolean).join(' ')}`,
+    riga: e => [`esce ${[e.nEsce || '?', e.esce].filter(Boolean).join(' ')}, entra ${[e.nEntra || '?', e.entra].filter(Boolean).join(' ')}`,
       `uscita ${e.tempo}°/${e.min || '?'} · ${e.minRientro ? `rientro ${e.tempoRientro ?? e.tempo}°/${e.minRientro}` : 'non rientrato'}`],
     manca: e => !e.nEsce || !e.nEntra || !e.min },
-  sostDef: { titolo: 'Sostituzioni definitive', add: 'Aggiungi sostituzione definitiva', nuovo: () => ({ squadra: 1, tempo: ui.half }),
-    form: p => `<div class="grid">${teamSeg(`${p}.squadra`)}</div>
-      <div class="when"><span class="lab">Quando</span>${halfSeg(`${p}.tempo`)}${field('Minuto', `${p}.al`, { mode: 'numeric' })}</div>
+  sostDef: { titolo: 'Sostituzioni definitive', breve: 'Definitive', add: 'Aggiungi sostituzione definitiva', nuovo: () => ({ squadra: 1, tempo: ui.half }),
+    form: p => `<div class="when"><span class="lab">Quando</span>${halfSeg(`${p}.tempo`)}${field('Minuto', `${p}.al`, { mode: 'numeric' })}</div>
       <div class="who2"><span class="lab">Esce</span><span class="lab">Entra</span>
       ${field('N° maglia', `${p}.esce`, { mode: 'numeric' })}${field('N° maglia', `${p}.entra`, { mode: 'numeric' })}</div>`,
-    riga: e => [`${team(e.squadra)}: esce ${e.esce || '?'}, entra ${e.entra || '?'}`, `${e.tempo}°/${e.al || '?'}`],
+    riga: e => [`esce ${e.esce || '?'}, entra ${e.entra || '?'}`, `${e.tempo}°/${e.al || '?'}`],
     manca: e => !e.esce || !e.entra || !e.al },
   gialli: { titolo: 'Cartellini gialli', add: 'Aggiungi giallo', css: 'yellow', nuovo: () => ({ squadra: 1, tempo: ui.half }),
     campi: [['minuto', 'Minuto', 'numeric'], ['maglia', 'N° maglia', 'numeric'], ['cognome', 'Cognome'], ['tessera', 'N° tessera', 'numeric']] },
@@ -77,23 +75,24 @@ const LISTS = {
   tesseratiEspulsi: { titolo: 'Tesserati espulsi (non giocatori)', add: 'Aggiungi tesserato espulso', css: 'red', nuovo: () => ({ squadra: 1, tempo: ui.half }),
     campi: [['minuto', 'Minuto', 'numeric'], ['nome', 'Cognome e nome'], ['tessera', 'N° tessera', 'numeric'], ['motivo', 'Motivo', 'area']] },
 };
-function list(key) {
+function list(key, q) {
   const L = LISTS[key];
   if (key === 'sostTemp') S[key].forEach(e => { e.tempoRientro ??= e.tempo; }); // referti salvati prima del campo
   const aperto = i => !L.form || (ui.aperto?.list === key && ui.aperto.i === i);
-  const items = S[key].map((e, i) => !aperto(i)
-    ? `<div class="item riga"><button type="button" class="sum" data-act="apri" data-list="${key}" data-i="${i}"><span class="n">${i + 1}</span>
+  const mie = S[key].map((e, i) => [e, i]).filter(([e]) => !q || e.squadra == q);
+  const items = mie.map(([e, i], n) => !aperto(i)
+    ? `<div class="item riga"><button type="button" class="sum" data-act="apri" data-list="${key}" data-i="${i}"><span class="n">${n + 1}</span>
         <span><b>${esc(L.riga(e)[0])}</b><small>${esc(L.riga(e)[1])}</small></span>${L.manca(e) ? '<span class="tag manca">Da completare</span>' : ''}</button></div>`
     : `<div class="item ${L.css || ''} ${L.form ? 'aperto' : ''}">
-      <div class="head"><span>N. ${i + 1}</span><button type="button" class="link danger" data-act="del" data-list="${key}" data-i="${i}">Elimina</button></div>
+      <div class="head"><span>N. ${n + 1}</span><button type="button" class="link danger" data-act="del" data-list="${key}" data-i="${i}">Elimina</button></div>
       ${L.form ? `${L.form(`${key}.${i}`)}<button type="button" class="btn primary" data-act="chiudi">Fatto</button>`
       : `<div class="grid">${teamSeg(`${key}.${i}.squadra`)}${halfSeg(`${key}.${i}.tempo`)}</div>
       <div class="grid">${L.campi.map(([k, l, m]) => field(l, `${key}.${i}.${k}`, m === 'area' ? { type: 'area', wide: true } : { mode: m })).join('')}</div>`}
     </div>`).join('');
   const chip = L.css ? `<span class="chip ${L.chip || L.css}" aria-hidden="true"></span>` : '';
-  return `<section class="panel"><h2>${chip}${L.titolo}${S[key].length ? ` <span class="count">${S[key].length}</span>` : ''}</h2>
+  return `<section class="panel"><h2>${chip}${q ? L.breve : L.titolo}${mie.length ? ` <span class="count">${mie.length}</span>` : ''}</h2>
     <div class="list">${items}</div>
-    <button type="button" class="btn add" data-act="add" data-list="${key}">+ ${L.add}</button></section>`;
+    <button type="button" class="btn add" data-act="add" data-list="${key}" ${q ? `data-q="${q}"` : ''}>+ ${L.add}</button></section>`;
 }
 
 // ---------- passi
@@ -136,7 +135,7 @@ const VIEWS = {
   },
 
   sost: () => `<h1>Sostituzioni</h1><p class="hint">Le temporanee finiscono nel MOD A e nel cartellino (uscita e rientro); le definitive nel cartellino.</p>
-    ${list('sostTemp')}${list('sostDef')}`,
+    ${[1, 2].map(q => `<div class="squadra"><div class="sqhead">${team(q)}</div>${list('sostTemp', q)}${list('sostDef', q)}</div>`).join('')}`,
 
   provv: () => `<h1>Provvedimenti</h1><p class="hint">Finiscono nel MOD C / C1 e, gialli e rossi, anche nel cartellino.</p>
     ${list('gialli')}${list('secondiGialli')}${list('rossi')}${list('tesseratiEspulsi')}`,
@@ -361,7 +360,7 @@ document.addEventListener('click', async e => {
       changed(true); break;
     }
     case 'inc': { const l = S.modD.incidenti ||= []; l.includes(d.v) ? l.splice(l.indexOf(d.v), 1) : l.push(d.v); changed(true); break; }
-    case 'add': S[d.list].push(LISTS[d.list].nuovo()); ui.aperto = { list: d.list, i: S[d.list].length - 1 }; changed(true); break;
+    case 'add': S[d.list].push({ ...LISTS[d.list].nuovo(), ...(d.q && { squadra: +d.q }) }); ui.aperto = { list: d.list, i: S[d.list].length - 1 }; changed(true); break;
     case 'del': S[d.list].splice(+d.i, 1); ui.aperto = null; changed(true); break;
     case 'apri': ui.aperto = { list: d.list, i: +d.i }; render(); break;
     case 'chiudi': ui.aperto = null; render(); break;
