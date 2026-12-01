@@ -74,3 +74,17 @@ test('import scarta referti malformati e forza id = chiave', () => {
   assert.equal(store.getReport('c').id, 'c');
   assert.doesNotThrow(() => store.listReports());
 });
+
+test('un referto eliminato non ricompare importando un backup più vecchio', () => {
+  const id = store.saveReport(esempio());
+  const backup = store.exportBackup();
+  store.deleteReport(id);
+  assert.deepEqual(store.importBackup(backup), { aggiunti: 0, aggiornati: 0 });
+  assert.deepEqual(store.listReports(), []);
+  // e l'eliminazione viaggia nel backup verso l'altro dispositivo
+  const dopo = store.exportBackup();
+  globalThis.localStorage = memoria();
+  store.importBackup(backup);
+  store.importBackup(dopo);
+  assert.deepEqual(store.listReports(), []);
+});

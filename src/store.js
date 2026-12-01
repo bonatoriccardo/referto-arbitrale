@@ -6,8 +6,11 @@ const KEY = 'referti.v1';
 export const uid = () => globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2);
 
 function read() {
-  try { return JSON.parse(globalThis.localStorage.getItem(KEY)) || { profilo: null, referti: {} }; }
-  catch { return { profilo: null, referti: {} }; }
+  let db;
+  try { db = JSON.parse(globalThis.localStorage.getItem(KEY)); } catch { /* storico illeggibile: si riparte vuoti */ }
+  db ||= { profilo: null, referti: {} };
+  db.eliminati ||= {}; // id -> data eliminazione, perché la sincronizzazione non faccia ricomparire i referti eliminati
+  return db;
 }
 function write(db) {
   try { globalThis.localStorage.setItem(KEY, JSON.stringify(db)); return true; } catch { return false; }
@@ -38,7 +41,7 @@ export function saveReport(state) {
   return r.id;
 }
 
-export function deleteReport(id) { const db = read(); delete db.referti[id]; write(db); }
+export function deleteReport(id) { const db = read(); delete db.referti[id]; db.eliminati[id] = new Date().toISOString(); write(db); }
 
 export function markSent(id) {
   const db = read();
@@ -63,7 +66,13 @@ export function importBackup(text) {
   if (!data || typeof data.referti !== 'object') throw new Error('File di backup non valido');
   const db = read();
   let aggiunti = 0, aggiornati = 0;
+  for (const [id, quando] of Object.entries(data.eliminati || {})) {
+    if (typeof quando !== 'string') continue;
+    if (quando > (db.eliminati[id] || '')) db.eliminati[id] = quando;
+    if (db.referti[id] && (db.referti[id].aggiornato || '') <= quando) delete db.referti[id];
+  }
   for (const [id, r] of Object.entries(data.referti)) {
+    if (db.eliminati[id] && (r?.aggiornato || '') <= db.eliminati[id]) continue; // eliminato dopo l'ultima modifica
     if (!r || typeof r !== 'object' || !r.gara || typeof r.gara !== 'object') continue; // voce malformata: non deve rompere lo storico
     r.id = id;
     const cur = db.referti[id];

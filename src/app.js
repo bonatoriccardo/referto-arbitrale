@@ -3,6 +3,7 @@ import { COMITATI, CAMPIONATI } from './data.js';
 import { renderPdf, countPages, fileName, overflowFields, useFonts } from './pdf.js';
 import * as store from './store.js';
 import * as att from './allegati.js';
+import * as drive from './drive.js';
 
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -176,6 +177,7 @@ const VIEWS = {
       <a class="btn" href="${pdf.url}" target="_blank" rel="noopener">Anteprima</a>
       <a class="btn" href="${pdf.url}" download="${esc(pdf.name)}">Scarica</a>
       ${navigator.canShare?.({ files: [pdf.file] }) ? '<button type="button" class="btn primary" data-act="share">Condividi</button>' : ''}
+      ${drive.linked() ? '<button type="button" class="btn" data-act="drive-pdf">Salva su Google Drive</button>' : ''}
       ${com ? `<a class="btn" href="mailto:${esc(com.email)}?subject=${encodeURIComponent(`Referto ${toCells(S)['Mail!C17']} del ${toCells(S)['Mail!J15']}`)}&body=${encodeURIComponent('In allegato il referto della gara.')}">E-mail al comitato</a>` : ''}
       </div>
       <div class="row" style="margin-top:12px">${S.inviato ? '<span class="tag sent">Inviato</span> <button type="button" class="btn small danger" data-act="free">Elimina gli allegati per liberare spazio</button>'
@@ -242,10 +244,15 @@ function home() {
       <div class="acts"><button type="button" class="link" data-act="dup" data-id="${esc(r.id)}">Duplica per la prossima gara</button>
         <button type="button" class="link danger" data-act="rm" data-id="${esc(r.id)}">Elimina</button></div></article>`).join('')
       || `<div class="emptyhome">${PITCH}<p><b>Nessun referto ancora.</b><br>Tocca "Nuovo referto": i tuoi dati di arbitro li inserisci una volta sola.</p></div>`}</div>
+    ${drive.configured() ? `<section class="panel"><h2>Google Drive</h2>${drive.linked()
+      ? `<p class="hint">Storico e PDF nella cartella «Referti arbitrali» del tuo Drive. Su un altro telefono o PC collega lo stesso account e tocca Sincronizza.</p>
+        <div class="row"><button type="button" class="btn primary" data-act="drive-sync">Sincronizza</button><button type="button" class="link" data-act="drive-off">Scollega</button></div>`
+      : `<p class="hint">Salva lo storico e i PDF nel tuo Google Drive e ritrovali su ogni telefono o PC. L'app vede solo i file che crea lei.</p>
+        <button type="button" class="btn" data-act="drive-on">Collega Google Drive</button>`}</section>` : ''}
     <section class="panel quiet"><h2>Backup</h2><p class="hint">Per passare i referti su un altro telefono o PC (gli allegati non sono inclusi).</p>
     <div class="row"><button type="button" class="btn" data-act="export">Esporta backup</button>
       <label class="btn">Importa backup<input type="file" accept="application/json,.json" data-act="import" hidden></label></div></section>
-    ${ui.msg ? `<div class="alert">${esc(ui.msg)}</div>` : ''}`;
+    ${ui.msg ? `<div class="alert ${ui.msgErr ? 'err' : ''}">${esc(ui.msg)}</div>` : ''}`;
 }
 
 // ---------- render
@@ -313,7 +320,7 @@ document.addEventListener('click', async e => {
       a.click(); break;
     }
     case 'step': go(+d.i); break;
-    case 'prev': ui.step ? go(ui.step - 1) : (flush(), ui.view = 'home', ui.msg = '', render()); break;
+    case 'prev': ui.step ? go(ui.step - 1) : (flush(), ui.view = 'home', ui.msg = '', render(), syncSilently()); break;
     case 'next': go(ui.step + 1); break;
     case 'half': ui.half = +d.v; render(); break;
     case 'punto': S.punti.push({ squadra: +d.q, tempo: ui.half, tipo: d.tipo, nota: '' }); changed(true); break;
@@ -334,10 +341,23 @@ document.addEventListener('click', async e => {
       render(); break;
     case 'share': try { await navigator.share({ files: [ui.pdf.file], title: ui.pdf.name }); } catch { /* annullato */ } break;
     case 'sent': store.markSent(S.id); S.inviato = true; render(); break;
+    case 'drive-on': case 'drive-sync': case 'drive-pdf': {
+      b.disabled = true;
+      try {
+        if (d.act === 'drive-on') await drive.connect();
+        if (d.act === 'drive-pdf') { await drive.savePdf(ui.pdf.file, ui.pdf.name); ui.msg = `PDF salvato su Google Drive: ${ui.pdf.name}`; }
+        const r = await drive.sync();
+        if (d.act !== 'drive-pdf') ui.msg = `Sincronizzato con Google Drive${r.aggiunti + r.aggiornati ? `: ${r.aggiunti} nuovi referti, ${r.aggiornati} aggiornati` : ''}.`;
+        ui.msgErr = false;
+      } catch (err) { alertMsg(err.message); }
+      render(); break;
+    }
+    case 'drive-off': drive.disconnect(); ui.msg = 'Google Drive scollegato. I referti restano su questo dispositivo e nel tuo Drive.'; ui.msgErr = false; render(); break;
     case 'free': await att.removeAll(S.id); ui.msg = 'Allegati eliminati da questo dispositivo.'; ui.msgErr = false; render(); break;
   }
 });
 
-$('#home').addEventListener('click', () => { if (S) flush(); ui.view = 'home'; ui.msg = ''; render(); });
+const syncSilently = () => drive.ready() && drive.sync().then(() => ui.view === 'home' && render()).catch(() => { /* riproverà col tasto Sincronizza */ });
+$('#home').addEventListener('click', () => { if (S) flush(); ui.view = 'home'; ui.msg = ''; render(); syncSilently(); });
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
 render();
