@@ -152,8 +152,8 @@ export function toCells(s) {
     const [t1, t2] = sc[q][tipo];
     set('MOD A', `${col}15`, t1); set('MOD A', `${col}16`, t2); set('MOD A', `${col}17`, t1 + t2); set('MOD A', `${col}19`, (t1 + t2) * TIPI[tipo][1]);
   }
-  // colonna "t/min": tempo e minuto, es. 1/23; il rientro può cadere nell'altro tempo
-  const tMin = (tempo, min) => (String(min ?? '').trim() ? `${tempo}/${String(min).trim()}` : '');
+  // colonna "t/min": tempo e minuto, es. 1°/23; il rientro può cadere nell'altro tempo
+  const tMin = (tempo, min) => (String(min ?? '').trim() ? `${tempo}°/${String(min).trim()}` : '');
   for (const q of [1, 2]) {
     const [cN1, cG1, cN2, cG2, cMin] = q === 1 ? ['A', 'B', 'G', 'H', 'M'] : ['O', 'P', 'U', 'V', 'AA'];
     s.sostTemp.filter(e => e.squadra == q).slice(0, 6).forEach((e, i) => {
