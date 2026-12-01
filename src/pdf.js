@@ -1,32 +1,45 @@
 // Scrive le celle sopra il PDF vuoto del referto e unisce gli allegati.
-import { PDFDocument, StandardFonts, StandardFontEmbedder, rgb } from '../vendor/pdf-lib.esm.min.js';
+import { PDFDocument, rgb } from '../vendor/pdf-lib.esm.min.js';
 
 const SHEET_PAGE = { Mail: 0, CARTELLINO: 1, 'MOD A': 2, 'MOD C': 3, 'MOD C1': 4, 'MOD D': 5 };
-const FONT = StandardFontEmbedder.for(StandardFonts.Helvetica);
-const MAX = 9, MIN = 6, PAD = 1.5, A4 = [595.28, 841.89], MARGIN = 20;
+const MIN = 6, PAD = 2, LEADING = 1.2, A4 = [595.28, 841.89], MARGIN = 20;
 
-const okChar = new Map();
-// Tiene solo i caratteri che Helvetica (WinAnsi) sa stampare: un emoji non deve far fallire il PDF.
+// Il modulo Excel usa Tahoma: i dati vanno scritti con lo stesso carattere (clone libero di Wine, in fonts/).
+let FK, F = null;
+function metrics(fontkit, bytes) {
+  const f = fontkit.create(bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes));
+  const upm = f.unitsPerEm;
+  return { bytes, asc: f.ascent / upm, desc: -f.descent / upm,
+    width: (t, size) => (t ? f.layout(t).advanceWidth * size / upm : 0),
+    has: ch => f.hasGlyphForCodePoint(ch.codePointAt(0)) };
+}
+/** Da chiamare una volta prima di layoutText/renderPdf con il modulo fontkit e i due file TTF. */
+export function useFonts(fontkit, regular, bold) {
+  FK = fontkit;
+  F = { regular: metrics(fontkit, regular), bold: metrics(fontkit, bold) };
+}
+const fontOf = box => {
+  if (!F) throw new Error('Caratteri non caricati: chiamare useFonts()');
+  return box.bold ? F.bold : F.regular;
+};
+
 const TRANSLIT = { 'ł': 'l', 'Ł': 'L', 'đ': 'd', 'Đ': 'D', 'ø': 'o', 'Ø': 'O', 'ı': 'i', 'ħ': 'h', 'ŧ': 't' };
-function clean(text) {
+// Tiene i caratteri che il font sa disegnare; gli altri diventano la lettera base (č -> c) o spariscono (emoji).
+function clean(text, font) {
   return [...String(text).replace(/\r/g, '')].map(ch => {
-    if (TRANSLIT[ch]) return TRANSLIT[ch];
-    if (!okChar.has(ch)) { try { FONT.encodeText(ch); okChar.set(ch, true); } catch { okChar.set(ch, false); } }
-    return okChar.get(ch) ? ch : ch.normalize('NFD').replace(/\p{M}/gu, ''); // č -> c, ć -> c
-  }).join('').split('').filter(ch => {
-    if (ch === '\n') return true;
-    if (!okChar.has(ch)) { try { FONT.encodeText(ch); okChar.set(ch, true); } catch { okChar.set(ch, false); } }
-    return okChar.get(ch);
+    if (ch === '\n' || font.has(ch)) return ch;
+    const base = TRANSLIT[ch] ?? ch.normalize('NFD').replace(/\p{M}/gu, '');
+    return [...base].filter(c => font.has(c)).join('');
   }).join('');
 }
 
-function wrap(text, size, width) {
+function wrap(text, size, width, font) {
   const lines = [];
   for (const para of text.split('\n')) {
     let line = '';
     for (const word of para.split(/\s+/).filter(Boolean)) {
       const next = line ? `${line} ${word}` : word;
-      if (FONT.widthOfTextAtSize(next, size) <= width || !line) line = next;
+      if (font.width(next, size) <= width || !line) line = next;
       else { lines.push(line); line = word; }
     }
     lines.push(line);
@@ -34,37 +47,41 @@ function wrap(text, size, width) {
   return lines;
 }
 
-/** -> {size, lines:[{text,x,y,width}]} tutto dentro box (coordinate PDF, origine in basso). */
+/** -> {size, bold, lines:[{text,x,y,width}]} tutto dentro box (coordinate PDF, origine in basso),
+ *  con carattere, corpo e allineamento della cella Excel; il corpo scende fino a 6 pt se serve. */
 export function layoutText(text, box) {
-  text = clean(text).trim();
+  const font = fontOf(box);
+  text = clean(text, font).trim();
   const width = box.w - 2 * PAD;
-  const multi = box.h >= 2.2 * MAX;
-  let size = MAX, lines;
+  const max = box.size || 10;
+  const multi = box.h >= 2 * MIN * LEADING + PAD;
+  let size = max, lines;
   for (; size >= MIN; size -= 0.5) {
-    lines = multi ? wrap(text, size, width) : [text.replace(/\s*\n\s*/g, ' ')];
-    const fitsW = lines.every(l => FONT.widthOfTextAtSize(l, size) <= width);
-    const fitsH = lines.length * size * 1.15 <= box.h;
+    lines = multi ? wrap(text, size, width, font) : [text.replace(/\s*\n\s*/g, ' ')];
+    const fitsW = lines.every(l => font.width(l, size) <= width);
+    const fitsH = lines.length === 1 || lines.length * size * LEADING <= box.h - PAD;
     if (fitsW && fitsH) break;
   }
   size = Math.max(size, MIN);
-  const lh = size * 1.15;
-  const maxLines = Math.max(1, Math.floor(box.h / lh));
+  const lh = size * LEADING;
+  const maxLines = Math.max(1, Math.floor((box.h - PAD) / lh));
   lines = lines.slice(0, maxLines).map(l => {
-    while (l && FONT.widthOfTextAtSize(l, size) > width) l = l.slice(0, -1); // shortcut: tronca solo se nemmeno 6 pt basta
+    while (l && font.width(l, size) > width) l = l.slice(0, -1); // shortcut: tronca solo se nemmeno 6 pt basta (segnalato da overflowFields)
     return l;
   });
-  // Blocco di righe posizionato come l'allineamento verticale della cella in Excel (predefinito: in basso).
-  const block = (lines.length - 1) * lh + size * 0.72;
-  const top = box.valign === 'top' ? box.y + box.h - PAD - size
-    : box.valign === 'center' || box.valign === 'justify' ? box.y + (box.h + block) / 2 - size * 0.72
-    : box.y + PAD + block - size * 0.72 + size * 0.2;
+  // Allineamento verticale come in Excel (predefinito: in basso), con ascendenti/discendenti reali del font.
+  const asc = font.asc * size, desc = font.desc * size;
+  const block = (lines.length - 1) * lh + asc + desc;
+  const first = box.valign === 'top' ? box.y + box.h - PAD - asc
+    : box.valign === 'center' || box.valign === 'justify' || box.valign === 'distributed' ? box.y + (box.h + block) / 2 - asc
+    : box.y + PAD + block - asc;
   return {
-    size,
+    size, bold: !!box.bold,
     lines: lines.map((l, i) => {
-      const w = FONT.widthOfTextAtSize(l, size);
+      const w = font.width(l, size);
       const x = box.align === 'center' || box.align === 'centerContinuous' ? box.x + (box.w - w) / 2
         : box.align === 'right' ? box.x + box.w - PAD - w : box.x + PAD;
-      return { text: l, x, y: top - i * lh, width: w };
+      return { text: l, x, y: first - i * lh, width: w };
     }),
   };
 }
@@ -77,7 +94,7 @@ async function loadPdf(a) {
 export function overflowFields(cells, fields) {
   return Object.entries(cells).filter(([k, v]) => {
     if (!fields[k] || !v.trim()) return false;
-    const want = clean(v).replace(/\s+/g, '');
+    const want = clean(v, fontOf(fields[k])).replace(/\s+/g, '');
     return layoutText(v, fields[k]).lines.map(l => l.text).join('').replace(/\s+/g, '') !== want;
   }).map(([k]) => k);
 }
@@ -110,7 +127,9 @@ async function addAttachment(doc, a) {
 export async function renderPdf(cells, fields, templateBytes, sheets, allegati) {
   const tpl = await PDFDocument.load(templateBytes);
   const doc = await PDFDocument.create();
-  const font = await doc.embedFont(StandardFonts.Helvetica);
+  fontOf({});
+  doc.registerFontkit(FK);
+  const embedded = { false: await doc.embedFont(F.regular.bytes, { subset: true }), true: await doc.embedFont(F.bold.bytes, { subset: true }) };
   for (const item of sheets) {
     if (item.startsWith('allegati:')) {
       for (const a of allegati[item.slice(9)] || []) await addAttachment(doc, a);
@@ -123,8 +142,8 @@ export async function renderPdf(cells, fields, templateBytes, sheets, allegati) 
       if (!value.trim() || !key.startsWith(`${item}!`)) continue;
       const box = fields[key];
       if (!box) continue;
-      const { size, lines } = layoutText(value, box);
-      for (const l of lines) page.drawText(l.text, { x: l.x, y: l.y, size, font, color: rgb(0, 0, 0) });
+      const { size, bold, lines } = layoutText(value, box);
+      for (const l of lines) page.drawText(l.text, { x: l.x, y: l.y, size, font: embedded[bold], color: rgb(0, 0, 0) });
     }
   }
   return doc.save();

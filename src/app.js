@@ -1,6 +1,6 @@
 import { emptyState, toCells, sheetsToPrint, score, validate, TIPI } from './cells.js';
 import { COMITATI, CAMPIONATI } from './data.js';
-import { renderPdf, countPages, fileName, overflowFields } from './pdf.js';
+import { renderPdf, countPages, fileName, overflowFields, useFonts } from './pdf.js';
 import * as store from './store.js';
 import * as att from './allegati.js';
 
@@ -185,7 +185,12 @@ async function syncFogli() {
 }
 
 let assets;
-const loadAssets = () => Promise.all([fetch('template/referto-vuoto.pdf').then(r => r.arrayBuffer()), fetch('src/fields.json').then(r => r.json())]);
+const bin = u => fetch(u).then(r => r.arrayBuffer());
+async function loadAssets() {
+  const [tpl, fields, reg, bold] = await Promise.all([bin('template/referto-vuoto.pdf'), fetch('src/fields.json').then(r => r.json()), bin('fonts/tahoma.ttf'), bin('fonts/tahomabd.ttf')]);
+  useFonts(globalThis.fontkit, new Uint8Array(reg), new Uint8Array(bold));
+  return [tpl, fields];
+}
 async function buildPdf() {
   assets ??= await loadAssets();
   await syncFogli();

@@ -9,8 +9,12 @@ Web app per compilare il referto arbitrale FIR da telefono o PC, anche offline, 
 
 ```
 npm test                 # logica e PDF (node:test)
-node test/e2e.mjs /tmp   # prova completa nel browser (Playwright)
+node tools/e2e.mjs /tmp   # prova completa nel browser (Playwright)
 ```
+
+## Carattere
+
+Il modulo Excel usa Tahoma. `fonts/` contiene il clone libero di Wine (licenza LGPL-2.1+), usato sia per scrivere i dati nel PDF sia, installato in `~/.fonts`, per generare il PDF vuoto con LibreOffice.
 
 ## Se la FIR cambia il modulo
 

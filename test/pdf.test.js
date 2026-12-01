@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { renderPdf, countPages, fileName, layoutText } from '../src/pdf.js';
 import { toCells, sheetsToPrint } from '../src/cells.js';
 import { esempio } from './esempio.js';
+import './fonts.js';
 
 const fields = JSON.parse(readFileSync(new URL('../src/fields.json', import.meta.url)));
 const template = readFileSync(new URL('../template/referto-vuoto.pdf', import.meta.url));
@@ -51,7 +52,7 @@ test('testo lungo resta dentro il riquadro', () => {
   const box = fields['MOD D!A14'];
   const testo = 'Durante il secondo tempo un sostenitore della squadra ospite ha lanciato oggetti in campo. '.repeat(25);
   const { size, lines } = layoutText(testo, box);
-  assert.ok(size >= 6 && size <= 9);
+  assert.ok(size >= 6 && size <= box.size);
   for (const l of lines) {
     assert.ok(l.x >= box.x && l.x + l.width <= box.x + box.w + 0.5, 'x');
     assert.ok(l.y >= box.y && l.y + size <= box.y + box.h + 0.5, 'y');
@@ -73,9 +74,16 @@ test('nome file', () => {
   assert.equal(fileName(esempio()), 'Referto_2026-11-29_Casa-Ospite.pdf');
 });
 
-test('nomi con lettere fuori WinAnsi vengono traslitterati', () => {
-  const { lines } = layoutText('Kovačić Łukasz Đorđević Straße Søren', fields['MOD C!C4']);
-  assert.equal(lines.map(l => l.text).join(' '), 'Kovacic Lukasz Dordevic Straße Soren');
+test('nomi stranieri stampati con le loro lettere, emoji scartate', () => {
+  const { lines } = layoutText('Kovačić Łukasz Đorđević Straße Søren 🏉', fields['MOD C!C4']);
+  assert.equal(lines.map(l => l.text).join(' '), 'Kovačić Łukasz Đorđević Straße Søren');
+});
+
+test('corpo e grassetto della cella Excel', () => {
+  const box = fields['MOD A!D7'];
+  assert.equal(box.size, 11); assert.equal(box.bold, true);
+  const r = layoutText('Mario Rossi', box);
+  assert.equal(r.size, 11); assert.equal(r.bold, true);
 });
 
 test('overflowFields segnala il testo che non entra nel riquadro', async () => {
@@ -85,5 +93,7 @@ test('overflowFields segnala il testo che non entra nel riquadro', async () => {
   s.gara.campionato = 'SERIE A ELITE MASCHILE';
   s.gara.casa = 'Rugby Città di Castelfranco Veneto ASD Società Sportiva Dilettantistica';
   s.gara.ospite = "Unione Rugby L'Aquila Sportiva Associazione Dilettantistica";
-  assert.ok(overflowFields(toCells(s), fields).includes('MOD D!E1'));
+  const over = overflowFields(toCells(s), fields);
+  assert.ok(!over.includes('MOD D!E1'), 'la riga GARA del MOD D va a capo invece di tagliare');
+  assert.ok(over.includes('MOD A!E22'), 'il nome lunghissimo nella cella stretta viene segnalato');
 });

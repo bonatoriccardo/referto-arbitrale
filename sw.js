@@ -1,7 +1,7 @@
 // Offline: tutti i file dell'app in cache alla prima visita. Cambia VERSION a ogni rilascio.
-const VERSION = 'referto-v1';
+const VERSION = 'referto-v2';
 const FILES = ['./', 'index.html', 'src/style.css', 'src/app.js', 'src/cells.js', 'src/data.js', 'src/pdf.js', 'src/store.js', 'src/allegati.js',
-  'src/fields.json', 'template/referto-vuoto.pdf', 'vendor/pdf-lib.esm.min.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
+  'src/fields.json', 'template/referto-vuoto.pdf', 'vendor/pdf-lib.esm.min.js', 'vendor/fontkit.umd.min.js', 'fonts/tahoma.ttf', 'fonts/tahomabd.ttf', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(
