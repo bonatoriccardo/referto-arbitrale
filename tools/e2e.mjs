@@ -46,6 +46,8 @@ await page.click('text=Avanti');
 await page.locator('input[data-att="B"]').first().setInputFiles('test/fixtures/orizzontale.jpg');
 await page.waitForSelector('.thumb', { timeout: 10000 }).catch(async e => { console.log('MAIN:', (await page.locator('main').innerText()).slice(0, 600)); throw e; });
 await shot('5-allegati');
+for (const [i, n] of [[3, 'Provvedimenti'], [5, 'Allegati']])
+  if (!(await page.getAttribute(`[data-act=step][data-i="${i}"]`, 'class'))?.includes('done')) { console.error(`Manca la spunta su ${n}`); process.exit(1); }
 await page.click('text=Avanti');
 await page.locator('[data-k="mail.extra.DAE"]').pressSequentially('12', { delay: 400 });
 if (await page.inputValue('[data-k="mail.extra.DAE"]') !== '12') { console.error('Il campo fogli perde il focus'); process.exit(1); }

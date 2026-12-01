@@ -144,6 +144,7 @@ const VIEWS = {
 
   allegati: async () => {
     const all = await att.listAttachments(S.id);
+    ui.nAtt = all.length;
     const by = att.byCategory(all);
     const thumb = a => {
       const img = a.tipo === 'application/pdf' ? '<span class="pdf">PDF</span>' : `<img alt="" src="${URL.createObjectURL(new Blob([a.bytes], { type: a.tipo }))}">`;
@@ -220,9 +221,9 @@ const DONE = {
   io: () => S.arbitro.cognome && S.arbitro.comitato,
   gara: () => S.gara.casa && S.gara.ospite && S.gara.data,
   partita: () => S.tempi[1].fine,
-  provv: () => false,
+  provv: () => ['gialli', 'secondiGialli', 'rossi', 'tesseratiEspulsi'].some(k => S[k].length),
   modd: () => ['medico', 'accompagnatori', 'dirigente', 'pubblico', 'ordine', 'rilievi', 'infortuni'].every(k => S.modD[k]),
-  allegati: () => false,
+  allegati: () => ui.nAtt > 0 || Object.values(S.mail.extra || {}).some(v => +v > 0), // foto/PDF caricati o fogli consegnati a parte
   invio: () => S.inviato,
 };
 
@@ -287,6 +288,8 @@ function openReport(s, step) {
   if (S) flush();
   S = s; ui.view = 'edit'; ui.half = 1; ui.pdf = null; ui.msg = '';
   for (const [k, v] of Object.entries(emptyState())) S[k] ??= v; // referti salvati da versioni precedenti
+  ui.nAtt = 0;
+  if (S.id) att.listAttachments(S.id).then(l => { if (l.length && S.id === s.id) { ui.nAtt = l.length; render(); } }).catch(() => {}); // la spunta degli allegati anche prima di aprire il passo
   go(step);
 }
 
