@@ -123,8 +123,8 @@ input:focus, select:focus, textarea:focus { outline: 3px solid var(--fir-gold); 
 .seg button[aria-pressed="true"] { background: var(--primary); color: #fff; }
 
 /* ---- Tabellone: sfumatura royal → navy come la copertina FIR, filetto oro in basso */
-.board { background: radial-gradient(130% 150% at 15% 0%, var(--fir-royal) 0%, var(--fir-navy) 62%); color: #fff; border-radius: var(--radius); padding: 16px; margin: 0 0 16px;
-  border-bottom: 3px solid var(--fir-gold); box-shadow: var(--shadow-md); }
+.board { background: radial-gradient(130% 150% at 15% 0%, var(--fir-royal) 0%, var(--fir-navy) 62%); color: #fff; border-radius: var(--radius); padding: 16px 16px 19px; margin: 0 0 16px;
+  position: relative; box-shadow: var(--shadow-md); }
 .board .teams { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .board .team { display: flex; flex-direction: column; gap: 8px; }
 .board .name { font: 600 21px/1.1 var(--display); text-align: center; min-height: 23px; overflow-wrap: anywhere; color: #dfe6f5; }
@@ -167,7 +167,7 @@ input:focus, select:focus, textarea:focus { outline: 3px solid var(--fir-gold); 
 .card .teams span + span::before { content: "vs "; font: 500 14px var(--body); color: var(--muted); }
 .card .s { color: var(--muted); font-size: 15px; }
 .card .score { font: 700 28px/1 var(--display); align-self: center; grid-row: 1 / span 2; grid-column: 2; background: var(--fir-navy); color: #fff; padding: 8px 12px; border-radius: 8px;
-  border-bottom: 3px solid var(--fir-gold); font-variant-numeric: tabular-nums; }
+  font-variant-numeric: tabular-nums; }
 .card .score i { font-style: normal; color: #c3cde6; padding: 0 3px; }
 .card .acts { display: flex; gap: 4px 16px; flex-wrap: wrap; padding: 0 14px 2px; border-top: 1px solid var(--border); }
 .tag { display: inline-block; justify-self: start; font-size: 12.5px; font-weight: 600; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--fir-gold); color: var(--text); }
@@ -182,8 +182,10 @@ input:focus, select:focus, textarea:focus { outline: 3px solid var(--fir-gold); 
 .thumb { display: grid; grid-template-columns: 56px 1fr auto auto; gap: 10px; align-items: center; }
 .thumb img, .thumb .pdf { width: 56px; height: 72px; object-fit: cover; border: 1px solid var(--border); border-radius: 6px; background: var(--soft); display: grid; place-items: center; font-size: 12px; font-weight: 600; }
 .thumb .n { overflow-wrap: anywhere; font-size: 15px; }
-.final { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; color: #fff; border-radius: var(--radius); padding: 18px; margin: 0 0 16px;
-  background: radial-gradient(130% 150% at 15% 0%, var(--fir-royal) 0%, var(--fir-navy) 62%); border-bottom: 3px solid var(--fir-gold); }
+.final { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; color: #fff; border-radius: var(--radius); padding: 18px 18px 21px; margin: 0 0 16px; position: relative;
+  background: radial-gradient(130% 150% at 15% 0%, var(--fir-royal) 0%, var(--fir-navy) 62%); }
+/* filetto oro dritto, rientrato dagli angoli arrotondati */
+.board::after, .final::after { content: ""; position: absolute; left: var(--radius); right: var(--radius); bottom: 0; height: 3px; background: var(--fir-gold); border-radius: 2px 2px 0 0; }
 .final .big { font: 700 46px/1 var(--display); margin-right: 6px; vertical-align: -6px; }
 .final .btn.primary { flex: 1; min-width: 200px; background: #fff; border-color: #fff; color: var(--fir-navy); }
 .final .btn.primary:hover { background: #eef3fb; }
