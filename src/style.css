@@ -92,8 +92,8 @@ input:focus, select:focus, textarea:focus { background: var(--paper); border-col
 
 .list { display: flex; flex-direction: column; gap: 10px; margin: 8px 0 12px; }
 .item { border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; display: grid; gap: 10px; }
-.item.yellow { border-left: 6px solid var(--yellow); }
-.item.red { border-left: 6px solid var(--red); }
+.item.yellow { background: #FFF8DB; border-color: #E8D27A; }
+.item.red { background: #FDEDEF; border-color: #EBB3BC; }
 .item .head { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-weight: 600; }
 .events { display: flex; flex-direction: column; }
 .event { display: grid; grid-template-columns: 1fr 110px auto; gap: 8px; align-items: center; border-bottom: 1px solid var(--line); padding: 6px 0; }
