@@ -1,0 +1,299 @@
+import { emptyState, toCells, sheetsToPrint, score, validate, TIPI } from './cells.js';
+import { COMITATI, CAMPIONATI } from './data.js';
+import { renderPdf, countPages, fileName } from './pdf.js';
+import * as store from './store.js';
+import * as att from './allegati.js';
+
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const get = (o, path) => path.split('.').reduce((x, k) => x?.[k], o);
+function set(o, path, v) { const ks = path.split('.'); const last = ks.pop(); ks.reduce((x, k) => (x[k] ??= {}), o)[last] = v; }
+
+const NOME_BTN = { meta: 'Meta', trasf: 'Trasf.', puniz: 'Punizione', drop: 'Drop' };
+const STEPS = [['io', 'Arbitro'], ['gara', 'Gara'], ['partita', 'Partita'], ['provv', 'Provvedimenti'], ['modd', 'MOD D'], ['allegati', 'Allegati'], ['invio', 'Invio']];
+const ui = { view: 'home', step: 0, half: 1, scan: true, pdf: null, msg: '' };
+let S = null;
+
+// ---------- salvataggio
+let timer;
+function changed(rerender = false) {
+  if (ui.pdf) { URL.revokeObjectURL(ui.pdf.url); ui.pdf = null; }
+  clearTimeout(timer);
+  timer = setTimeout(() => {
+    S.id = store.saveReport(S);
+    if (STEPS[ui.step][0] === 'io') store.saveProfile(S.arbitro);
+    $('#saved').textContent = store.available() ? 'Salvato' : 'Storico non disponibile su questo browser';
+  }, 300);
+  if (rerender) render();
+}
+
+// ---------- componenti
+const team = q => esc((q == 2 ? S.gara.ospite : S.gara.casa) || (q == 2 ? 'Ospite' : 'Casa'));
+function field(label, path, o = {}) {
+  const v = esc(get(S, path));
+  const attrs = `data-k="${path}" ${o.mode ? `inputmode="${o.mode}"` : ''} ${o.list ? `list="${o.list}"` : ''} ${o.ph ? `placeholder="${esc(o.ph)}"` : ''} autocomplete="${o.ac || 'off'}"`;
+  const input = o.type === 'area' ? `<textarea ${attrs}>${v}</textarea>`
+    : o.type === 'select' ? `<select ${attrs}><option value=""></option>${o.opts.map(x => `<option ${x === get(S, path) ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>`
+    : `<input type="${o.type || 'text'}" value="${v}" ${attrs}>`;
+  return `<label class="f ${o.wide ? 'wide' : ''}">${esc(label)}${input}</label>`;
+}
+function seg(path, options, aria) {
+  const cur = String(get(S, path) ?? '');
+  return `<div class="seg" role="group" aria-label="${esc(aria)}">${options.map(([v, l]) =>
+    `<button type="button" data-act="setv" data-k="${path}" data-v="${esc(v)}" aria-pressed="${cur === String(v)}">${l}</button>`).join('')}</div>`;
+}
+const teamSeg = path => seg(path, [[1, team(1)], [2, team(2)]], 'Squadra');
+const halfSeg = path => seg(path, [[1, '1° tempo'], [2, '2° tempo']], 'Tempo');
+
+const LISTS = {
+  sostTemp: { titolo: 'Sostituzioni temporanee', nuovo: () => ({ squadra: 1, tempo: ui.half }),
+    campi: [['nEsce', 'N° esce', 'numeric'], ['esce', 'Giocatore uscito'], ['nEntra', 'N° entra', 'numeric'], ['entra', 'Giocatore entrato'], ['min', 'Minuto', 'numeric'], ['minRientro', 'Minuto rientro', 'numeric']] },
+  sostDef: { titolo: 'Sostituzioni definitive', nuovo: () => ({ squadra: 1, tempo: ui.half }),
+    campi: [['al', 'Minuto', 'numeric'], ['esce', 'N° esce', 'numeric'], ['entra', 'N° entra', 'numeric']] },
+  gialli: { titolo: 'Cartellini gialli', css: 'yellow', nuovo: () => ({ squadra: 1, tempo: ui.half }),
+    campi: [['minuto', 'Minuto', 'numeric'], ['maglia', 'N° maglia', 'numeric'], ['cognome', 'Cognome'], ['tessera', 'N° tessera', 'numeric']] },
+  secondiGialli: { titolo: 'Espulsi per 2° giallo', css: 'yellow', nuovo: () => ({ squadra: 1, tempo: ui.half }),
+    campi: [['minuto', 'Minuto', 'numeric'], ['maglia', 'N° maglia', 'numeric'], ['cognome', 'Cognome'], ['tessera', 'N° tessera', 'numeric']] },
+  rossi: { titolo: 'Cartellini rossi', css: 'red', nuovo: () => ({ squadra: 1, tempo: ui.half }),
+    campi: [['minuto', 'Minuto', 'numeric'], ['maglia', 'N° maglia', 'numeric'], ['cognome', 'Cognome'], ['tessera', 'N° tessera', 'numeric'], ['motivo', 'Motivo', 'area']] },
+  tesseratiEspulsi: { titolo: 'Tesserati espulsi (non giocatori)', css: 'red', nuovo: () => ({ squadra: 1, tempo: ui.half }),
+    campi: [['minuto', 'Minuto', 'numeric'], ['nome', 'Cognome e nome'], ['tessera', 'N° tessera', 'numeric'], ['motivo', 'Motivo', 'area']] },
+};
+function list(key) {
+  const L = LISTS[key];
+  const items = S[key].map((e, i) => `<div class="item ${L.css || ''}">
+      <div class="head"><span>${i + 1}.</span><button type="button" class="btn small danger" data-act="del" data-list="${key}" data-i="${i}">Elimina</button></div>
+      <div class="grid">${teamSeg(`${key}.${i}.squadra`)}${halfSeg(`${key}.${i}.tempo`)}</div>
+      <div class="grid">${L.campi.map(([k, l, m]) => field(l, `${key}.${i}.${k}`, m === 'area' ? { type: 'area', wide: true } : { mode: m })).join('')}</div>
+    </div>`).join('');
+  return `<h2>${L.titolo}</h2><div class="list">${items || '<div class="empty">Nessuna.</div>'}</div>
+    <button type="button" class="btn" data-act="add" data-list="${key}">Aggiungi</button>`;
+}
+
+// ---------- passi
+const VIEWS = {
+  io: () => `<h1>I tuoi dati</h1><p class="hint">Li inserisci una volta: restano su questo dispositivo per i prossimi referti.</p>
+    <div class="grid">${field('Nome', 'arbitro.nome', { ac: 'given-name' })}${field('Cognome', 'arbitro.cognome', { ac: 'family-name' })}
+    ${field('Telefono', 'arbitro.telefono', { type: 'tel', ac: 'tel' })}${field('E-mail', 'arbitro.email', { type: 'email', ac: 'email' })}
+    ${field('N° tessera FIR', 'arbitro.tessera', { mode: 'numeric' })}
+    ${field('Comitato', 'arbitro.comitato', { type: 'select', opts: COMITATI.map(c => c.nome), wide: true })}</div>`,
+
+  gara: () => `<h1>Gara</h1><div class="grid">
+    ${field('Data', 'gara.data', { type: 'date' })}${field('Ora', 'gara.ora', { type: 'time' })}
+    ${field('Campionato', 'gara.campionato', { list: 'campionati', wide: true })}
+    ${field('Squadra di casa', 'gara.casa')}${field('Squadra ospite', 'gara.ospite')}
+    ${field('Località', 'gara.localita')}${field('Campo', 'gara.campo')}</div>
+    <datalist id="campionati">${CAMPIONATI.map(c => `<option value="${esc(c)}">`).join('')}</datalist>
+    <h2>Giudici di linea</h2><div class="grid">
+    ${field('1° giudice di linea', 'team.gdl1.nome')}${field('Tessera', 'team.gdl1.tessera', { mode: 'numeric' })}
+    ${field('2° giudice di linea', 'team.gdl2.nome')}${field('Tessera', 'team.gdl2.tessera', { mode: 'numeric' })}</div>`,
+
+  partita: () => {
+    const sc = score(S), h = ui.half;
+    const add = q => Object.entries(TIPI).map(([tipo, [l, p]]) =>
+      `<button type="button" data-act="punto" data-q="${q}" data-tipo="${tipo}" aria-label="Aggiungi ${NOME_BTN[tipo]} a ${team(q)}">${NOME_BTN[tipo]}<small>+${p}</small></button>`).join('');
+    const ev = S.punti.map((p, i) => [p, i]).filter(([p]) => p.tempo == h).map(([p, i]) => `<div class="event">
+      <span>${team(p.squadra)}: ${TIPI[p.tipo][0]}</span>
+      <input data-k="punti.${i}.nota" value="${esc(p.nota)}" inputmode="numeric" placeholder="minuto" aria-label="Nota nella casella del cartellino">
+      <button type="button" class="btn small danger" data-act="del" data-list="punti" data-i="${i}" aria-label="Elimina">Elimina</button></div>`).join('');
+    return `<h1>Partita</h1>
+    <div class="board"><div class="half"><div class="seg" role="group" aria-label="Tempo">
+      ${[1, 2].map(t => `<button type="button" data-act="half" data-v="${t}" aria-pressed="${h === t}">${t}° tempo</button>`).join('')}</div></div>
+      <div class="teams">${[1, 2].map(q => `<div class="team"><div class="name">${team(q)}</div><div class="pts" aria-live="polite">${sc[q].tot}</div><div class="add">${add(q)}</div></div>`).join('')}</div></div>
+    <p class="hint">Nella casella del cartellino va il minuto (o quello che scrivi). Vuota: viene stampata una X.</p>
+    <div class="list">${ev || `<div class="empty">Nessun punto nel ${h}° tempo.</div>`}</div>
+    <h2>Orari</h2>
+    <div class="grid">${field('Inizio 1° tempo', 'tempi.0.inizio', { type: 'time' })}${field('Fine 1° tempo', 'tempi.0.fine', { type: 'time' })}
+    ${field('Inizio 2° tempo', 'tempi.1.inizio', { type: 'time' })}${field('Fine 2° tempo', 'tempi.1.fine', { type: 'time' })}</div>
+    ${list('sostTemp')}${list('sostDef')}
+    <h2>Fine gara</h2><div class="grid">${field('Ho lasciato il campo alle ore', 'uscitaCampo', { type: 'time' })}</div>`;
+  },
+
+  provv: () => `<h1>Provvedimenti</h1><p class="hint">Vanno nel MOD C / C1 e, gialli e rossi, anche nel cartellino.</p>
+    ${list('gialli')}${list('secondiGialli')}${list('rossi')}${list('tesseratiEspulsi')}`,
+
+  modd: () => {
+    const q = (t, path, opts) => `<div class="q"><span class="t">${t}</span>${seg(path, opts.map(o => (Array.isArray(o) ? o : [o, o])), t)}</div>`;
+    const inc = S.modD.incidenti || [];
+    return `<h1>MOD D</h1>
+    ${q('Il medico era presente al campo?', 'modD.medico', ['SI', 'NO'])}
+    ${q('Gli accompagnatori erano entrambi presenti?', 'modD.accompagnatori', ['SI', 'NO'])}
+    ${q('Comportamento del dirigente addetto all\'arbitro', 'modD.dirigente', ['Normale', 'Censurabile'])}
+    ${q('Comportamento del pubblico', 'modD.pubblico', ['Corretto', 'Scorretto'])}
+    ${q('Misure d\'ordine prese dall\'ente ospitante', 'modD.ordine', [['forze', 'Forze dell\'ordine'], ['richieste', 'Richieste ma assenti'], ['non', 'Non richieste']])}
+    ${q('Rilievi su terreno e spogliatoi?', 'modD.rilievi', ['NO', 'SI'])}
+    ${q('Infortuni?', 'modD.infortuni', ['NO', 'SI'])}
+    <div class="q"><span class="t">Incidenti avvenuti</span><div class="seg" role="group" aria-label="Incidenti">${[['prima', 'Prima'], ['durante', 'Durante'], ['dopo', 'Dopo']].map(([v, l]) =>
+      `<button type="button" data-act="inc" data-v="${v}" aria-pressed="${inc.includes(v)}">${l}</button>`).join('')}</div></div>
+    <h2>Descrizione</h2><p class="hint">Descrivi nell'ordine quanto segnalato sopra.</p>
+    <div class="grid">${field('Descrizione', 'modD.descrizione', { type: 'area', wide: true })}</div>`;
+  },
+
+  allegati: async () => {
+    const all = await att.listAttachments(S.id);
+    const by = att.byCategory(all);
+    const thumb = a => {
+      const img = a.tipo === 'application/pdf' ? '<span class="pdf">PDF</span>' : `<img alt="" src="${URL.createObjectURL(new Blob([a.bytes], { type: a.tipo }))}">`;
+      return `<div class="thumb">${img}<span class="n">${esc(a.nome)}</span>
+        <button type="button" class="btn small" data-act="att-up" data-id="${a.id}" aria-label="Sposta prima">Su</button>
+        <button type="button" class="btn small danger" data-act="att-del" data-id="${a.id}">Elimina</button></div>`;
+    };
+    return `<h1>Allegati</h1><p class="hint">Fotografa i documenti cartacei: finiscono nello stesso PDF del referto, nell'ordine dei fogli.</p>
+    <label class="row"><input type="checkbox" data-act="scan" ${ui.scan ? 'checked' : ''} style="width:auto;min-height:0"> Effetto scansione (bianco e nero, più leggibile)</label>
+    ${Object.entries(att.CATEGORIE).map(([k, l]) => `<h2>${l}</h2><div class="thumbs">${by[k].map(thumb).join('') || '<div class="empty">Nessun allegato.</div>'}</div>
+      <div class="row"><label class="btn">Scatta foto<input type="file" accept="image/*" capture="environment" data-att="${k}" hidden></label>
+      <label class="btn">Carica file<input type="file" accept="image/*,application/pdf" multiple data-att="${k}" hidden></label></div>`).join('')}`;
+  },
+
+  invio: async () => {
+    await syncFogli();
+    const err = validate(S);
+    const e = S.mail.extra || {};
+    const pdf = ui.pdf;
+    const com = COMITATI.find(c => c.nome === S.arbitro.comitato);
+    return `<h1>Invio</h1>
+    ${err.length ? `<div class="alert err">Da correggere prima di creare il PDF:<ul>${err.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+    <div class="q"><span class="t">Presenza di modello "concussion"</span>${seg('mail.concussion', [[false, 'No'], [true, 'Sì']], 'Concussion')}</div>
+    <div class="grid">${field('Note per la federazione', 'mail.note', { type: 'area', wide: true })}</div>
+    <h2>Fogli consegnati a parte</h2><p class="hint">Solo se non li hai allegati qui: vengono contati nel numero di fogli.</p>
+    <div class="grid">${[['B', 'MOD B'], ['DAA', 'D integrativo'], ['DAE', 'DAE'], ['DOC', 'Altri doc.']].map(([k, l]) => field(l, `mail.extra.${k}`, { type: 'number', mode: 'numeric' })).join('')}</div>
+    <p class="hint">Totale fogli del referto: ${toCells(S)['Mail!J13']}</p>
+    <div class="row" style="margin-top:16px"><button type="button" class="btn primary" data-act="pdf" ${err.length ? 'disabled' : ''}>Crea PDF</button></div>
+    ${ui.msg ? `<div class="alert ${ui.msgErr ? 'err' : ''}">${esc(ui.msg)}</div>` : ''}
+    ${pdf ? `<div class="row" style="margin-top:12px">
+      <a class="btn" href="${pdf.url}" target="_blank" rel="noopener">Anteprima</a>
+      <a class="btn" href="${pdf.url}" download="${esc(pdf.name)}">Scarica</a>
+      ${navigator.canShare?.({ files: [pdf.file] }) ? '<button type="button" class="btn primary" data-act="share">Condividi</button>' : ''}
+      ${com ? `<a class="btn" href="mailto:${esc(com.email)}?subject=${encodeURIComponent(`Referto ${toCells(S)['Mail!C17']} del ${toCells(S)['Mail!J15']}`)}&body=${encodeURIComponent('In allegato il referto della gara.')}">E-mail al comitato</a>` : ''}
+      </div>
+      <div class="row" style="margin-top:12px">${S.inviato ? '<span class="tag sent">Inviato</span> <button type="button" class="btn small danger" data-act="free">Elimina gli allegati per liberare spazio</button>'
+        : '<button type="button" class="btn" data-act="sent">Segna come inviato</button>'}</div>` : ''}`;
+  },
+};
+
+async function syncFogli() {
+  const pages = await countPages(att.byCategory(await att.listAttachments(S.id)));
+  const e = S.mail.extra || {};
+  for (const k of ['B', 'DAA', 'DAE', 'DOC']) S.mail.fogli[k] = (pages[k] || 0) + (+e[k] || 0);
+}
+
+let assets;
+async function buildPdf() {
+  assets ??= await Promise.all([fetch('template/referto-vuoto.pdf').then(r => r.arrayBuffer()), fetch('src/fields.json').then(r => r.json())]);
+  await syncFogli();
+  const by = att.byCategory(await att.listAttachments(S.id));
+  const bytes = await renderPdf(toCells(S), assets[1], assets[0], sheetsToPrint(S), by);
+  const name = fileName(S);
+  const file = new File([bytes], name, { type: 'application/pdf' });
+  ui.pdf = { url: URL.createObjectURL(file), file, name };
+  ui.msg = file.size > 15e6 ? `Il PDF pesa ${(file.size / 1e6).toFixed(1)} MB: potrebbe non passare via e-mail. Prova con meno foto.` : `PDF pronto: ${name}`;
+  ui.msgErr = file.size > 15e6;
+}
+
+// ---------- home
+function home() {
+  const items = store.listReports();
+  const fmt = d => (d ? d.split('-').reverse().join('/') : 'senza data');
+  return `<h1>I tuoi referti</h1>
+    <div class="row" style="margin-bottom:16px"><button type="button" class="btn primary" data-act="new">Nuovo referto</button></div>
+    ${store.available() ? '' : '<div class="alert err">Questo browser non permette di salvare: lo storico non verrà conservato.</div>'}
+    <div class="cards">${items.map(r => `<div class="card">
+      <span class="m">${esc(r.casa || 'Casa')} – ${esc(r.ospite || 'Ospite')}</span>
+      <span class="score">${r.punteggio}</span>
+      <span class="s">${fmt(r.data)} ${esc(r.campionato || '')}<span class="tag ${r.stato === 'inviato' ? 'sent' : ''}">${r.stato}</span></span>
+      <div class="acts"><button type="button" class="btn small" data-act="open" data-id="${r.id}">Apri</button>
+        <button type="button" class="btn small" data-act="dup" data-id="${r.id}">Duplica</button>
+        <button type="button" class="btn small danger" data-act="rm" data-id="${r.id}">Elimina</button></div></div>`).join('')
+      || '<div class="empty">Ancora nessun referto. Inizia dal primo: i tuoi dati di arbitro li inserisci una volta sola.</div>'}</div>
+    <h2>Backup</h2><p class="hint">Per passare i referti su un altro telefono o PC (gli allegati non sono inclusi).</p>
+    <div class="row"><button type="button" class="btn" data-act="export">Esporta backup</button>
+      <label class="btn">Importa backup<input type="file" accept="application/json,.json" data-act="import" hidden></label></div>
+    ${ui.msg ? `<div class="alert">${esc(ui.msg)}</div>` : ''}`;
+}
+
+// ---------- render
+let seq = 0;
+async function render() {
+  const my = ++seq;
+  const html = ui.view === 'home' ? home() : await VIEWS[STEPS[ui.step][0]]();
+  if (my !== seq) return;
+  $('#main').innerHTML = html;
+  $('#steps').innerHTML = ui.view === 'home' ? '' : STEPS.map(([, l], i) => `<button type="button" data-act="step" data-i="${i}" ${i === ui.step ? 'aria-current="step"' : ''}>${i + 1}. ${l}</button>`).join('');
+  $('#nav').innerHTML = ui.view === 'home' ? '' : `<button type="button" class="btn" data-act="prev">${ui.step ? 'Indietro' : 'Storico'}</button>
+    ${ui.step < STEPS.length - 1 ? '<button type="button" class="btn primary" data-act="next">Avanti</button>' : ''}`;
+}
+const go = step => { ui.step = step; ui.msg = ''; render(); scrollTo(0, 0); };
+
+function openReport(s, step) {
+  S = s; ui.view = 'edit'; ui.half = 1; ui.pdf = null; ui.msg = '';
+  for (const [k, v] of Object.entries(emptyState())) S[k] ??= v; // referti salvati da versioni precedenti
+  go(step);
+}
+
+// ---------- eventi
+document.addEventListener('input', e => {
+  const k = e.target.dataset?.k;
+  if (!k || !S) return;
+  set(S, k, e.target.value);
+  changed(e.target.tagName === 'SELECT' || k.startsWith('mail.extra'));
+});
+
+document.addEventListener('change', async e => {
+  const t = e.target;
+  if (t.dataset.att && t.files.length) {
+    if (!S.id) S.id = store.saveReport(S);
+    for (const f of t.files) {
+      try { await att.addAttachment(S.id, t.dataset.att, f, ui.scan); } catch (err) { console.error(err); alertMsg(`Allegato non leggibile: ${f.name}`); }
+    }
+    changed(true);
+  } else if (t.dataset.act === 'scan') ui.scan = t.checked;
+  else if (t.dataset.act === 'import' && t.files[0]) {
+    try { const r = store.importBackup(await t.files[0].text()); ui.msg = `Backup importato: ${r.aggiunti} nuovi referti, ${r.aggiornati} aggiornati.`; }
+    catch (err) { ui.msg = err.message; }
+    render();
+  }
+});
+const alertMsg = m => { ui.msg = m; ui.msgErr = true; };
+
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]');
+  if (!b || b.tagName === 'INPUT') return;
+  const d = b.dataset;
+  switch (d.act) {
+    case 'new': { const s = emptyState(); const p = store.loadProfile(); if (p) s.arbitro = p; openReport(s, p?.cognome ? 1 : 0); break; }
+    case 'open': openReport(store.getReport(d.id), 1); break;
+    case 'dup': openReport(store.getReport(store.duplicateReport(d.id)), 1); break;
+    case 'rm': if (confirm('Eliminare questo referto e i suoi allegati?')) { store.deleteReport(d.id); await att.removeAll(d.id).catch(() => {}); render(); } break;
+    case 'export': {
+      const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([store.exportBackup()], { type: 'application/json' })), download: `referti-backup-${new Date().toISOString().slice(0, 10)}.json` });
+      a.click(); break;
+    }
+    case 'step': go(+d.i); break;
+    case 'prev': ui.step ? go(ui.step - 1) : (ui.view = 'home', ui.msg = '', render()); break;
+    case 'next': go(ui.step + 1); break;
+    case 'half': ui.half = +d.v; render(); break;
+    case 'punto': S.punti.push({ squadra: +d.q, tempo: ui.half, tipo: d.tipo, nota: '' }); changed(true); break;
+    case 'setv': {
+      const cur = get(S, d.k);
+      const v = typeof cur === 'number' || /\.(squadra|tempo)$/.test(d.k) ? +d.v : d.v === 'true' ? true : d.v === 'false' ? false : d.v;
+      set(S, d.k, String(cur) === String(v) && !/\.(squadra|tempo)$|concussion/.test(d.k) ? '' : v); // un secondo tocco toglie la scelta
+      changed(true); break;
+    }
+    case 'inc': { const l = S.modD.incidenti ||= []; l.includes(d.v) ? l.splice(l.indexOf(d.v), 1) : l.push(d.v); changed(true); break; }
+    case 'add': S[d.list].push(LISTS[d.list].nuovo()); changed(true); break;
+    case 'del': S[d.list].splice(+d.i, 1); changed(true); break;
+    case 'att-del': await att.removeAttachment(d.id); changed(true); break;
+    case 'att-up': await att.moveUp(S.id, d.id); render(); break;
+    case 'pdf':
+      b.disabled = true; b.textContent = 'Creo il PDF…';
+      try { await buildPdf(); } catch (err) { alertMsg(err.message); }
+      render(); break;
+    case 'share': try { await navigator.share({ files: [ui.pdf.file], title: ui.pdf.name }); } catch { /* annullato */ } break;
+    case 'sent': store.markSent(S.id); S.inviato = true; render(); break;
+    case 'free': await att.removeAll(S.id); ui.msg = 'Allegati eliminati da questo dispositivo.'; ui.msgErr = false; render(); break;
+  }
+});
+
+$('#home').addEventListener('click', () => { ui.view = 'home'; ui.msg = ''; render(); });
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
+render();

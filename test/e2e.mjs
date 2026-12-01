@@ -1,0 +1,63 @@
+// Prova completa nel browser: node test/e2e.mjs <cartella-screenshot>
+// I file dell'app sono serviti da disco tramite page.route, senza avviare un server.
+import { createRequire } from 'node:module';
+const { chromium } = createRequire(import.meta.url)('playwright');
+import { readFileSync } from 'node:fs';
+import { extname } from 'node:path';
+const [shots] = process.argv.slice(2);
+const url = 'https://referto.test/';
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.pdf': 'application/pdf', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
+await ctx.route('https://referto.test/**', route => {
+  const path = new URL(route.request().url()).pathname.replace(/^\/$/, '/index.html');
+  try { route.fulfill({ body: readFileSync(new URL(`..${path}`, import.meta.url)), contentType: TYPES[extname(path)] || 'application/octet-stream' }); }
+  catch { route.fulfill({ status: 404, body: '' }); }
+});
+await ctx.route('https://fonts.googleapis.com/**', r => r.abort());
+const page = await ctx.newPage();
+const errors = [];
+page.on('pageerror', e => errors.push(e.message));
+const shot = n => page.screenshot({ path: `${shots}/${n}.png`, fullPage: true });
+await page.goto(url);
+await shot('0-storico-vuoto');
+await page.click('text=Nuovo referto');
+await page.fill('[data-k="arbitro.nome"]', 'Mario');
+await page.fill('[data-k="arbitro.cognome"]', 'Rossi');
+await page.fill('[data-k="arbitro.tessera"]', '123456');
+await page.selectOption('[data-k="arbitro.comitato"]', 'Comitato Regionale Veneto');
+await page.click('text=Avanti');
+await page.fill('[data-k="gara.data"]', '2026-11-29');
+await page.fill('[data-k="gara.campionato"]', 'SERIE B');
+await page.fill('[data-k="gara.casa"]', 'Rugby Casa');
+await page.fill('[data-k="gara.ospite"]', 'Rugby Ospite');
+await page.click('text=Avanti');
+const b = (q, t) => page.locator('.board .team').nth(q - 1).locator(`button:has-text("${t}")`);
+await b(1, 'Meta').click(); await b(1, 'Trasf.').click(); await b(2, 'Punizione').click();
+await page.locator('[data-k="punti.0.nota"]').fill('12');
+await shot('2-partita');
+await page.click('text=Avanti');
+await page.locator('[data-list="gialli"][data-act="add"]').click();
+await page.fill('[data-k="gialli.0.cognome"]', 'Neri');
+await page.fill('[data-k="gialli.0.maglia"]', '7');
+await page.click('text=Avanti');
+await page.click('[data-k="modD.medico"][data-v="SI"]');
+await page.click('text=Avanti');
+await page.locator('input[data-att="B"]').first().setInputFiles('test/fixtures/orizzontale.jpg');
+await page.waitForSelector('.thumb', { timeout: 10000 }).catch(async e => { console.log('MAIN:', (await page.locator('main').innerText()).slice(0, 600)); throw e; });
+await shot('5-allegati');
+await page.click('text=Avanti');
+await page.click('text=Crea PDF');
+await page.waitForSelector('text=PDF pronto');
+await shot('6-invio');
+const [dl] = await Promise.all([page.waitForEvent('download'), page.click('text=Scarica')]);
+await dl.saveAs(`${shots}/referto.pdf`);
+// ricarica: il referto deve essere nello storico
+await page.reload();
+await page.waitForSelector('.card');
+const card = await page.textContent('.card');
+await shot('7-storico');
+await browser.close();
+if (errors.length) { console.error('Errori JS:', errors); process.exit(1); }
+if (!/Rugby Casa/.test(card) || !/7 - 3/.test(card)) { console.error('Storico errato:', card); process.exit(1); }
+console.log('E2E OK');
