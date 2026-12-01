@@ -1,0 +1,126 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { toCells, sheetsToPrint, score, validate, emptyState } from '../src/cells.js';
+
+export function esempio() {
+  const s = emptyState();
+  s.arbitro = { nome: 'Mario', cognome: 'Rossi', telefono: '333 1234567', email: 'mario@example.com', tessera: '123456', comitato: 'Comitato Regionale Veneto' };
+  s.gara = { data: '2026-11-29', ora: '14:30', campo: 'Stadio Comunale', localita: 'Treviso', campionato: 'SERIE B', casa: 'Casa', ospite: 'Ospite' };
+  s.punti = [
+    { squadra: 1, tempo: 1, tipo: 'meta', nota: '5' },
+    { squadra: 1, tempo: 1, tipo: 'meta', nota: '' },
+    { squadra: 1, tempo: 1, tipo: 'trasf', nota: '6' },
+    { squadra: 2, tempo: 2, tipo: 'meta', nota: '62' },
+  ];
+  s.gialli = [{ squadra: 2, cognome: 'Neri', maglia: '7', tessera: '999', tempo: '1', minuto: '30' }];
+  s.mail.fogli = { B: 2, DAA: 0, DAE: 1, DOC: 0 };
+  return s;
+}
+
+test('punteggio', () => {
+  const s = esempio();
+  assert.equal(score(s)[1].tot, 12);
+  assert.equal(score(s)[2].tot, 5);
+  const c = toCells(s);
+  assert.equal(c['MOD A!L12'], '12');
+  assert.equal(c['MOD A!Z12'], '5');
+  assert.equal(c['MOD A!G15'], '2');
+  assert.equal(c['MOD A!U16'], '1');
+});
+
+test('caselle del cartellino riempite riga per riga', () => {
+  const c = toCells(esempio());
+  assert.equal(c['CARTELLINO!A9'], '5');
+  assert.equal(c['CARTELLINO!B9'], 'X');
+  assert.equal(c['CARTELLINO!A12'], '6');
+  assert.equal(c['CARTELLINO!H32'], '62');
+});
+
+test('intestazioni e firme', () => {
+  const c = toCells(esempio());
+  assert.equal(c['Mail!C17'], 'SERIE B: Casa   -   Ospite');
+  assert.equal(c['Mail!H12'], 'COMITATO REGIONALE VENETO Ufficio del Giudice Sportivo');
+  assert.equal(c['Mail!H4'], 'Via Sile 17');
+  assert.equal(c['MOD A!S43'], 'Rossi Mario');
+  assert.equal(c['MOD A!D7'], 'Mario Rossi');
+  assert.equal(c['MOD A!V1'], '29/11/2026');
+});
+
+test('fogli e numerazione con un giallo', () => {
+  const s = esempio();
+  const c = toCells(s);
+  assert.deepEqual(sheetsToPrint(s), ['Mail', 'MOD A', 'allegati:B', 'MOD C', 'MOD D', 'allegati:DAA', 'CARTELLINO', 'allegati:DAE', 'allegati:DOC']);
+  assert.equal(c['Mail!E25'], '1');
+  assert.equal(c['Mail!F25'], '0');
+  assert.equal(c['Mail!J13'], '8');
+  assert.equal(c['MOD C!B53'], '5');
+  assert.equal(c['MOD D!C47'], '6');
+  assert.equal(c['CARTELLINO!AK49'], '7');
+  assert.equal(c['MOD A!J36'], 'X');
+  assert.equal(c['MOD A!T36'], ' ');
+  // il giallo finisce anche tra gli ammoniti del cartellino (squadra 2, 1° tempo)
+  assert.equal(c['CARTELLINO!AB11'], '30');
+  assert.equal(c['CARTELLINO!AE11'], '7');
+});
+
+test('sostituzione temporanea con riga di rientro', () => {
+  const s = esempio();
+  s.sostTemp = [{ squadra: 1, tempo: 1, nEsce: '5', esce: 'Bianchi', nEntra: '16', entra: 'Verdi', min: '23', minRientro: '31' }];
+  const c = toCells(s);
+  assert.deepEqual([c['MOD A!A24'], c['MOD A!B24'], c['MOD A!G24'], c['MOD A!H24'], c['MOD A!M24']], ['5', 'Bianchi', '16', 'Verdi', '23']);
+  assert.deepEqual([c['MOD A!A25'], c['MOD A!B25'], c['MOD A!G25'], c['MOD A!H25'], c['MOD A!M25']], ['16', 'Verdi', '5', 'Bianchi', '31']);
+  assert.deepEqual([c['CARTELLINO!N4'], c['CARTELLINO!S4'], c['CARTELLINO!X4']], ['23', '5', '16']);
+});
+
+test('MOD A deriva le caselle SI dal MOD D', () => {
+  const s = esempio();
+  s.modD.medico = 'NO';
+  s.modD.pubblico = 'Scorretto';
+  const c = toCells(s);
+  assert.equal(c['MOD A!J37'], 'X');
+  assert.equal(c['MOD A!T37'], 'X');
+  assert.equal(c['MOD A!J38'], '');
+  assert.equal(c['MOD D!V3'], 'X');
+  assert.equal(c['MOD D!V6'], 'X');
+});
+
+test('stato vuoto: niente #N/A, 1899 o undefined', () => {
+  const c = toCells(emptyState());
+  for (const [k, v] of Object.entries(c)) {
+    assert.equal(typeof v, 'string', k);
+    assert.ok(!/#N\/A|1899|undefined|NaN/.test(v), `${k}=${v}`);
+  }
+  assert.equal(c['MOD A!V1'], '');
+  assert.equal(c['Mail!H12'], '');
+});
+
+test('validate segnala eventi oltre le caselle disponibili', () => {
+  const s = esempio();
+  s.punti = Array.from({ length: 16 }, () => ({ squadra: 1, tempo: 1, tipo: 'meta', nota: '' }));
+  assert.deepEqual(validate(s), ['Troppe mete per Casa nel 1° tempo (max 15)']);
+  s.punti = [];
+  s.gialli = Array(9).fill(esempio().gialli[0]);
+  assert.ok(validate(s).includes('Troppi cartellini gialli (max 8)'));
+  s.gialli = [];
+  s.secondiGialli = Array(5).fill({ squadra: 1 });
+  s.rossi = Array(6).fill({ squadra: 1 });
+  s.tesseratiEspulsi = Array(9).fill({ squadra: 1 });
+  s.sostTemp = Array(7).fill({ squadra: 2, tempo: 1 });
+  const v = validate(s);
+  for (const m of ['Troppi secondi gialli (max 4)', 'Troppi cartellini rossi (max 5)', 'Troppi tesserati espulsi (max 8)', 'Troppe sostituzioni temporanee per Ospite (max 6)'])
+    assert.ok(v.includes(m), m);
+  assert.deepEqual(validate(esempio()), []);
+});
+
+test('ogni cella scritta esiste nella mappa dei campi', async () => {
+  const { readFileSync } = await import('node:fs');
+  const fields = JSON.parse(readFileSync(new URL('../src/fields.json', import.meta.url)));
+  const s = esempio();
+  s.sostTemp = Array.from({ length: 6 }, (_, i) => ({ squadra: 1 + (i % 2), tempo: 1 + (i % 2), nEsce: '1', esce: 'a', nEntra: '2', entra: 'b', min: '3', minRientro: '4' }));
+  s.secondiGialli = [{ squadra: 1, tempo: '2', minuto: '50', maglia: '3' }];
+  s.rossi = Array(5).fill({ squadra: 2, tempo: '2', minuto: '70', maglia: '4', motivo: 'm' });
+  s.tesseratiEspulsi = Array(8).fill({ squadra: 1, nome: 'x', tessera: '1', tempo: '1', minuto: '2', motivo: 'm' });
+  s.sostDef = [{ squadra: 1, tempo: 1, al: '40', esce: '1', entra: '16' }, { squadra: 2, tempo: 2, al: '60', esce: '2', entra: '17' }];
+  const missing = Object.keys(toCells(s)).filter(k => !fields[k]);
+  assert.deepEqual(missing, []);
+});
