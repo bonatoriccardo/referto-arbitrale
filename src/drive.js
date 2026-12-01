@@ -46,11 +46,19 @@ export function disconnect() {
   try { globalThis.localStorage.removeItem(FLAG); } catch { /* niente da togliere */ }
 }
 
+const MOTIVI = {
+  accessNotConfigured: 'La Google Drive API non è abilitata nel progetto Google Cloud dell\'app: abilitala e riprova tra qualche minuto.',
+  insufficientPermissions: 'Manca il permesso di accesso a Google Drive: scollega e ricollega, lasciando la spunta su Drive.',
+  storageQuotaExceeded: 'Il tuo Google Drive è pieno.',
+};
 async function call(url, opt = {}) {
   if (!token || Date.now() > scade) await connect();
   const res = await fetch(url, { ...opt, headers: { ...opt.headers, Authorization: `Bearer ${token}` } });
   if (res.status === 401) { token = null; throw new Error('Accesso a Google scaduto: tocca di nuovo "Sincronizza".'); }
-  if (!res.ok) throw new Error(`Google Drive ha risposto con un errore (${res.status}).`);
+  if (!res.ok) {
+    const reason = await res.json().then(j => j.error?.errors?.[0]?.reason || j.error?.status || '', () => '');
+    throw new Error(MOTIVI[reason] || `Google Drive ha risposto con un errore (${res.status}${reason ? `: ${reason}` : ''}).`);
+  }
   return res;
 }
 const q = s => `${API}?fields=files(id,name)&spaces=drive&q=${encodeURIComponent(s + ' and trashed = false')}`;

@@ -59,3 +59,13 @@ test('il PDF va nella cartella e un nuovo PDF della stessa gara lo sostituisce',
   assert.equal(pdf.length, 1);
   assert.equal(pdf[0].body, '%PDF-2');
 });
+
+test('errore di Drive: messaggio comprensibile con il motivo', async () => {
+  const err = reason => async () => ({ ok: false, status: 403, json: async () => ({ error: { message: 'boh', errors: [{ reason }] } }) });
+  globalThis.fetch = err('accessNotConfigured');
+  await assert.rejects(sync(), /Google Drive API non è abilitata/);
+  globalThis.fetch = err('insufficientPermissions');
+  await assert.rejects(sync(), /permesso.*Drive/i);
+  globalThis.fetch = err('altro');
+  await assert.rejects(sync(), /\(403: altro\)/);
+});
