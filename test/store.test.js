@@ -24,16 +24,6 @@ test('elenco ordinato per data gara, più recente prima', () => {
   assert.equal(l[1].punteggio, '12 - 5');
 });
 
-test('duplica tiene gara e squadre, svuota gli eventi', () => {
-  const id = store.saveReport(esempio());
-  const copia = store.getReport(store.duplicateReport(id));
-  assert.notEqual(copia.id, id);
-  assert.equal(copia.gara.casa, 'Casa');
-  assert.equal(copia.gara.data, '');
-  assert.deepEqual(copia.punti, []);
-  assert.deepEqual(copia.gialli, []);
-});
-
 test('elimina e segna inviato', () => {
   const id = store.saveReport(esempio());
   store.markSent(id);

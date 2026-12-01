@@ -48,16 +48,6 @@ export function markSent(id) {
   if (db.referti[id]) { db.referti[id].inviato = true; db.referti[id].aggiornato = new Date().toISOString(); write(db); }
 }
 
-/** Nuovo referto dalla stessa gara: stesse squadre, campionato e team arbitrale, eventi e data vuoti. */
-export function duplicateReport(id) {
-  const src = read().referti[id];
-  const s = emptyState();
-  s.arbitro = src.arbitro;
-  s.gara = { ...src.gara, data: '', ora: '' };
-  s.team = src.team;
-  return saveReport(s);
-}
-
 export const exportBackup = () => JSON.stringify({ versione: 1, ...read() }, null, 1);
 
 export function importBackup(text) {

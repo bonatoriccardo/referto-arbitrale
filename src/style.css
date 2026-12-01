@@ -138,6 +138,26 @@ input:focus, select:focus, textarea:focus { background: var(--paper); border-col
 .nav .btn { flex: 1; max-width: 320px; }
 
 @media (min-width: 720px) { .nav { justify-content: center; } }
+
+.tools { display: grid; gap: 14px; margin-bottom: 14px; }
+.tools .panel { margin: 0; }
+/* PC: passi in colonna a sinistra, contenuto su tutta la larghezza in due colonne */
+@media (min-width: 1000px) {
+  body { display: grid; grid-template-columns: 250px minmax(0, 1fr); grid-template-rows: auto 1fr; min-height: 100vh; }
+  .bar, .nav { grid-column: 1 / -1; }
+  .steps { grid-column: 1; position: sticky; top: 64px; align-self: start; flex-direction: column; overflow: visible; height: calc(100vh - 64px - 74px);
+    padding: 20px 14px; border-bottom: 0; border-right: 1px solid var(--line); }
+  .steps button { width: 100%; font-size: 16px; min-height: 46px; }
+  main { grid-column: 2; max-width: none; width: 100%; margin: 0; padding: 24px 32px 32px; columns: 2 440px; column-gap: 20px; }
+  .steps:empty + main { grid-column: 1 / -1; columns: auto; max-width: 1400px; margin: 0 auto; }
+  main > * { break-inside: avoid; }
+  main > h1, main > .hint, main > .board, main > .final, main > .alert, main > .row, main > .homehead { column-span: all; }
+  .board { display: grid; grid-template-columns: 1fr; }
+  .board .pts { font-size: 110px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
+  .nav { padding-left: 266px; }
+  .tools { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+}
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 .card .teams span { display: block; }
 .card .teams span + span::before { content: "vs "; font: 500 14px var(--body); color: var(--ink-2); }

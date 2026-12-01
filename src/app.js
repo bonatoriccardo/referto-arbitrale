@@ -233,6 +233,19 @@ const DONE = {
 };
 
 // ---------- home
+// ---------- installazione sulla schermata Home
+let installEvt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (ui.view === 'home') render(); });
+addEventListener('appinstalled', () => { installEvt = null; render(); });
+function installa() {
+  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) return ''; // già aperta come app
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (!installEvt && !ios) return '';
+  return `<section class="panel"><h2>Installa l'app</h2><p class="hint">Aprila dalla schermata Home come un'app: a tutto schermo e anche senza rete.</p>
+    ${installEvt ? '<button type="button" class="btn primary" data-act="install">Installa</button>'
+      : '<p>Su iPhone e iPad: in Safari tocca <b>Condividi</b> (il quadrato con la freccia), poi <b>Aggiungi alla schermata Home</b>.</p>'}</section>`;
+}
+
 function home() {
   const items = store.listReports();
   const fmt = d => (d ? d.split('-').reverse().join('/') : 'senza data');
@@ -245,9 +258,9 @@ function home() {
         <span class="s">${esc(fmt(r.data))}${r.campionato ? ` · ${esc(r.campionato)}` : ''}</span>
         <span class="tag ${r.stato === 'inviato' ? 'sent' : ''}">${r.stato === 'inviato' ? 'Inviato' : 'Bozza'}</span>
       </button>
-      <div class="acts"><button type="button" class="link" data-act="dup" data-id="${esc(r.id)}">Duplica per la prossima gara</button>
-        <button type="button" class="link danger" data-act="rm" data-id="${esc(r.id)}">Elimina</button></div></article>`).join('')
+      <div class="acts"><button type="button" class="link danger" data-act="rm" data-id="${esc(r.id)}">Elimina</button></div></article>`).join('')
       || `<div class="emptyhome">${PITCH}<p><b>Nessun referto ancora.</b><br>Tocca "Nuovo referto": i tuoi dati di arbitro li inserisci una volta sola.</p></div>`}</div>
+    <div class="tools">${installa()}
     ${drive.configured() ? `<section class="panel"><h2>Google Drive</h2>${drive.linked()
       ? `<p class="hint">Storico e PDF nella cartella «Referti arbitrali» del tuo Drive. Su un altro telefono o PC collega lo stesso account e tocca Sincronizza.</p>
         <div class="row"><button type="button" class="btn primary" data-act="drive-sync">Sincronizza</button><button type="button" class="link" data-act="drive-off">Scollega</button></div>`
@@ -255,7 +268,7 @@ function home() {
         <button type="button" class="btn" data-act="drive-on">Collega Google Drive</button>`}</section>` : ''}
     <section class="panel quiet"><h2>Backup</h2><p class="hint">Per passare i referti su un altro telefono o PC (gli allegati non sono inclusi).</p>
     <div class="row"><button type="button" class="btn" data-act="export">Esporta backup</button>
-      <label class="btn">Importa backup<input type="file" accept="application/json,.json" data-act="import" hidden></label></div></section>
+      <label class="btn">Importa backup<input type="file" accept="application/json,.json" data-act="import" hidden></label></div></section></div>
     ${ui.msg ? `<div class="alert ${ui.msgErr ? 'err' : ''}">${esc(ui.msg)}</div>` : ''}`;
 }
 
@@ -317,7 +330,6 @@ document.addEventListener('click', async e => {
   switch (d.act) {
     case 'new': { const s = emptyState(); const p = store.loadProfile(); if (p) s.arbitro = p; openReport(s, p?.cognome ? 1 : 0); break; }
     case 'open': openReport(store.getReport(d.id), 1); break;
-    case 'dup': { const s = store.getReport(store.duplicateReport(d.id)); const p = store.loadProfile(); if (p) s.arbitro = p; openReport(s, 1); break; }
     case 'rm': if (confirm('Eliminare questo referto e i suoi allegati?')) { store.deleteReport(d.id); await att.removeAll(d.id).catch(() => {}); render(); } break;
     case 'export': {
       const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([store.exportBackup()], { type: 'application/json' })), download: `referti-backup-${new Date().toISOString().slice(0, 10)}.json` });
@@ -357,6 +369,7 @@ document.addEventListener('click', async e => {
       render(); break;
     }
     case 'drive-off': drive.disconnect(); ui.msg = 'Google Drive scollegato. I referti restano su questo dispositivo e nel tuo Drive.'; ui.msgErr = false; render(); break;
+    case 'install': installEvt.prompt(); installEvt.userChoice.finally(() => { installEvt = null; render(); }); break;
     case 'free': await att.removeAll(S.id); ui.msg = 'Allegati eliminati da questo dispositivo.'; ui.msgErr = false; render(); break;
   }
 });
