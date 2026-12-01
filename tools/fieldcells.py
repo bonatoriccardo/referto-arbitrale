@@ -7,7 +7,7 @@ SHEETS = ["Mail", "CARTELLINO", "MOD A", "MOD C", "MOD C1", "MOD D"]
 
 
 def field_cells(path):
-    """-> {sheet: [(coord, align, (min_col, min_row, max_col, max_row))]} using merged-range top-left cells."""
+    """-> {sheet: [(coord, (horizontal, vertical), (min_col, min_row, max_col, max_row))]} using merged-range top-left cells."""
     wb = openpyxl.load_workbook(path)
     out = {}
     for name in SHEETS:
@@ -29,6 +29,6 @@ def field_cells(path):
                 is_formula = isinstance(c.value, str) and c.value.startswith("=")
                 if c.protection.locked is False or is_formula:
                     bounds = merged.get(key) or (c.column, c.row, c.column, c.row)
-                    cells.append((c.coordinate, c.alignment.horizontal or "general", bounds))
+                    cells.append((c.coordinate, (c.alignment.horizontal or "general", c.alignment.vertical or "bottom"), bounds))
         out[name] = cells
     return out

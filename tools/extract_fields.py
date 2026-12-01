@@ -1,4 +1,4 @@
-"""Probe PDFs -> src/fields.json: {"Sheet!Cell": {page, x, y, w, h, align}} in PDF points,
+"""Probe PDFs -> src/fields.json: {"Sheet!Cell": {page, x, y, w, h, align, valign}} in PDF points,
 origin bottom-left (pdf-lib convention).
 
 usage: python3 tools/extract_fields.py template/ src/fields.json
@@ -33,7 +33,7 @@ def main(tdir, dst):
         assert page == page2 == SHEETS.index(info["sheet"]), (t, info)
         fields[f"{info['sheet']}!{info['cell']}"] = {
             "page": page, "x": round(x0, 1), "y": round(h - bottom, 1),
-            "w": round(x1 - x0, 1), "h": round(bottom - top, 1), "align": info["align"]}
+            "w": round(x1 - x0, 1), "h": round(bottom - top, 1), "align": info["align"][0], "valign": info["align"][1]}
     json.dump(fields, open(dst, "w"), indent=0, sort_keys=True)
     print(len(fields), "campi")
 
