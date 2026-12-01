@@ -3,7 +3,7 @@
 import { exportBackup, importBackup } from './store.js';
 
 // ID client OAuth "Applicazione web" da Google Cloud, con l'indirizzo dell'app tra le origini JavaScript autorizzate.
-export const CLIENT_ID = '';
+export const CLIENT_ID = '1096200937123-bmunoadrd5rojacfaf4ea5nbiqpsmelp.apps.googleusercontent.com';
 const SCOPE = 'https://www.googleapis.com/auth/drive.file';
 const API = 'https://www.googleapis.com/drive/v3/files', UPLOAD = 'https://www.googleapis.com/upload/drive/v3/files';
 const FOLDER = 'Referti arbitrali', FOLDER_MIME = 'application/vnd.google-apps.folder', FLAG = 'drive.collegato';

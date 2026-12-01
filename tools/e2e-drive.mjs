@@ -42,8 +42,7 @@ async function phone() {
   await ctx.route('https://referto.test/**', route => {
     const path = new URL(route.request().url()).pathname.replace(/^\/$/, '/index.html');
     try {
-      let body = readFileSync(new URL(`..${path}`, import.meta.url));
-      if (path === '/src/drive.js') body = String(body).replace("CLIENT_ID = ''", "CLIENT_ID = 'prova'");
+      const body = readFileSync(new URL(`..${path}`, import.meta.url));
       route.fulfill({ body, contentType: TYPES[extname(path)] || 'application/octet-stream' });
     } catch { route.fulfill({ status: 404, body: '' }); }
   });
