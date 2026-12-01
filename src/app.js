@@ -49,11 +49,11 @@ function seg(path, options, aria) {
     `<button type="button" data-act="setv" data-k="${path}" data-v="${esc(v)}" aria-pressed="${cur === String(v)}">${l}</button>`).join('')}</div>`;
 }
 const teamSeg = path => seg(path, [[1, team(1)], [2, team(2)]], 'Squadra');
-const halfSeg = path => seg(path, [[1, '1° tempo'], [2, '2° tempo']], 'Tempo');
+const halfSeg = (path, label = 'Tempo') => seg(path, [[1, '1° tempo'], [2, '2° tempo']], label);
 
 const LISTS = {
-  sostTemp: { titolo: 'Sostituzioni temporanee', add: 'Aggiungi sostituzione temporanea', nuovo: () => ({ squadra: 1, tempo: ui.half }),
-    campi: [['nEsce', 'N° esce', 'numeric'], ['esce', 'Giocatore uscito'], ['nEntra', 'N° entra', 'numeric'], ['entra', 'Giocatore entrato'], ['min', 'Minuto', 'numeric'], ['minRientro', 'Minuto rientro', 'numeric']] },
+  sostTemp: { titolo: 'Sostituzioni temporanee', add: 'Aggiungi sostituzione temporanea', rientro: true, nuovo: () => ({ squadra: 1, tempo: ui.half, tempoRientro: ui.half }),
+    campi: [['nEsce', 'N° esce', 'numeric'], ['esce', 'Giocatore uscito'], ['nEntra', 'N° entra', 'numeric'], ['entra', 'Giocatore entrato']] },
   sostDef: { titolo: 'Sostituzioni definitive', add: 'Aggiungi sostituzione definitiva', nuovo: () => ({ squadra: 1, tempo: ui.half }),
     campi: [['al', 'Minuto', 'numeric'], ['esce', 'N° esce', 'numeric'], ['entra', 'N° entra', 'numeric']] },
   gialli: { titolo: 'Cartellini gialli', add: 'Aggiungi giallo', css: 'yellow', nuovo: () => ({ squadra: 1, tempo: ui.half }),
@@ -67,9 +67,13 @@ const LISTS = {
 };
 function list(key) {
   const L = LISTS[key];
+  if (L.rientro) S[key].forEach(e => { e.tempoRientro ??= e.tempo; }); // referti salvati prima del campo
   const items = S[key].map((e, i) => `<div class="item ${L.css || ''}">
       <div class="head"><span>N. ${i + 1}</span><button type="button" class="link danger" data-act="del" data-list="${key}" data-i="${i}">Elimina</button></div>
-      <div class="grid">${teamSeg(`${key}.${i}.squadra`)}${halfSeg(`${key}.${i}.tempo`)}</div>
+      ${L.rientro ? `<div class="grid">${teamSeg(`${key}.${i}.squadra`)}</div>
+      <div class="grid"><div class="f"><span>Uscita</span>${halfSeg(`${key}.${i}.tempo`, 'Tempo uscita')}</div>${field('Minuto uscita', `${key}.${i}.min`, { mode: 'numeric' })}</div>
+      <div class="grid"><div class="f"><span>Rientro</span>${halfSeg(`${key}.${i}.tempoRientro`, 'Tempo rientro')}</div>${field('Minuto rientro', `${key}.${i}.minRientro`, { mode: 'numeric' })}</div>`
+      : `<div class="grid">${teamSeg(`${key}.${i}.squadra`)}${halfSeg(`${key}.${i}.tempo`)}</div>`}
       <div class="grid">${L.campi.map(([k, l, m]) => field(l, `${key}.${i}.${k}`, m === 'area' ? { type: 'area', wide: true } : { mode: m })).join('')}</div>
     </div>`).join('');
   const chip = L.css ? `<span class="chip ${L.chip || L.css}" aria-hidden="true"></span>` : '';
@@ -326,8 +330,8 @@ document.addEventListener('click', async e => {
     case 'punto': S.punti.push({ squadra: +d.q, tempo: ui.half, tipo: d.tipo, nota: '' }); changed(true); break;
     case 'setv': {
       const cur = get(S, d.k);
-      const v = typeof cur === 'number' || /\.(squadra|tempo)$/.test(d.k) ? +d.v : d.v === 'true' ? true : d.v === 'false' ? false : d.v;
-      set(S, d.k, String(cur) === String(v) && !/\.(squadra|tempo)$|concussion/.test(d.k) ? '' : v); // un secondo tocco toglie la scelta
+      const v = typeof cur === 'number' || /\.(squadra|tempo|tempoRientro)$/.test(d.k) ? +d.v : d.v === 'true' ? true : d.v === 'false' ? false : d.v;
+      set(S, d.k, String(cur) === String(v) && !/\.(squadra|tempo|tempoRientro)$|concussion/.test(d.k) ? '' : v); // un secondo tocco toglie la scelta
       changed(true); break;
     }
     case 'inc': { const l = S.modD.incidenti ||= []; l.includes(d.v) ? l.splice(l.indexOf(d.v), 1) : l.push(d.v); changed(true); break; }

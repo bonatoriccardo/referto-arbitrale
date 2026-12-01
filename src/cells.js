@@ -8,7 +8,7 @@ export const emptyState = () => ({
   tempi: [{ inizio: '', fine: '' }, { inizio: '', fine: '' }],
   uscitaCampo: '',
   punti: [],          // {squadra:1|2, tempo:1|2, tipo:'meta'|'trasf'|'puniz'|'drop', nota}
-  sostTemp: [],       // {squadra, tempo, nEsce, esce, nEntra, entra, min, minRientro}
+  sostTemp: [],       // {squadra, tempo, nEsce, esce, nEntra, entra, min, tempoRientro, minRientro}
   sostDef: [],        // {squadra, tempo, al, esce, entra}
   gialli: [],         // {squadra, cognome, maglia, tessera, tempo, minuto}
   secondiGialli: [],
@@ -30,6 +30,12 @@ const data = iso => (/^\d{4}-\d{2}-\d{2}$/.test(iso || '') ? iso.split('-').reve
 const nomeTeam = (s, q) => (q == 2 ? s.gara.ospite : s.gara.casa) || `Squadra ${q}`;
 const tempoDi = e => (String(e.tempo) === '2' ? 2 : 1);
 const per = (list, q, tempo) => list.filter(e => e.squadra == q && tempoDi(e) === tempo);
+// Sul cartellino ogni sostituzione temporanea occupa una riga all'uscita e una al rientro (nel tempo del rientro, a numeri invertiti).
+const righeTemp = (s, q, tempo) => [
+  ...per(s.sostTemp, q, tempo).map(e => ({ al: e.min, esce: e.nEsce, entra: e.nEntra })),
+  ...s.sostTemp.filter(e => e.squadra == q && t(e.minRientro).trim() && tempoDi({ tempo: e.tempoRientro ?? e.tempo }) === tempo)
+    .map(e => ({ al: e.minRientro, esce: e.nEntra, entra: e.nEsce })),
+].sort((a, b) => (+a.al || 0) - (+b.al || 0));
 
 export function score(s) {
   const out = {};
@@ -64,7 +70,7 @@ export function validate(s) {
   for (const q of [1, 2]) {
     if (s.sostTemp.filter(e => e.squadra == q).length > 6) err.push(`Troppe sostituzioni temporanee per ${nomeTeam(s, q)} (max 6)`);
     for (const tm of [1, 2]) {
-      if (per(s.sostTemp, q, tm).length > 5) err.push(`Troppe sostituzioni temporanee per ${nomeTeam(s, q)} nel ${tm}° tempo sul cartellino (max 5)`);
+      if (righeTemp(s, q, tm).length > 5) err.push(`Troppe sostituzioni temporanee per ${nomeTeam(s, q)} nel ${tm}° tempo sul cartellino (max 5)`);
       if (per(s.gialli, q, tm).length > 4) err.push(`Troppi ammoniti per ${nomeTeam(s, q)} nel ${tm}° tempo sul cartellino (max 4)`);
       if (per([...s.secondiGialli, ...s.rossi], q, tm).length > 4) err.push(`Troppi espulsi per ${nomeTeam(s, q)} nel ${tm}° tempo sul cartellino (max 4)`);
       const maxDef = tm === 1 ? 7 : 8;
@@ -116,8 +122,8 @@ export function toCells(s) {
           .forEach((p, i) => set('CARTELLINO', boxes[i], t(p.nota).trim() || 'X'));
       }
       const [cAl, cEsce, cEntra] = q === 1 ? ['N', 'S', 'X'] : ['AB', 'AG', 'AL'];
-      per(s.sostTemp, q, tm).slice(0, 5).forEach((e, i) => {
-        set('CARTELLINO', `${cAl}${4 + o + i}`, e.min); set('CARTELLINO', `${cEsce}${4 + o + i}`, e.nEsce); set('CARTELLINO', `${cEntra}${4 + o + i}`, e.nEntra);
+      righeTemp(s, q, tm).slice(0, 5).forEach((e, i) => {
+        set('CARTELLINO', `${cAl}${4 + o + i}`, e.al); set('CARTELLINO', `${cEsce}${4 + o + i}`, e.esce); set('CARTELLINO', `${cEntra}${4 + o + i}`, e.entra);
       });
       per(s.sostDef, q, tm).slice(0, tm === 1 ? 7 : 8).forEach((e, i) => {
         set('CARTELLINO', `${cAl}${16 + o + i}`, e.al); set('CARTELLINO', `${cEsce}${16 + o + i}`, e.esce); set('CARTELLINO', `${cEntra}${16 + o + i}`, e.entra);
@@ -146,12 +152,14 @@ export function toCells(s) {
     const [t1, t2] = sc[q][tipo];
     set('MOD A', `${col}15`, t1); set('MOD A', `${col}16`, t2); set('MOD A', `${col}17`, t1 + t2); set('MOD A', `${col}19`, (t1 + t2) * TIPI[tipo][1]);
   }
+  // colonna "t/min": tempo e minuto, es. 1/23; il rientro può cadere nell'altro tempo
+  const tMin = (tempo, min) => (String(min ?? '').trim() ? `${tempo}/${String(min).trim()}` : '');
   for (const q of [1, 2]) {
     const [cN1, cG1, cN2, cG2, cMin] = q === 1 ? ['A', 'B', 'G', 'H', 'M'] : ['O', 'P', 'U', 'V', 'AA'];
     s.sostTemp.filter(e => e.squadra == q).slice(0, 6).forEach((e, i) => {
       const r = 24 + 2 * i;
-      set('MOD A', `${cN1}${r}`, e.nEsce); set('MOD A', `${cG1}${r}`, e.esce); set('MOD A', `${cN2}${r}`, e.nEntra); set('MOD A', `${cG2}${r}`, e.entra); set('MOD A', `${cMin}${r}`, e.min);
-      set('MOD A', `${cN1}${r + 1}`, e.nEntra); set('MOD A', `${cG1}${r + 1}`, e.entra); set('MOD A', `${cN2}${r + 1}`, e.nEsce); set('MOD A', `${cG2}${r + 1}`, e.esce); set('MOD A', `${cMin}${r + 1}`, e.minRientro);
+      set('MOD A', `${cN1}${r}`, e.nEsce); set('MOD A', `${cG1}${r}`, e.esce); set('MOD A', `${cN2}${r}`, e.nEntra); set('MOD A', `${cG2}${r}`, e.entra); set('MOD A', `${cMin}${r}`, tMin(e.tempo, e.min));
+      set('MOD A', `${cN1}${r + 1}`, e.nEntra); set('MOD A', `${cG1}${r + 1}`, e.entra); set('MOD A', `${cN2}${r + 1}`, e.nEsce); set('MOD A', `${cG2}${r + 1}`, e.esce); set('MOD A', `${cMin}${r + 1}`, tMin(e.tempoRientro || e.tempo, e.minRientro));
     });
   }
   const d = s.modD;

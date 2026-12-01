@@ -54,9 +54,22 @@ test('sostituzione temporanea con riga di rientro', () => {
   const s = esempio();
   s.sostTemp = [{ squadra: 1, tempo: 1, nEsce: '5', esce: 'Bianchi', nEntra: '16', entra: 'Verdi', min: '23', minRientro: '31' }];
   const c = toCells(s);
-  assert.deepEqual([c['MOD A!A24'], c['MOD A!B24'], c['MOD A!G24'], c['MOD A!H24'], c['MOD A!M24']], ['5', 'Bianchi', '16', 'Verdi', '23']);
-  assert.deepEqual([c['MOD A!A25'], c['MOD A!B25'], c['MOD A!G25'], c['MOD A!H25'], c['MOD A!M25']], ['16', 'Verdi', '5', 'Bianchi', '31']);
+  assert.deepEqual([c['MOD A!A24'], c['MOD A!B24'], c['MOD A!G24'], c['MOD A!H24'], c['MOD A!M24']], ['5', 'Bianchi', '16', 'Verdi', '1/23']);
+  assert.deepEqual([c['MOD A!A25'], c['MOD A!B25'], c['MOD A!G25'], c['MOD A!H25'], c['MOD A!M25']], ['16', 'Verdi', '5', 'Bianchi', '1/31']);
   assert.deepEqual([c['CARTELLINO!N4'], c['CARTELLINO!S4'], c['CARTELLINO!X4']], ['23', '5', '16']);
+  assert.deepEqual([c['CARTELLINO!N5'], c['CARTELLINO!S5'], c['CARTELLINO!X5']], ['31', '16', '5'], 'rientro: esce chi era entrato');
+});
+
+test('rientro nell\'altro tempo e minuti non ancora scritti', () => {
+  const s = esempio();
+  s.sostTemp = [{ squadra: 2, tempo: 1, nEsce: '5', nEntra: '16', min: '38', tempoRientro: 2, minRientro: '43' }, { squadra: 2, tempo: 2, nEsce: '7', nEntra: '18', min: '', minRientro: '' }];
+  const c = toCells(s);
+  assert.deepEqual([c['MOD A!AA24'], c['MOD A!AA25'], c['MOD A!AA26'], c['MOD A!AA27']], ['1/38', '2/43', '', '']);
+  // cartellino: uscita nel 1° tempo, rientro e seconda uscita nel 2°, in ordine di minuto; senza minuto di rientro nessuna riga
+  assert.deepEqual([c['CARTELLINO!AB4'], c['CARTELLINO!AG4'], c['CARTELLINO!AL4']], ['38', '5', '16']);
+  assert.equal(c['CARTELLINO!AB5'], undefined, 'nessuna riga di rientro senza minuto');
+  assert.deepEqual([c['CARTELLINO!AB27'], c['CARTELLINO!AG27'], c['CARTELLINO!AL27']], ['', '7', '18'], 'seconda uscita, minuto vuoto: prima');
+  assert.deepEqual([c['CARTELLINO!AB28'], c['CARTELLINO!AG28'], c['CARTELLINO!AL28']], ['43', '16', '5']);
 });
 
 test('MOD A deriva le caselle SI dal MOD D', () => {
@@ -94,6 +107,9 @@ test('validate segnala eventi oltre le caselle disponibili', () => {
   s.tesseratiEspulsi = Array(9).fill({ squadra: 1 });
   s.sostTemp = Array(7).fill({ squadra: 2, tempo: 1 });
   const v = validate(s);
+  const r = esempio(); // 3 uscite e 3 rientri nello stesso tempo = 6 righe sul cartellino, che ne ha 5
+  r.sostTemp = Array(3).fill({ squadra: 1, tempo: 1, min: '10', tempoRientro: 1, minRientro: '20' });
+  assert.ok(validate(r).some(m => /nel 1° tempo sul cartellino \(max 5\)/.test(m)));
   for (const m of ['Troppi secondi gialli (max 4)', 'Troppi cartellini rossi (max 5)', 'Troppi tesserati espulsi (max 8)', 'Troppe sostituzioni temporanee per Ospite (max 6)'])
     assert.ok(v.includes(m), m);
   assert.deepEqual(validate(esempio()), []);

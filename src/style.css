@@ -51,8 +51,8 @@ h2 { display: flex; align-items: center; gap: 8px; font: 700 22px/1.15 var(--dis
 p.hint { color: var(--ink-2); margin: -6px 0 14px; font-size: 15px; }
 
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px 12px; }
-label.f { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--ink-2); font-weight: 500; }
-label.f.wide { grid-column: 1 / -1; }
+.f { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--ink-2); font-weight: 500; }
+.f.wide { grid-column: 1 / -1; }
 input, select, textarea { width: 100%; min-height: 46px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--field); padding: 10px 12px; font-size: 17px; color: var(--ink); }
 textarea { min-height: 110px; resize: vertical; }
 input:focus, select:focus, textarea:focus { background: var(--paper); border-color: var(--ink); outline: none; box-shadow: 0 0 0 3px rgba(242,194,0,.5); }
