@@ -376,5 +376,10 @@ document.addEventListener('click', async e => {
 
 const syncSilently = () => drive.ready() && drive.sync().then(() => ui.view === 'home' && render()).catch(() => { /* riproverà col tasto Sincronizza */ });
 $('#home').addEventListener('click', () => { if (S) flush(); ui.view = 'home'; ui.msg = ''; render(); syncSilently(); });
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  const primaVolta = !navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {});
+  // nuova versione installata: si ricarica da sola (salvando prima il referto aperto), così l'arbitro non resta sulla vecchia
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (primaVolta) return; if (S) flush(); location.reload(); });
+}
 render();
