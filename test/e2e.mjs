@@ -47,6 +47,10 @@ await page.locator('input[data-att="B"]').first().setInputFiles('test/fixtures/o
 await page.waitForSelector('.thumb', { timeout: 10000 }).catch(async e => { console.log('MAIN:', (await page.locator('main').innerText()).slice(0, 600)); throw e; });
 await shot('5-allegati');
 await page.click('text=Avanti');
+await page.locator('[data-k="mail.extra.DAE"]').pressSequentially('12', { delay: 400 });
+if (await page.inputValue('[data-k="mail.extra.DAE"]') !== '12') { console.error('Il campo fogli perde il focus'); process.exit(1); }
+await page.locator('[data-k="mail.extra.DAE"]').fill('');
+await page.locator('[data-k="mail.extra.DAE"]').blur();
 await page.click('text=Crea PDF');
 await page.waitForSelector('text=PDF pronto');
 await shot('6-invio');

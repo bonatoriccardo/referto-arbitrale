@@ -9,8 +9,8 @@
   --yellow: #F2C200;
   --red: #C8102E;
   --radius: 10px;
-  --body: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --body: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Arial Narrow", "Roboto Condensed", system-ui, sans-serif; /* font di sistema: nessuna richiesta a server esterni */
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }

@@ -64,6 +64,8 @@ export function importBackup(text) {
   const db = read();
   let aggiunti = 0, aggiornati = 0;
   for (const [id, r] of Object.entries(data.referti)) {
+    if (!r || typeof r !== 'object' || !r.gara || typeof r.gara !== 'object') continue; // voce malformata: non deve rompere lo storico
+    r.id = id;
     const cur = db.referti[id];
     if (!cur) { db.referti[id] = r; aggiunti++; }
     else if ((r.aggiornato || '') > (cur.aggiornato || '')) { db.referti[id] = r; aggiornati++; }

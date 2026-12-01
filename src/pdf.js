@@ -7,8 +7,13 @@ const MAX = 9, MIN = 6, PAD = 1.5, A4 = [595.28, 841.89], MARGIN = 20;
 
 const okChar = new Map();
 // Tiene solo i caratteri che Helvetica (WinAnsi) sa stampare: un emoji non deve far fallire il PDF.
+const TRANSLIT = { 'ł': 'l', 'Ł': 'L', 'đ': 'd', 'Đ': 'D', 'ø': 'o', 'Ø': 'O', 'ı': 'i', 'ħ': 'h', 'ŧ': 't' };
 function clean(text) {
-  return [...String(text).replace(/\r/g, '')].filter(ch => {
+  return [...String(text).replace(/\r/g, '')].map(ch => {
+    if (TRANSLIT[ch]) return TRANSLIT[ch];
+    if (!okChar.has(ch)) { try { FONT.encodeText(ch); okChar.set(ch, true); } catch { okChar.set(ch, false); } }
+    return okChar.get(ch) ? ch : ch.normalize('NFD').replace(/\p{M}/gu, ''); // č -> c, ć -> c
+  }).join('').split('').filter(ch => {
     if (ch === '\n') return true;
     if (!okChar.has(ch)) { try { FONT.encodeText(ch); okChar.set(ch, true); } catch { okChar.set(ch, false); } }
     return okChar.get(ch);
@@ -66,6 +71,15 @@ export function layoutText(text, box) {
 
 async function loadPdf(a) {
   try { return await PDFDocument.load(a.bytes); } catch { throw new Error(`Allegato non leggibile: ${a.nome}`); }
+}
+
+/** Celle il cui testo non entra nel riquadro neanche a 6 pt (verrebbe troncato). */
+export function overflowFields(cells, fields) {
+  return Object.entries(cells).filter(([k, v]) => {
+    if (!fields[k] || !v.trim()) return false;
+    const want = clean(v).replace(/\s+/g, '');
+    return layoutText(v, fields[k]).lines.map(l => l.text).join('').replace(/\s+/g, '') !== want;
+  }).map(([k]) => k);
 }
 
 export async function countPages(allegati) {

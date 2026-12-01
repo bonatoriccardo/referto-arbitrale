@@ -1,6 +1,6 @@
 import { emptyState, toCells, sheetsToPrint, score, validate, TIPI } from './cells.js';
 import { COMITATI, CAMPIONATI } from './data.js';
-import { renderPdf, countPages, fileName } from './pdf.js';
+import { renderPdf, countPages, fileName, overflowFields } from './pdf.js';
 import * as store from './store.js';
 import * as att from './allegati.js';
 
@@ -15,17 +15,22 @@ const ui = { view: 'home', step: 0, half: 1, scan: true, pdf: null, msg: '' };
 let S = null;
 
 // ---------- salvataggio
-let timer;
+let timer, profileDirty = false;
+function flush() {
+  if (!timer) return;
+  clearTimeout(timer); timer = null;
+  S.id = store.saveReport(S);
+  if (profileDirty) { store.saveProfile(S.arbitro); profileDirty = false; }
+  $('#saved').textContent = store.available() ? 'Salvato' : 'Storico non disponibile su questo browser';
+}
 function changed(rerender = false) {
   if (ui.pdf) { URL.revokeObjectURL(ui.pdf.url); ui.pdf = null; }
   clearTimeout(timer);
-  timer = setTimeout(() => {
-    S.id = store.saveReport(S);
-    if (STEPS[ui.step][0] === 'io') store.saveProfile(S.arbitro);
-    $('#saved').textContent = store.available() ? 'Salvato' : 'Storico non disponibile su questo browser';
-  }, 300);
+  timer = setTimeout(flush, 300);
   if (rerender) render();
 }
+addEventListener('pagehide', flush);
+document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && flush());
 
 // ---------- componenti
 const team = q => esc((q == 2 ? S.gara.ospite : S.gara.casa) || (q == 2 ? 'Ospite' : 'Casa'));
@@ -148,11 +153,13 @@ const VIEWS = {
   invio: async () => {
     await syncFogli();
     const err = validate(S);
-    const e = S.mail.extra || {};
+    assets ??= await loadAssets();
+    const lunghi = overflowFields(toCells(S), assets[1]);
     const pdf = ui.pdf;
     const com = COMITATI.find(c => c.nome === S.arbitro.comitato);
     return `<h1>Invio</h1>
     ${err.length ? `<div class="alert err">Da correggere prima di creare il PDF:<ul>${err.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+    ${lunghi.length ? `<div class="alert">Testo troppo lungo per il modulo, verrà tagliato in: ${esc(lunghi.map(k => k.replace('!', ' cella ')).join(', '))}. Accorcialo (es. nomi squadra abbreviati).</div>` : ''}
     <div class="q"><span class="t">Presenza di modello "concussion"</span>${seg('mail.concussion', [[false, 'No'], [true, 'Sì']], 'Concussion')}</div>
     <div class="grid">${field('Note per la federazione', 'mail.note', { type: 'area', wide: true })}</div>
     <h2>Fogli consegnati a parte</h2><p class="hint">Solo se non li hai allegati qui: vengono contati nel numero di fogli.</p>
@@ -178,8 +185,9 @@ async function syncFogli() {
 }
 
 let assets;
+const loadAssets = () => Promise.all([fetch('template/referto-vuoto.pdf').then(r => r.arrayBuffer()), fetch('src/fields.json').then(r => r.json())]);
 async function buildPdf() {
-  assets ??= await Promise.all([fetch('template/referto-vuoto.pdf').then(r => r.arrayBuffer()), fetch('src/fields.json').then(r => r.json())]);
+  assets ??= await loadAssets();
   await syncFogli();
   const by = att.byCategory(await att.listAttachments(S.id));
   const bytes = await renderPdf(toCells(S), assets[1], assets[0], sheetsToPrint(S), by);
@@ -199,11 +207,11 @@ function home() {
     ${store.available() ? '' : '<div class="alert err">Questo browser non permette di salvare: lo storico non verrà conservato.</div>'}
     <div class="cards">${items.map(r => `<div class="card">
       <span class="m">${esc(r.casa || 'Casa')} – ${esc(r.ospite || 'Ospite')}</span>
-      <span class="score">${r.punteggio}</span>
-      <span class="s">${fmt(r.data)} ${esc(r.campionato || '')}<span class="tag ${r.stato === 'inviato' ? 'sent' : ''}">${r.stato}</span></span>
-      <div class="acts"><button type="button" class="btn small" data-act="open" data-id="${r.id}">Apri</button>
-        <button type="button" class="btn small" data-act="dup" data-id="${r.id}">Duplica</button>
-        <button type="button" class="btn small danger" data-act="rm" data-id="${r.id}">Elimina</button></div></div>`).join('')
+      <span class="score">${esc(r.punteggio)}</span>
+      <span class="s">${esc(fmt(r.data))} ${esc(r.campionato || '')}<span class="tag ${r.stato === 'inviato' ? 'sent' : ''}">${esc(r.stato)}</span></span>
+      <div class="acts"><button type="button" class="btn small" data-act="open" data-id="${esc(r.id)}">Apri</button>
+        <button type="button" class="btn small" data-act="dup" data-id="${esc(r.id)}">Duplica</button>
+        <button type="button" class="btn small danger" data-act="rm" data-id="${esc(r.id)}">Elimina</button></div></div>`).join('')
       || '<div class="empty">Ancora nessun referto. Inizia dal primo: i tuoi dati di arbitro li inserisci una volta sola.</div>'}</div>
     <h2>Backup</h2><p class="hint">Per passare i referti su un altro telefono o PC (gli allegati non sono inclusi).</p>
     <div class="row"><button type="button" class="btn" data-act="export">Esporta backup</button>
@@ -225,6 +233,7 @@ async function render() {
 const go = step => { ui.step = step; ui.msg = ''; render(); scrollTo(0, 0); };
 
 function openReport(s, step) {
+  if (S) flush();
   S = s; ui.view = 'edit'; ui.half = 1; ui.pdf = null; ui.msg = '';
   for (const [k, v] of Object.entries(emptyState())) S[k] ??= v; // referti salvati da versioni precedenti
   go(step);
@@ -235,12 +244,14 @@ document.addEventListener('input', e => {
   const k = e.target.dataset?.k;
   if (!k || !S) return;
   set(S, k, e.target.value);
-  changed(e.target.tagName === 'SELECT' || k.startsWith('mail.extra'));
+  if (k.startsWith('arbitro.')) profileDirty = true;
+  changed(e.target.tagName === 'SELECT');
 });
 
 document.addEventListener('change', async e => {
   const t = e.target;
-  if (t.dataset.att && t.files.length) {
+  if (t.dataset.k?.startsWith('mail.extra')) render(); // ricalcola il totale fogli solo a campo confermato, per non perdere il focus
+  else if (t.dataset.att && t.files.length) {
     if (!S.id) S.id = store.saveReport(S);
     for (const f of t.files) {
       try { await att.addAttachment(S.id, t.dataset.att, f, ui.scan); } catch (err) { console.error(err); alertMsg(`Allegato non leggibile: ${f.name}`); }
@@ -262,14 +273,14 @@ document.addEventListener('click', async e => {
   switch (d.act) {
     case 'new': { const s = emptyState(); const p = store.loadProfile(); if (p) s.arbitro = p; openReport(s, p?.cognome ? 1 : 0); break; }
     case 'open': openReport(store.getReport(d.id), 1); break;
-    case 'dup': openReport(store.getReport(store.duplicateReport(d.id)), 1); break;
+    case 'dup': { const s = store.getReport(store.duplicateReport(d.id)); const p = store.loadProfile(); if (p) s.arbitro = p; openReport(s, 1); break; }
     case 'rm': if (confirm('Eliminare questo referto e i suoi allegati?')) { store.deleteReport(d.id); await att.removeAll(d.id).catch(() => {}); render(); } break;
     case 'export': {
       const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([store.exportBackup()], { type: 'application/json' })), download: `referti-backup-${new Date().toISOString().slice(0, 10)}.json` });
       a.click(); break;
     }
     case 'step': go(+d.i); break;
-    case 'prev': ui.step ? go(ui.step - 1) : (ui.view = 'home', ui.msg = '', render()); break;
+    case 'prev': ui.step ? go(ui.step - 1) : (flush(), ui.view = 'home', ui.msg = '', render()); break;
     case 'next': go(ui.step + 1); break;
     case 'half': ui.half = +d.v; render(); break;
     case 'punto': S.punti.push({ squadra: +d.q, tempo: ui.half, tipo: d.tipo, nota: '' }); changed(true); break;
@@ -294,6 +305,6 @@ document.addEventListener('click', async e => {
   }
 });
 
-$('#home').addEventListener('click', () => { ui.view = 'home'; ui.msg = ''; render(); });
+$('#home').addEventListener('click', () => { if (S) flush(); ui.view = 'home'; ui.msg = ''; render(); });
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
 render();

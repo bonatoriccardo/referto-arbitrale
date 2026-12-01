@@ -72,3 +72,18 @@ test('accenti e apostrofi', async () => {
 test('nome file', () => {
   assert.equal(fileName(esempio()), 'Referto_2026-11-29_Casa-Ospite.pdf');
 });
+
+test('nomi con lettere fuori WinAnsi vengono traslitterati', () => {
+  const { lines } = layoutText('Kovačić Łukasz Đorđević Straße Søren', fields['MOD C!C4']);
+  assert.equal(lines.map(l => l.text).join(' '), 'Kovacic Lukasz Dordevic Straße Soren');
+});
+
+test('overflowFields segnala il testo che non entra nel riquadro', async () => {
+  const { overflowFields } = await import('../src/pdf.js');
+  const s = esempio();
+  assert.deepEqual(overflowFields(toCells(s), fields), []);
+  s.gara.campionato = 'SERIE A ELITE MASCHILE';
+  s.gara.casa = 'Rugby Città di Castelfranco Veneto ASD Società Sportiva Dilettantistica';
+  s.gara.ospite = "Unione Rugby L'Aquila Sportiva Associazione Dilettantistica";
+  assert.ok(overflowFields(toCells(s), fields).includes('MOD D!E1'));
+});

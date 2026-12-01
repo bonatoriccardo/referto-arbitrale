@@ -67,3 +67,10 @@ test('localStorage non disponibile: nessuna eccezione', () => {
   assert.deepEqual(store.listReports(), []);
   assert.doesNotThrow(() => store.saveReport(esempio()));
 });
+
+test('import scarta referti malformati e forza id = chiave', () => {
+  const bad = JSON.stringify({ referti: { a: { gara: null }, b: 5, c: { ...esempio(), id: 'altro' } } });
+  assert.deepEqual(store.importBackup(bad), { aggiunti: 1, aggiornati: 0 });
+  assert.equal(store.getReport('c').id, 'c');
+  assert.doesNotThrow(() => store.listReports());
+});
