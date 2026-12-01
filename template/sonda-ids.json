@@ -1,0 +1,9451 @@
+{
+"Q0001": {
+"sheet": "Mail",
+"cell": "B3",
+"align": "left",
+"bounds": [
+2,
+3,
+6,
+3
+]
+},
+"Q0002": {
+"sheet": "Mail",
+"cell": "H3",
+"align": "left",
+"bounds": [
+8,
+3,
+13,
+3
+]
+},
+"Q0003": {
+"sheet": "Mail",
+"cell": "B4",
+"align": "left",
+"bounds": [
+2,
+4,
+6,
+4
+]
+},
+"Q0004": {
+"sheet": "Mail",
+"cell": "H4",
+"align": "left",
+"bounds": [
+8,
+4,
+13,
+4
+]
+},
+"Q0005": {
+"sheet": "Mail",
+"cell": "B5",
+"align": "left",
+"bounds": [
+2,
+5,
+6,
+5
+]
+},
+"Q0006": {
+"sheet": "Mail",
+"cell": "H5",
+"align": "left",
+"bounds": [
+8,
+5,
+9,
+5
+]
+},
+"Q0007": {
+"sheet": "Mail",
+"cell": "J5",
+"align": "left",
+"bounds": [
+10,
+5,
+13,
+5
+]
+},
+"Q0008": {
+"sheet": "Mail",
+"cell": "H6",
+"align": "left",
+"bounds": [
+8,
+6,
+13,
+6
+]
+},
+"Q0009": {
+"sheet": "Mail",
+"cell": "B7",
+"align": "left",
+"bounds": [
+2,
+7,
+6,
+7
+]
+},
+"Q0010": {
+"sheet": "Mail",
+"cell": "H7",
+"align": "left",
+"bounds": [
+8,
+7,
+13,
+7
+]
+},
+"Q0011": {
+"sheet": "Mail",
+"cell": "H12",
+"align": "center",
+"bounds": [
+8,
+12,
+13,
+12
+]
+},
+"Q0012": {
+"sheet": "Mail",
+"cell": "J13",
+"align": "center",
+"bounds": [
+10,
+13,
+10,
+14
+]
+},
+"Q0013": {
+"sheet": "Mail",
+"cell": "D15",
+"align": "left",
+"bounds": [
+4,
+15,
+7,
+16
+]
+},
+"Q0014": {
+"sheet": "Mail",
+"cell": "J15",
+"align": "left",
+"bounds": [
+10,
+15,
+13,
+16
+]
+},
+"Q0015": {
+"sheet": "Mail",
+"cell": "C17",
+"align": "center",
+"bounds": [
+3,
+17,
+13,
+18
+]
+},
+"Q0016": {
+"sheet": "Mail",
+"cell": "A20",
+"align": "center",
+"bounds": [
+1,
+20,
+1,
+20
+]
+},
+"Q0017": {
+"sheet": "Mail",
+"cell": "C25",
+"align": "center",
+"bounds": [
+3,
+25,
+3,
+25
+]
+},
+"Q0018": {
+"sheet": "Mail",
+"cell": "D25",
+"align": "center",
+"bounds": [
+4,
+25,
+4,
+25
+]
+},
+"Q0019": {
+"sheet": "Mail",
+"cell": "E25",
+"align": "center",
+"bounds": [
+5,
+25,
+5,
+25
+]
+},
+"Q0020": {
+"sheet": "Mail",
+"cell": "F25",
+"align": "center",
+"bounds": [
+6,
+25,
+6,
+25
+]
+},
+"Q0021": {
+"sheet": "Mail",
+"cell": "G25",
+"align": "center",
+"bounds": [
+7,
+25,
+7,
+25
+]
+},
+"Q0022": {
+"sheet": "Mail",
+"cell": "H25",
+"align": "center",
+"bounds": [
+8,
+25,
+9,
+25
+]
+},
+"Q0023": {
+"sheet": "Mail",
+"cell": "J25",
+"align": "center",
+"bounds": [
+10,
+25,
+10,
+25
+]
+},
+"Q0024": {
+"sheet": "Mail",
+"cell": "K25",
+"align": "center",
+"bounds": [
+11,
+25,
+11,
+25
+]
+},
+"Q0025": {
+"sheet": "Mail",
+"cell": "L25",
+"align": "center",
+"bounds": [
+12,
+25,
+12,
+25
+]
+},
+"Q0026": {
+"sheet": "Mail",
+"cell": "B38",
+"align": "center",
+"bounds": [
+2,
+38,
+12,
+44
+]
+},
+"Q0027": {
+"sheet": "CARTELLINO",
+"cell": "P1",
+"align": "center",
+"bounds": [
+16,
+1,
+26,
+2
+]
+},
+"Q0028": {
+"sheet": "CARTELLINO",
+"cell": "AD1",
+"align": "center",
+"bounds": [
+30,
+1,
+40,
+2
+]
+},
+"Q0029": {
+"sheet": "CARTELLINO",
+"cell": "G3",
+"align": "center",
+"bounds": [
+7,
+3,
+12,
+3
+]
+},
+"Q0030": {
+"sheet": "CARTELLINO",
+"cell": "N4",
+"align": "center",
+"bounds": [
+14,
+4,
+16,
+4
+]
+},
+"Q0031": {
+"sheet": "CARTELLINO",
+"cell": "S4",
+"align": "center",
+"bounds": [
+19,
+4,
+21,
+4
+]
+},
+"Q0032": {
+"sheet": "CARTELLINO",
+"cell": "X4",
+"align": "center",
+"bounds": [
+24,
+4,
+26,
+4
+]
+},
+"Q0033": {
+"sheet": "CARTELLINO",
+"cell": "AB4",
+"align": "center",
+"bounds": [
+28,
+4,
+30,
+4
+]
+},
+"Q0034": {
+"sheet": "CARTELLINO",
+"cell": "AG4",
+"align": "center",
+"bounds": [
+33,
+4,
+35,
+4
+]
+},
+"Q0035": {
+"sheet": "CARTELLINO",
+"cell": "AL4",
+"align": "center",
+"bounds": [
+38,
+4,
+40,
+4
+]
+},
+"Q0036": {
+"sheet": "CARTELLINO",
+"cell": "C5",
+"align": "center",
+"bounds": [
+3,
+5,
+6,
+6
+]
+},
+"Q0037": {
+"sheet": "CARTELLINO",
+"cell": "G5",
+"align": "center",
+"bounds": [
+7,
+5,
+9,
+6
+]
+},
+"Q0038": {
+"sheet": "CARTELLINO",
+"cell": "J5",
+"align": "center",
+"bounds": [
+10,
+5,
+12,
+6
+]
+},
+"Q0039": {
+"sheet": "CARTELLINO",
+"cell": "N5",
+"align": "center",
+"bounds": [
+14,
+5,
+16,
+5
+]
+},
+"Q0040": {
+"sheet": "CARTELLINO",
+"cell": "S5",
+"align": "center",
+"bounds": [
+19,
+5,
+21,
+5
+]
+},
+"Q0041": {
+"sheet": "CARTELLINO",
+"cell": "X5",
+"align": "center",
+"bounds": [
+24,
+5,
+26,
+5
+]
+},
+"Q0042": {
+"sheet": "CARTELLINO",
+"cell": "AB5",
+"align": "center",
+"bounds": [
+28,
+5,
+30,
+5
+]
+},
+"Q0043": {
+"sheet": "CARTELLINO",
+"cell": "AG5",
+"align": "center",
+"bounds": [
+33,
+5,
+35,
+5
+]
+},
+"Q0044": {
+"sheet": "CARTELLINO",
+"cell": "AL5",
+"align": "center",
+"bounds": [
+38,
+5,
+40,
+5
+]
+},
+"Q0045": {
+"sheet": "CARTELLINO",
+"cell": "N6",
+"align": "center",
+"bounds": [
+14,
+6,
+16,
+6
+]
+},
+"Q0046": {
+"sheet": "CARTELLINO",
+"cell": "S6",
+"align": "center",
+"bounds": [
+19,
+6,
+21,
+6
+]
+},
+"Q0047": {
+"sheet": "CARTELLINO",
+"cell": "X6",
+"align": "center",
+"bounds": [
+24,
+6,
+26,
+6
+]
+},
+"Q0048": {
+"sheet": "CARTELLINO",
+"cell": "AB6",
+"align": "center",
+"bounds": [
+28,
+6,
+30,
+6
+]
+},
+"Q0049": {
+"sheet": "CARTELLINO",
+"cell": "AG6",
+"align": "center",
+"bounds": [
+33,
+6,
+35,
+6
+]
+},
+"Q0050": {
+"sheet": "CARTELLINO",
+"cell": "AL6",
+"align": "center",
+"bounds": [
+38,
+6,
+40,
+6
+]
+},
+"Q0051": {
+"sheet": "CARTELLINO",
+"cell": "A7",
+"align": "center",
+"bounds": [
+1,
+7,
+6,
+8
+]
+},
+"Q0052": {
+"sheet": "CARTELLINO",
+"cell": "G7",
+"align": "center",
+"bounds": [
+7,
+7,
+12,
+8
+]
+},
+"Q0053": {
+"sheet": "CARTELLINO",
+"cell": "N7",
+"align": "center",
+"bounds": [
+14,
+7,
+16,
+7
+]
+},
+"Q0054": {
+"sheet": "CARTELLINO",
+"cell": "S7",
+"align": "center",
+"bounds": [
+19,
+7,
+21,
+7
+]
+},
+"Q0055": {
+"sheet": "CARTELLINO",
+"cell": "X7",
+"align": "center",
+"bounds": [
+24,
+7,
+26,
+7
+]
+},
+"Q0056": {
+"sheet": "CARTELLINO",
+"cell": "AB7",
+"align": "center",
+"bounds": [
+28,
+7,
+30,
+7
+]
+},
+"Q0057": {
+"sheet": "CARTELLINO",
+"cell": "AG7",
+"align": "center",
+"bounds": [
+33,
+7,
+35,
+7
+]
+},
+"Q0058": {
+"sheet": "CARTELLINO",
+"cell": "AL7",
+"align": "center",
+"bounds": [
+38,
+7,
+40,
+7
+]
+},
+"Q0059": {
+"sheet": "CARTELLINO",
+"cell": "N8",
+"align": "center",
+"bounds": [
+14,
+8,
+16,
+8
+]
+},
+"Q0060": {
+"sheet": "CARTELLINO",
+"cell": "S8",
+"align": "center",
+"bounds": [
+19,
+8,
+21,
+8
+]
+},
+"Q0061": {
+"sheet": "CARTELLINO",
+"cell": "X8",
+"align": "center",
+"bounds": [
+24,
+8,
+26,
+8
+]
+},
+"Q0062": {
+"sheet": "CARTELLINO",
+"cell": "AB8",
+"align": "center",
+"bounds": [
+28,
+8,
+30,
+8
+]
+},
+"Q0063": {
+"sheet": "CARTELLINO",
+"cell": "AG8",
+"align": "center",
+"bounds": [
+33,
+8,
+35,
+8
+]
+},
+"Q0064": {
+"sheet": "CARTELLINO",
+"cell": "AL8",
+"align": "center",
+"bounds": [
+38,
+8,
+40,
+8
+]
+},
+"Q0065": {
+"sheet": "CARTELLINO",
+"cell": "A9",
+"align": "center",
+"bounds": [
+1,
+9,
+1,
+9
+]
+},
+"Q0066": {
+"sheet": "CARTELLINO",
+"cell": "B9",
+"align": "center",
+"bounds": [
+2,
+9,
+2,
+9
+]
+},
+"Q0067": {
+"sheet": "CARTELLINO",
+"cell": "C9",
+"align": "center",
+"bounds": [
+3,
+9,
+3,
+9
+]
+},
+"Q0068": {
+"sheet": "CARTELLINO",
+"cell": "D9",
+"align": "center",
+"bounds": [
+4,
+9,
+4,
+9
+]
+},
+"Q0069": {
+"sheet": "CARTELLINO",
+"cell": "E9",
+"align": "center",
+"bounds": [
+5,
+9,
+5,
+9
+]
+},
+"Q0070": {
+"sheet": "CARTELLINO",
+"cell": "H9",
+"align": "center",
+"bounds": [
+8,
+9,
+8,
+9
+]
+},
+"Q0071": {
+"sheet": "CARTELLINO",
+"cell": "I9",
+"align": "center",
+"bounds": [
+9,
+9,
+9,
+9
+]
+},
+"Q0072": {
+"sheet": "CARTELLINO",
+"cell": "J9",
+"align": "center",
+"bounds": [
+10,
+9,
+10,
+9
+]
+},
+"Q0073": {
+"sheet": "CARTELLINO",
+"cell": "K9",
+"align": "center",
+"bounds": [
+11,
+9,
+11,
+9
+]
+},
+"Q0074": {
+"sheet": "CARTELLINO",
+"cell": "L9",
+"align": "center",
+"bounds": [
+12,
+9,
+12,
+9
+]
+},
+"Q0075": {
+"sheet": "CARTELLINO",
+"cell": "A10",
+"align": "center",
+"bounds": [
+1,
+10,
+1,
+10
+]
+},
+"Q0076": {
+"sheet": "CARTELLINO",
+"cell": "B10",
+"align": "center",
+"bounds": [
+2,
+10,
+2,
+10
+]
+},
+"Q0077": {
+"sheet": "CARTELLINO",
+"cell": "C10",
+"align": "center",
+"bounds": [
+3,
+10,
+3,
+10
+]
+},
+"Q0078": {
+"sheet": "CARTELLINO",
+"cell": "D10",
+"align": "center",
+"bounds": [
+4,
+10,
+4,
+10
+]
+},
+"Q0079": {
+"sheet": "CARTELLINO",
+"cell": "E10",
+"align": "center",
+"bounds": [
+5,
+10,
+5,
+10
+]
+},
+"Q0080": {
+"sheet": "CARTELLINO",
+"cell": "H10",
+"align": "center",
+"bounds": [
+8,
+10,
+8,
+10
+]
+},
+"Q0081": {
+"sheet": "CARTELLINO",
+"cell": "I10",
+"align": "center",
+"bounds": [
+9,
+10,
+9,
+10
+]
+},
+"Q0082": {
+"sheet": "CARTELLINO",
+"cell": "J10",
+"align": "center",
+"bounds": [
+10,
+10,
+10,
+10
+]
+},
+"Q0083": {
+"sheet": "CARTELLINO",
+"cell": "K10",
+"align": "center",
+"bounds": [
+11,
+10,
+11,
+10
+]
+},
+"Q0084": {
+"sheet": "CARTELLINO",
+"cell": "L10",
+"align": "center",
+"bounds": [
+12,
+10,
+12,
+10
+]
+},
+"Q0085": {
+"sheet": "CARTELLINO",
+"cell": "A11",
+"align": "center",
+"bounds": [
+1,
+11,
+1,
+11
+]
+},
+"Q0086": {
+"sheet": "CARTELLINO",
+"cell": "B11",
+"align": "center",
+"bounds": [
+2,
+11,
+2,
+11
+]
+},
+"Q0087": {
+"sheet": "CARTELLINO",
+"cell": "C11",
+"align": "center",
+"bounds": [
+3,
+11,
+3,
+11
+]
+},
+"Q0088": {
+"sheet": "CARTELLINO",
+"cell": "D11",
+"align": "center",
+"bounds": [
+4,
+11,
+4,
+11
+]
+},
+"Q0089": {
+"sheet": "CARTELLINO",
+"cell": "E11",
+"align": "center",
+"bounds": [
+5,
+11,
+5,
+11
+]
+},
+"Q0090": {
+"sheet": "CARTELLINO",
+"cell": "H11",
+"align": "center",
+"bounds": [
+8,
+11,
+8,
+11
+]
+},
+"Q0091": {
+"sheet": "CARTELLINO",
+"cell": "I11",
+"align": "center",
+"bounds": [
+9,
+11,
+9,
+11
+]
+},
+"Q0092": {
+"sheet": "CARTELLINO",
+"cell": "J11",
+"align": "center",
+"bounds": [
+10,
+11,
+10,
+11
+]
+},
+"Q0093": {
+"sheet": "CARTELLINO",
+"cell": "K11",
+"align": "center",
+"bounds": [
+11,
+11,
+11,
+11
+]
+},
+"Q0094": {
+"sheet": "CARTELLINO",
+"cell": "L11",
+"align": "center",
+"bounds": [
+12,
+11,
+12,
+11
+]
+},
+"Q0095": {
+"sheet": "CARTELLINO",
+"cell": "N11",
+"align": "center",
+"bounds": [
+14,
+11,
+15,
+11
+]
+},
+"Q0096": {
+"sheet": "CARTELLINO",
+"cell": "Q11",
+"align": "center",
+"bounds": [
+17,
+11,
+19,
+11
+]
+},
+"Q0097": {
+"sheet": "CARTELLINO",
+"cell": "U11",
+"align": "center",
+"bounds": [
+21,
+11,
+22,
+11
+]
+},
+"Q0098": {
+"sheet": "CARTELLINO",
+"cell": "X11",
+"align": "center",
+"bounds": [
+24,
+11,
+26,
+11
+]
+},
+"Q0099": {
+"sheet": "CARTELLINO",
+"cell": "AB11",
+"align": "center",
+"bounds": [
+28,
+11,
+29,
+11
+]
+},
+"Q0100": {
+"sheet": "CARTELLINO",
+"cell": "AE11",
+"align": "center",
+"bounds": [
+31,
+11,
+33,
+11
+]
+},
+"Q0101": {
+"sheet": "CARTELLINO",
+"cell": "AI11",
+"align": "center",
+"bounds": [
+35,
+11,
+36,
+11
+]
+},
+"Q0102": {
+"sheet": "CARTELLINO",
+"cell": "AL11",
+"align": "center",
+"bounds": [
+38,
+11,
+40,
+11
+]
+},
+"Q0103": {
+"sheet": "CARTELLINO",
+"cell": "A12",
+"align": "center",
+"bounds": [
+1,
+12,
+1,
+12
+]
+},
+"Q0104": {
+"sheet": "CARTELLINO",
+"cell": "B12",
+"align": "center",
+"bounds": [
+2,
+12,
+2,
+12
+]
+},
+"Q0105": {
+"sheet": "CARTELLINO",
+"cell": "C12",
+"align": "center",
+"bounds": [
+3,
+12,
+3,
+12
+]
+},
+"Q0106": {
+"sheet": "CARTELLINO",
+"cell": "D12",
+"align": "center",
+"bounds": [
+4,
+12,
+4,
+12
+]
+},
+"Q0107": {
+"sheet": "CARTELLINO",
+"cell": "E12",
+"align": "center",
+"bounds": [
+5,
+12,
+5,
+12
+]
+},
+"Q0108": {
+"sheet": "CARTELLINO",
+"cell": "H12",
+"align": "center",
+"bounds": [
+8,
+12,
+8,
+12
+]
+},
+"Q0109": {
+"sheet": "CARTELLINO",
+"cell": "I12",
+"align": "center",
+"bounds": [
+9,
+12,
+9,
+12
+]
+},
+"Q0110": {
+"sheet": "CARTELLINO",
+"cell": "J12",
+"align": "center",
+"bounds": [
+10,
+12,
+10,
+12
+]
+},
+"Q0111": {
+"sheet": "CARTELLINO",
+"cell": "K12",
+"align": "center",
+"bounds": [
+11,
+12,
+11,
+12
+]
+},
+"Q0112": {
+"sheet": "CARTELLINO",
+"cell": "L12",
+"align": "center",
+"bounds": [
+12,
+12,
+12,
+12
+]
+},
+"Q0113": {
+"sheet": "CARTELLINO",
+"cell": "N12",
+"align": "center",
+"bounds": [
+14,
+12,
+15,
+12
+]
+},
+"Q0114": {
+"sheet": "CARTELLINO",
+"cell": "Q12",
+"align": "center",
+"bounds": [
+17,
+12,
+19,
+12
+]
+},
+"Q0115": {
+"sheet": "CARTELLINO",
+"cell": "U12",
+"align": "center",
+"bounds": [
+21,
+12,
+22,
+12
+]
+},
+"Q0116": {
+"sheet": "CARTELLINO",
+"cell": "X12",
+"align": "center",
+"bounds": [
+24,
+12,
+26,
+12
+]
+},
+"Q0117": {
+"sheet": "CARTELLINO",
+"cell": "AB12",
+"align": "center",
+"bounds": [
+28,
+12,
+29,
+12
+]
+},
+"Q0118": {
+"sheet": "CARTELLINO",
+"cell": "AE12",
+"align": "center",
+"bounds": [
+31,
+12,
+33,
+12
+]
+},
+"Q0119": {
+"sheet": "CARTELLINO",
+"cell": "AI12",
+"align": "center",
+"bounds": [
+35,
+12,
+36,
+12
+]
+},
+"Q0120": {
+"sheet": "CARTELLINO",
+"cell": "AL12",
+"align": "center",
+"bounds": [
+38,
+12,
+40,
+12
+]
+},
+"Q0121": {
+"sheet": "CARTELLINO",
+"cell": "A13",
+"align": "center",
+"bounds": [
+1,
+13,
+1,
+13
+]
+},
+"Q0122": {
+"sheet": "CARTELLINO",
+"cell": "B13",
+"align": "center",
+"bounds": [
+2,
+13,
+2,
+13
+]
+},
+"Q0123": {
+"sheet": "CARTELLINO",
+"cell": "C13",
+"align": "center",
+"bounds": [
+3,
+13,
+3,
+13
+]
+},
+"Q0124": {
+"sheet": "CARTELLINO",
+"cell": "D13",
+"align": "center",
+"bounds": [
+4,
+13,
+4,
+13
+]
+},
+"Q0125": {
+"sheet": "CARTELLINO",
+"cell": "E13",
+"align": "center",
+"bounds": [
+5,
+13,
+5,
+13
+]
+},
+"Q0126": {
+"sheet": "CARTELLINO",
+"cell": "H13",
+"align": "center",
+"bounds": [
+8,
+13,
+8,
+13
+]
+},
+"Q0127": {
+"sheet": "CARTELLINO",
+"cell": "I13",
+"align": "center",
+"bounds": [
+9,
+13,
+9,
+13
+]
+},
+"Q0128": {
+"sheet": "CARTELLINO",
+"cell": "J13",
+"align": "center",
+"bounds": [
+10,
+13,
+10,
+13
+]
+},
+"Q0129": {
+"sheet": "CARTELLINO",
+"cell": "K13",
+"align": "center",
+"bounds": [
+11,
+13,
+11,
+13
+]
+},
+"Q0130": {
+"sheet": "CARTELLINO",
+"cell": "L13",
+"align": "center",
+"bounds": [
+12,
+13,
+12,
+13
+]
+},
+"Q0131": {
+"sheet": "CARTELLINO",
+"cell": "N13",
+"align": "center",
+"bounds": [
+14,
+13,
+15,
+13
+]
+},
+"Q0132": {
+"sheet": "CARTELLINO",
+"cell": "Q13",
+"align": "center",
+"bounds": [
+17,
+13,
+19,
+13
+]
+},
+"Q0133": {
+"sheet": "CARTELLINO",
+"cell": "U13",
+"align": "center",
+"bounds": [
+21,
+13,
+22,
+13
+]
+},
+"Q0134": {
+"sheet": "CARTELLINO",
+"cell": "X13",
+"align": "center",
+"bounds": [
+24,
+13,
+26,
+13
+]
+},
+"Q0135": {
+"sheet": "CARTELLINO",
+"cell": "AB13",
+"align": "center",
+"bounds": [
+28,
+13,
+29,
+13
+]
+},
+"Q0136": {
+"sheet": "CARTELLINO",
+"cell": "AE13",
+"align": "center",
+"bounds": [
+31,
+13,
+33,
+13
+]
+},
+"Q0137": {
+"sheet": "CARTELLINO",
+"cell": "AI13",
+"align": "center",
+"bounds": [
+35,
+13,
+36,
+13
+]
+},
+"Q0138": {
+"sheet": "CARTELLINO",
+"cell": "AL13",
+"align": "center",
+"bounds": [
+38,
+13,
+40,
+13
+]
+},
+"Q0139": {
+"sheet": "CARTELLINO",
+"cell": "A14",
+"align": "center",
+"bounds": [
+1,
+14,
+1,
+14
+]
+},
+"Q0140": {
+"sheet": "CARTELLINO",
+"cell": "B14",
+"align": "center",
+"bounds": [
+2,
+14,
+2,
+14
+]
+},
+"Q0141": {
+"sheet": "CARTELLINO",
+"cell": "C14",
+"align": "center",
+"bounds": [
+3,
+14,
+3,
+14
+]
+},
+"Q0142": {
+"sheet": "CARTELLINO",
+"cell": "D14",
+"align": "center",
+"bounds": [
+4,
+14,
+4,
+14
+]
+},
+"Q0143": {
+"sheet": "CARTELLINO",
+"cell": "E14",
+"align": "center",
+"bounds": [
+5,
+14,
+5,
+14
+]
+},
+"Q0144": {
+"sheet": "CARTELLINO",
+"cell": "H14",
+"align": "center",
+"bounds": [
+8,
+14,
+8,
+14
+]
+},
+"Q0145": {
+"sheet": "CARTELLINO",
+"cell": "I14",
+"align": "center",
+"bounds": [
+9,
+14,
+9,
+14
+]
+},
+"Q0146": {
+"sheet": "CARTELLINO",
+"cell": "J14",
+"align": "center",
+"bounds": [
+10,
+14,
+10,
+14
+]
+},
+"Q0147": {
+"sheet": "CARTELLINO",
+"cell": "K14",
+"align": "center",
+"bounds": [
+11,
+14,
+11,
+14
+]
+},
+"Q0148": {
+"sheet": "CARTELLINO",
+"cell": "L14",
+"align": "center",
+"bounds": [
+12,
+14,
+12,
+14
+]
+},
+"Q0149": {
+"sheet": "CARTELLINO",
+"cell": "N14",
+"align": "center",
+"bounds": [
+14,
+14,
+15,
+14
+]
+},
+"Q0150": {
+"sheet": "CARTELLINO",
+"cell": "Q14",
+"align": "center",
+"bounds": [
+17,
+14,
+19,
+14
+]
+},
+"Q0151": {
+"sheet": "CARTELLINO",
+"cell": "U14",
+"align": "center",
+"bounds": [
+21,
+14,
+22,
+14
+]
+},
+"Q0152": {
+"sheet": "CARTELLINO",
+"cell": "X14",
+"align": "center",
+"bounds": [
+24,
+14,
+26,
+14
+]
+},
+"Q0153": {
+"sheet": "CARTELLINO",
+"cell": "AB14",
+"align": "center",
+"bounds": [
+28,
+14,
+29,
+14
+]
+},
+"Q0154": {
+"sheet": "CARTELLINO",
+"cell": "AE14",
+"align": "center",
+"bounds": [
+31,
+14,
+33,
+14
+]
+},
+"Q0155": {
+"sheet": "CARTELLINO",
+"cell": "AI14",
+"align": "center",
+"bounds": [
+35,
+14,
+36,
+14
+]
+},
+"Q0156": {
+"sheet": "CARTELLINO",
+"cell": "AL14",
+"align": "center",
+"bounds": [
+38,
+14,
+40,
+14
+]
+},
+"Q0157": {
+"sheet": "CARTELLINO",
+"cell": "A15",
+"align": "center",
+"bounds": [
+1,
+15,
+1,
+15
+]
+},
+"Q0158": {
+"sheet": "CARTELLINO",
+"cell": "B15",
+"align": "center",
+"bounds": [
+2,
+15,
+2,
+15
+]
+},
+"Q0159": {
+"sheet": "CARTELLINO",
+"cell": "C15",
+"align": "center",
+"bounds": [
+3,
+15,
+3,
+15
+]
+},
+"Q0160": {
+"sheet": "CARTELLINO",
+"cell": "D15",
+"align": "center",
+"bounds": [
+4,
+15,
+4,
+15
+]
+},
+"Q0161": {
+"sheet": "CARTELLINO",
+"cell": "E15",
+"align": "center",
+"bounds": [
+5,
+15,
+5,
+15
+]
+},
+"Q0162": {
+"sheet": "CARTELLINO",
+"cell": "H15",
+"align": "center",
+"bounds": [
+8,
+15,
+8,
+15
+]
+},
+"Q0163": {
+"sheet": "CARTELLINO",
+"cell": "I15",
+"align": "center",
+"bounds": [
+9,
+15,
+9,
+15
+]
+},
+"Q0164": {
+"sheet": "CARTELLINO",
+"cell": "J15",
+"align": "center",
+"bounds": [
+10,
+15,
+10,
+15
+]
+},
+"Q0165": {
+"sheet": "CARTELLINO",
+"cell": "K15",
+"align": "center",
+"bounds": [
+11,
+15,
+11,
+15
+]
+},
+"Q0166": {
+"sheet": "CARTELLINO",
+"cell": "L15",
+"align": "center",
+"bounds": [
+12,
+15,
+12,
+15
+]
+},
+"Q0167": {
+"sheet": "CARTELLINO",
+"cell": "A16",
+"align": "center",
+"bounds": [
+1,
+16,
+1,
+16
+]
+},
+"Q0168": {
+"sheet": "CARTELLINO",
+"cell": "B16",
+"align": "center",
+"bounds": [
+2,
+16,
+2,
+16
+]
+},
+"Q0169": {
+"sheet": "CARTELLINO",
+"cell": "C16",
+"align": "center",
+"bounds": [
+3,
+16,
+3,
+16
+]
+},
+"Q0170": {
+"sheet": "CARTELLINO",
+"cell": "D16",
+"align": "center",
+"bounds": [
+4,
+16,
+4,
+16
+]
+},
+"Q0171": {
+"sheet": "CARTELLINO",
+"cell": "E16",
+"align": "center",
+"bounds": [
+5,
+16,
+5,
+16
+]
+},
+"Q0172": {
+"sheet": "CARTELLINO",
+"cell": "H16",
+"align": "center",
+"bounds": [
+8,
+16,
+8,
+16
+]
+},
+"Q0173": {
+"sheet": "CARTELLINO",
+"cell": "I16",
+"align": "center",
+"bounds": [
+9,
+16,
+9,
+16
+]
+},
+"Q0174": {
+"sheet": "CARTELLINO",
+"cell": "J16",
+"align": "center",
+"bounds": [
+10,
+16,
+10,
+16
+]
+},
+"Q0175": {
+"sheet": "CARTELLINO",
+"cell": "K16",
+"align": "center",
+"bounds": [
+11,
+16,
+11,
+16
+]
+},
+"Q0176": {
+"sheet": "CARTELLINO",
+"cell": "L16",
+"align": "center",
+"bounds": [
+12,
+16,
+12,
+16
+]
+},
+"Q0177": {
+"sheet": "CARTELLINO",
+"cell": "N16",
+"align": "center",
+"bounds": [
+14,
+16,
+16,
+16
+]
+},
+"Q0178": {
+"sheet": "CARTELLINO",
+"cell": "S16",
+"align": "center",
+"bounds": [
+19,
+16,
+21,
+16
+]
+},
+"Q0179": {
+"sheet": "CARTELLINO",
+"cell": "X16",
+"align": "center",
+"bounds": [
+24,
+16,
+26,
+16
+]
+},
+"Q0180": {
+"sheet": "CARTELLINO",
+"cell": "AB16",
+"align": "center",
+"bounds": [
+28,
+16,
+30,
+16
+]
+},
+"Q0181": {
+"sheet": "CARTELLINO",
+"cell": "AG16",
+"align": "center",
+"bounds": [
+33,
+16,
+35,
+16
+]
+},
+"Q0182": {
+"sheet": "CARTELLINO",
+"cell": "AL16",
+"align": "center",
+"bounds": [
+38,
+16,
+40,
+16
+]
+},
+"Q0183": {
+"sheet": "CARTELLINO",
+"cell": "A17",
+"align": "center",
+"bounds": [
+1,
+17,
+1,
+17
+]
+},
+"Q0184": {
+"sheet": "CARTELLINO",
+"cell": "B17",
+"align": "center",
+"bounds": [
+2,
+17,
+2,
+17
+]
+},
+"Q0185": {
+"sheet": "CARTELLINO",
+"cell": "C17",
+"align": "center",
+"bounds": [
+3,
+17,
+3,
+17
+]
+},
+"Q0186": {
+"sheet": "CARTELLINO",
+"cell": "D17",
+"align": "center",
+"bounds": [
+4,
+17,
+4,
+17
+]
+},
+"Q0187": {
+"sheet": "CARTELLINO",
+"cell": "E17",
+"align": "center",
+"bounds": [
+5,
+17,
+5,
+17
+]
+},
+"Q0188": {
+"sheet": "CARTELLINO",
+"cell": "H17",
+"align": "center",
+"bounds": [
+8,
+17,
+8,
+17
+]
+},
+"Q0189": {
+"sheet": "CARTELLINO",
+"cell": "I17",
+"align": "center",
+"bounds": [
+9,
+17,
+9,
+17
+]
+},
+"Q0190": {
+"sheet": "CARTELLINO",
+"cell": "J17",
+"align": "center",
+"bounds": [
+10,
+17,
+10,
+17
+]
+},
+"Q0191": {
+"sheet": "CARTELLINO",
+"cell": "K17",
+"align": "center",
+"bounds": [
+11,
+17,
+11,
+17
+]
+},
+"Q0192": {
+"sheet": "CARTELLINO",
+"cell": "L17",
+"align": "center",
+"bounds": [
+12,
+17,
+12,
+17
+]
+},
+"Q0193": {
+"sheet": "CARTELLINO",
+"cell": "N17",
+"align": "center",
+"bounds": [
+14,
+17,
+16,
+17
+]
+},
+"Q0194": {
+"sheet": "CARTELLINO",
+"cell": "S17",
+"align": "center",
+"bounds": [
+19,
+17,
+21,
+17
+]
+},
+"Q0195": {
+"sheet": "CARTELLINO",
+"cell": "X17",
+"align": "center",
+"bounds": [
+24,
+17,
+26,
+17
+]
+},
+"Q0196": {
+"sheet": "CARTELLINO",
+"cell": "AB17",
+"align": "center",
+"bounds": [
+28,
+17,
+30,
+17
+]
+},
+"Q0197": {
+"sheet": "CARTELLINO",
+"cell": "AG17",
+"align": "center",
+"bounds": [
+33,
+17,
+35,
+17
+]
+},
+"Q0198": {
+"sheet": "CARTELLINO",
+"cell": "AL17",
+"align": "center",
+"bounds": [
+38,
+17,
+40,
+17
+]
+},
+"Q0199": {
+"sheet": "CARTELLINO",
+"cell": "A18",
+"align": "center",
+"bounds": [
+1,
+18,
+1,
+18
+]
+},
+"Q0200": {
+"sheet": "CARTELLINO",
+"cell": "B18",
+"align": "center",
+"bounds": [
+2,
+18,
+2,
+18
+]
+},
+"Q0201": {
+"sheet": "CARTELLINO",
+"cell": "C18",
+"align": "center",
+"bounds": [
+3,
+18,
+3,
+18
+]
+},
+"Q0202": {
+"sheet": "CARTELLINO",
+"cell": "D18",
+"align": "center",
+"bounds": [
+4,
+18,
+4,
+18
+]
+},
+"Q0203": {
+"sheet": "CARTELLINO",
+"cell": "E18",
+"align": "center",
+"bounds": [
+5,
+18,
+5,
+18
+]
+},
+"Q0204": {
+"sheet": "CARTELLINO",
+"cell": "H18",
+"align": "center",
+"bounds": [
+8,
+18,
+8,
+18
+]
+},
+"Q0205": {
+"sheet": "CARTELLINO",
+"cell": "I18",
+"align": "center",
+"bounds": [
+9,
+18,
+9,
+18
+]
+},
+"Q0206": {
+"sheet": "CARTELLINO",
+"cell": "J18",
+"align": "center",
+"bounds": [
+10,
+18,
+10,
+18
+]
+},
+"Q0207": {
+"sheet": "CARTELLINO",
+"cell": "K18",
+"align": "center",
+"bounds": [
+11,
+18,
+11,
+18
+]
+},
+"Q0208": {
+"sheet": "CARTELLINO",
+"cell": "L18",
+"align": "center",
+"bounds": [
+12,
+18,
+12,
+18
+]
+},
+"Q0209": {
+"sheet": "CARTELLINO",
+"cell": "N18",
+"align": "center",
+"bounds": [
+14,
+18,
+16,
+18
+]
+},
+"Q0210": {
+"sheet": "CARTELLINO",
+"cell": "S18",
+"align": "center",
+"bounds": [
+19,
+18,
+21,
+18
+]
+},
+"Q0211": {
+"sheet": "CARTELLINO",
+"cell": "X18",
+"align": "center",
+"bounds": [
+24,
+18,
+26,
+18
+]
+},
+"Q0212": {
+"sheet": "CARTELLINO",
+"cell": "AB18",
+"align": "center",
+"bounds": [
+28,
+18,
+30,
+18
+]
+},
+"Q0213": {
+"sheet": "CARTELLINO",
+"cell": "AG18",
+"align": "center",
+"bounds": [
+33,
+18,
+35,
+18
+]
+},
+"Q0214": {
+"sheet": "CARTELLINO",
+"cell": "AL18",
+"align": "center",
+"bounds": [
+38,
+18,
+40,
+18
+]
+},
+"Q0215": {
+"sheet": "CARTELLINO",
+"cell": "A19",
+"align": "center",
+"bounds": [
+1,
+19,
+4,
+21
+]
+},
+"Q0216": {
+"sheet": "CARTELLINO",
+"cell": "I19",
+"align": "center",
+"bounds": [
+9,
+19,
+12,
+21
+]
+},
+"Q0217": {
+"sheet": "CARTELLINO",
+"cell": "N19",
+"align": "center",
+"bounds": [
+14,
+19,
+16,
+19
+]
+},
+"Q0218": {
+"sheet": "CARTELLINO",
+"cell": "S19",
+"align": "center",
+"bounds": [
+19,
+19,
+21,
+19
+]
+},
+"Q0219": {
+"sheet": "CARTELLINO",
+"cell": "X19",
+"align": "center",
+"bounds": [
+24,
+19,
+26,
+19
+]
+},
+"Q0220": {
+"sheet": "CARTELLINO",
+"cell": "AB19",
+"align": "center",
+"bounds": [
+28,
+19,
+30,
+19
+]
+},
+"Q0221": {
+"sheet": "CARTELLINO",
+"cell": "AG19",
+"align": "center",
+"bounds": [
+33,
+19,
+35,
+19
+]
+},
+"Q0222": {
+"sheet": "CARTELLINO",
+"cell": "AL19",
+"align": "center",
+"bounds": [
+38,
+19,
+40,
+19
+]
+},
+"Q0223": {
+"sheet": "CARTELLINO",
+"cell": "N20",
+"align": "center",
+"bounds": [
+14,
+20,
+16,
+20
+]
+},
+"Q0224": {
+"sheet": "CARTELLINO",
+"cell": "S20",
+"align": "center",
+"bounds": [
+19,
+20,
+21,
+20
+]
+},
+"Q0225": {
+"sheet": "CARTELLINO",
+"cell": "X20",
+"align": "center",
+"bounds": [
+24,
+20,
+26,
+20
+]
+},
+"Q0226": {
+"sheet": "CARTELLINO",
+"cell": "AB20",
+"align": "center",
+"bounds": [
+28,
+20,
+30,
+20
+]
+},
+"Q0227": {
+"sheet": "CARTELLINO",
+"cell": "AG20",
+"align": "center",
+"bounds": [
+33,
+20,
+35,
+20
+]
+},
+"Q0228": {
+"sheet": "CARTELLINO",
+"cell": "AL20",
+"align": "center",
+"bounds": [
+38,
+20,
+40,
+20
+]
+},
+"Q0229": {
+"sheet": "CARTELLINO",
+"cell": "N21",
+"align": "center",
+"bounds": [
+14,
+21,
+16,
+21
+]
+},
+"Q0230": {
+"sheet": "CARTELLINO",
+"cell": "S21",
+"align": "center",
+"bounds": [
+19,
+21,
+21,
+21
+]
+},
+"Q0231": {
+"sheet": "CARTELLINO",
+"cell": "X21",
+"align": "center",
+"bounds": [
+24,
+21,
+26,
+21
+]
+},
+"Q0232": {
+"sheet": "CARTELLINO",
+"cell": "AB21",
+"align": "center",
+"bounds": [
+28,
+21,
+30,
+21
+]
+},
+"Q0233": {
+"sheet": "CARTELLINO",
+"cell": "AG21",
+"align": "center",
+"bounds": [
+33,
+21,
+35,
+21
+]
+},
+"Q0234": {
+"sheet": "CARTELLINO",
+"cell": "AL21",
+"align": "center",
+"bounds": [
+38,
+21,
+40,
+21
+]
+},
+"Q0235": {
+"sheet": "CARTELLINO",
+"cell": "A22",
+"align": "center",
+"bounds": [
+1,
+22,
+4,
+22
+]
+},
+"Q0236": {
+"sheet": "CARTELLINO",
+"cell": "I22",
+"align": "center",
+"bounds": [
+9,
+22,
+12,
+22
+]
+},
+"Q0237": {
+"sheet": "CARTELLINO",
+"cell": "N22",
+"align": "center",
+"bounds": [
+14,
+22,
+16,
+22
+]
+},
+"Q0238": {
+"sheet": "CARTELLINO",
+"cell": "S22",
+"align": "center",
+"bounds": [
+19,
+22,
+21,
+22
+]
+},
+"Q0239": {
+"sheet": "CARTELLINO",
+"cell": "X22",
+"align": "center",
+"bounds": [
+24,
+22,
+26,
+22
+]
+},
+"Q0240": {
+"sheet": "CARTELLINO",
+"cell": "AB22",
+"align": "center",
+"bounds": [
+28,
+22,
+30,
+22
+]
+},
+"Q0241": {
+"sheet": "CARTELLINO",
+"cell": "AG22",
+"align": "center",
+"bounds": [
+33,
+22,
+35,
+22
+]
+},
+"Q0242": {
+"sheet": "CARTELLINO",
+"cell": "AL22",
+"align": "center",
+"bounds": [
+38,
+22,
+40,
+22
+]
+},
+"Q0243": {
+"sheet": "CARTELLINO",
+"cell": "P24",
+"align": "center",
+"bounds": [
+16,
+24,
+26,
+25
+]
+},
+"Q0244": {
+"sheet": "CARTELLINO",
+"cell": "AD24",
+"align": "center",
+"bounds": [
+30,
+24,
+40,
+25
+]
+},
+"Q0245": {
+"sheet": "CARTELLINO",
+"cell": "G26",
+"align": "center",
+"bounds": [
+7,
+26,
+12,
+26
+]
+},
+"Q0246": {
+"sheet": "CARTELLINO",
+"cell": "N27",
+"align": "center",
+"bounds": [
+14,
+27,
+16,
+27
+]
+},
+"Q0247": {
+"sheet": "CARTELLINO",
+"cell": "S27",
+"align": "center",
+"bounds": [
+19,
+27,
+21,
+27
+]
+},
+"Q0248": {
+"sheet": "CARTELLINO",
+"cell": "X27",
+"align": "center",
+"bounds": [
+24,
+27,
+26,
+27
+]
+},
+"Q0249": {
+"sheet": "CARTELLINO",
+"cell": "AB27",
+"align": "center",
+"bounds": [
+28,
+27,
+30,
+27
+]
+},
+"Q0250": {
+"sheet": "CARTELLINO",
+"cell": "AG27",
+"align": "center",
+"bounds": [
+33,
+27,
+35,
+27
+]
+},
+"Q0251": {
+"sheet": "CARTELLINO",
+"cell": "AL27",
+"align": "center",
+"bounds": [
+38,
+27,
+40,
+27
+]
+},
+"Q0252": {
+"sheet": "CARTELLINO",
+"cell": "C28",
+"align": "center",
+"bounds": [
+3,
+28,
+6,
+29
+]
+},
+"Q0253": {
+"sheet": "CARTELLINO",
+"cell": "G28",
+"align": "center",
+"bounds": [
+7,
+28,
+9,
+29
+]
+},
+"Q0254": {
+"sheet": "CARTELLINO",
+"cell": "J28",
+"align": "center",
+"bounds": [
+10,
+28,
+12,
+29
+]
+},
+"Q0255": {
+"sheet": "CARTELLINO",
+"cell": "N28",
+"align": "center",
+"bounds": [
+14,
+28,
+16,
+28
+]
+},
+"Q0256": {
+"sheet": "CARTELLINO",
+"cell": "S28",
+"align": "center",
+"bounds": [
+19,
+28,
+21,
+28
+]
+},
+"Q0257": {
+"sheet": "CARTELLINO",
+"cell": "X28",
+"align": "center",
+"bounds": [
+24,
+28,
+26,
+28
+]
+},
+"Q0258": {
+"sheet": "CARTELLINO",
+"cell": "AB28",
+"align": "center",
+"bounds": [
+28,
+28,
+30,
+28
+]
+},
+"Q0259": {
+"sheet": "CARTELLINO",
+"cell": "AG28",
+"align": "center",
+"bounds": [
+33,
+28,
+35,
+28
+]
+},
+"Q0260": {
+"sheet": "CARTELLINO",
+"cell": "AL28",
+"align": "center",
+"bounds": [
+38,
+28,
+40,
+28
+]
+},
+"Q0261": {
+"sheet": "CARTELLINO",
+"cell": "N29",
+"align": "center",
+"bounds": [
+14,
+29,
+16,
+29
+]
+},
+"Q0262": {
+"sheet": "CARTELLINO",
+"cell": "S29",
+"align": "center",
+"bounds": [
+19,
+29,
+21,
+29
+]
+},
+"Q0263": {
+"sheet": "CARTELLINO",
+"cell": "X29",
+"align": "center",
+"bounds": [
+24,
+29,
+26,
+29
+]
+},
+"Q0264": {
+"sheet": "CARTELLINO",
+"cell": "AB29",
+"align": "center",
+"bounds": [
+28,
+29,
+30,
+29
+]
+},
+"Q0265": {
+"sheet": "CARTELLINO",
+"cell": "AG29",
+"align": "center",
+"bounds": [
+33,
+29,
+35,
+29
+]
+},
+"Q0266": {
+"sheet": "CARTELLINO",
+"cell": "AL29",
+"align": "center",
+"bounds": [
+38,
+29,
+40,
+29
+]
+},
+"Q0267": {
+"sheet": "CARTELLINO",
+"cell": "A30",
+"align": "center",
+"bounds": [
+1,
+30,
+6,
+31
+]
+},
+"Q0268": {
+"sheet": "CARTELLINO",
+"cell": "G30",
+"align": "center",
+"bounds": [
+7,
+30,
+12,
+31
+]
+},
+"Q0269": {
+"sheet": "CARTELLINO",
+"cell": "N30",
+"align": "center",
+"bounds": [
+14,
+30,
+16,
+30
+]
+},
+"Q0270": {
+"sheet": "CARTELLINO",
+"cell": "S30",
+"align": "center",
+"bounds": [
+19,
+30,
+21,
+30
+]
+},
+"Q0271": {
+"sheet": "CARTELLINO",
+"cell": "X30",
+"align": "center",
+"bounds": [
+24,
+30,
+26,
+30
+]
+},
+"Q0272": {
+"sheet": "CARTELLINO",
+"cell": "AB30",
+"align": "center",
+"bounds": [
+28,
+30,
+30,
+30
+]
+},
+"Q0273": {
+"sheet": "CARTELLINO",
+"cell": "AG30",
+"align": "center",
+"bounds": [
+33,
+30,
+35,
+30
+]
+},
+"Q0274": {
+"sheet": "CARTELLINO",
+"cell": "AL30",
+"align": "center",
+"bounds": [
+38,
+30,
+40,
+30
+]
+},
+"Q0275": {
+"sheet": "CARTELLINO",
+"cell": "N31",
+"align": "center",
+"bounds": [
+14,
+31,
+16,
+31
+]
+},
+"Q0276": {
+"sheet": "CARTELLINO",
+"cell": "S31",
+"align": "center",
+"bounds": [
+19,
+31,
+21,
+31
+]
+},
+"Q0277": {
+"sheet": "CARTELLINO",
+"cell": "X31",
+"align": "center",
+"bounds": [
+24,
+31,
+26,
+31
+]
+},
+"Q0278": {
+"sheet": "CARTELLINO",
+"cell": "AB31",
+"align": "center",
+"bounds": [
+28,
+31,
+30,
+31
+]
+},
+"Q0279": {
+"sheet": "CARTELLINO",
+"cell": "AG31",
+"align": "center",
+"bounds": [
+33,
+31,
+35,
+31
+]
+},
+"Q0280": {
+"sheet": "CARTELLINO",
+"cell": "AL31",
+"align": "center",
+"bounds": [
+38,
+31,
+40,
+31
+]
+},
+"Q0281": {
+"sheet": "CARTELLINO",
+"cell": "A32",
+"align": "center",
+"bounds": [
+1,
+32,
+1,
+32
+]
+},
+"Q0282": {
+"sheet": "CARTELLINO",
+"cell": "B32",
+"align": "center",
+"bounds": [
+2,
+32,
+2,
+32
+]
+},
+"Q0283": {
+"sheet": "CARTELLINO",
+"cell": "C32",
+"align": "center",
+"bounds": [
+3,
+32,
+3,
+32
+]
+},
+"Q0284": {
+"sheet": "CARTELLINO",
+"cell": "D32",
+"align": "center",
+"bounds": [
+4,
+32,
+4,
+32
+]
+},
+"Q0285": {
+"sheet": "CARTELLINO",
+"cell": "E32",
+"align": "center",
+"bounds": [
+5,
+32,
+5,
+32
+]
+},
+"Q0286": {
+"sheet": "CARTELLINO",
+"cell": "H32",
+"align": "center",
+"bounds": [
+8,
+32,
+8,
+32
+]
+},
+"Q0287": {
+"sheet": "CARTELLINO",
+"cell": "I32",
+"align": "center",
+"bounds": [
+9,
+32,
+9,
+32
+]
+},
+"Q0288": {
+"sheet": "CARTELLINO",
+"cell": "J32",
+"align": "center",
+"bounds": [
+10,
+32,
+10,
+32
+]
+},
+"Q0289": {
+"sheet": "CARTELLINO",
+"cell": "K32",
+"align": "center",
+"bounds": [
+11,
+32,
+11,
+32
+]
+},
+"Q0290": {
+"sheet": "CARTELLINO",
+"cell": "L32",
+"align": "center",
+"bounds": [
+12,
+32,
+12,
+32
+]
+},
+"Q0291": {
+"sheet": "CARTELLINO",
+"cell": "A33",
+"align": "center",
+"bounds": [
+1,
+33,
+1,
+33
+]
+},
+"Q0292": {
+"sheet": "CARTELLINO",
+"cell": "B33",
+"align": "center",
+"bounds": [
+2,
+33,
+2,
+33
+]
+},
+"Q0293": {
+"sheet": "CARTELLINO",
+"cell": "C33",
+"align": "center",
+"bounds": [
+3,
+33,
+3,
+33
+]
+},
+"Q0294": {
+"sheet": "CARTELLINO",
+"cell": "D33",
+"align": "center",
+"bounds": [
+4,
+33,
+4,
+33
+]
+},
+"Q0295": {
+"sheet": "CARTELLINO",
+"cell": "E33",
+"align": "center",
+"bounds": [
+5,
+33,
+5,
+33
+]
+},
+"Q0296": {
+"sheet": "CARTELLINO",
+"cell": "H33",
+"align": "center",
+"bounds": [
+8,
+33,
+8,
+33
+]
+},
+"Q0297": {
+"sheet": "CARTELLINO",
+"cell": "I33",
+"align": "center",
+"bounds": [
+9,
+33,
+9,
+33
+]
+},
+"Q0298": {
+"sheet": "CARTELLINO",
+"cell": "J33",
+"align": "center",
+"bounds": [
+10,
+33,
+10,
+33
+]
+},
+"Q0299": {
+"sheet": "CARTELLINO",
+"cell": "K33",
+"align": "center",
+"bounds": [
+11,
+33,
+11,
+33
+]
+},
+"Q0300": {
+"sheet": "CARTELLINO",
+"cell": "L33",
+"align": "center",
+"bounds": [
+12,
+33,
+12,
+33
+]
+},
+"Q0301": {
+"sheet": "CARTELLINO",
+"cell": "A34",
+"align": "center",
+"bounds": [
+1,
+34,
+1,
+34
+]
+},
+"Q0302": {
+"sheet": "CARTELLINO",
+"cell": "B34",
+"align": "center",
+"bounds": [
+2,
+34,
+2,
+34
+]
+},
+"Q0303": {
+"sheet": "CARTELLINO",
+"cell": "C34",
+"align": "center",
+"bounds": [
+3,
+34,
+3,
+34
+]
+},
+"Q0304": {
+"sheet": "CARTELLINO",
+"cell": "D34",
+"align": "center",
+"bounds": [
+4,
+34,
+4,
+34
+]
+},
+"Q0305": {
+"sheet": "CARTELLINO",
+"cell": "E34",
+"align": "center",
+"bounds": [
+5,
+34,
+5,
+34
+]
+},
+"Q0306": {
+"sheet": "CARTELLINO",
+"cell": "H34",
+"align": "center",
+"bounds": [
+8,
+34,
+8,
+34
+]
+},
+"Q0307": {
+"sheet": "CARTELLINO",
+"cell": "I34",
+"align": "center",
+"bounds": [
+9,
+34,
+9,
+34
+]
+},
+"Q0308": {
+"sheet": "CARTELLINO",
+"cell": "J34",
+"align": "center",
+"bounds": [
+10,
+34,
+10,
+34
+]
+},
+"Q0309": {
+"sheet": "CARTELLINO",
+"cell": "K34",
+"align": "center",
+"bounds": [
+11,
+34,
+11,
+34
+]
+},
+"Q0310": {
+"sheet": "CARTELLINO",
+"cell": "L34",
+"align": "center",
+"bounds": [
+12,
+34,
+12,
+34
+]
+},
+"Q0311": {
+"sheet": "CARTELLINO",
+"cell": "N34",
+"align": "center",
+"bounds": [
+14,
+34,
+15,
+34
+]
+},
+"Q0312": {
+"sheet": "CARTELLINO",
+"cell": "Q34",
+"align": "center",
+"bounds": [
+17,
+34,
+19,
+34
+]
+},
+"Q0313": {
+"sheet": "CARTELLINO",
+"cell": "U34",
+"align": "center",
+"bounds": [
+21,
+34,
+22,
+34
+]
+},
+"Q0314": {
+"sheet": "CARTELLINO",
+"cell": "X34",
+"align": "center",
+"bounds": [
+24,
+34,
+26,
+34
+]
+},
+"Q0315": {
+"sheet": "CARTELLINO",
+"cell": "AB34",
+"align": "center",
+"bounds": [
+28,
+34,
+29,
+34
+]
+},
+"Q0316": {
+"sheet": "CARTELLINO",
+"cell": "AE34",
+"align": "center",
+"bounds": [
+31,
+34,
+33,
+34
+]
+},
+"Q0317": {
+"sheet": "CARTELLINO",
+"cell": "AI34",
+"align": "center",
+"bounds": [
+35,
+34,
+36,
+34
+]
+},
+"Q0318": {
+"sheet": "CARTELLINO",
+"cell": "AL34",
+"align": "center",
+"bounds": [
+38,
+34,
+40,
+34
+]
+},
+"Q0319": {
+"sheet": "CARTELLINO",
+"cell": "A35",
+"align": "center",
+"bounds": [
+1,
+35,
+1,
+35
+]
+},
+"Q0320": {
+"sheet": "CARTELLINO",
+"cell": "B35",
+"align": "center",
+"bounds": [
+2,
+35,
+2,
+35
+]
+},
+"Q0321": {
+"sheet": "CARTELLINO",
+"cell": "C35",
+"align": "center",
+"bounds": [
+3,
+35,
+3,
+35
+]
+},
+"Q0322": {
+"sheet": "CARTELLINO",
+"cell": "D35",
+"align": "center",
+"bounds": [
+4,
+35,
+4,
+35
+]
+},
+"Q0323": {
+"sheet": "CARTELLINO",
+"cell": "E35",
+"align": "center",
+"bounds": [
+5,
+35,
+5,
+35
+]
+},
+"Q0324": {
+"sheet": "CARTELLINO",
+"cell": "H35",
+"align": "center",
+"bounds": [
+8,
+35,
+8,
+35
+]
+},
+"Q0325": {
+"sheet": "CARTELLINO",
+"cell": "I35",
+"align": "center",
+"bounds": [
+9,
+35,
+9,
+35
+]
+},
+"Q0326": {
+"sheet": "CARTELLINO",
+"cell": "J35",
+"align": "center",
+"bounds": [
+10,
+35,
+10,
+35
+]
+},
+"Q0327": {
+"sheet": "CARTELLINO",
+"cell": "K35",
+"align": "center",
+"bounds": [
+11,
+35,
+11,
+35
+]
+},
+"Q0328": {
+"sheet": "CARTELLINO",
+"cell": "L35",
+"align": "center",
+"bounds": [
+12,
+35,
+12,
+35
+]
+},
+"Q0329": {
+"sheet": "CARTELLINO",
+"cell": "N35",
+"align": "center",
+"bounds": [
+14,
+35,
+15,
+35
+]
+},
+"Q0330": {
+"sheet": "CARTELLINO",
+"cell": "Q35",
+"align": "center",
+"bounds": [
+17,
+35,
+19,
+35
+]
+},
+"Q0331": {
+"sheet": "CARTELLINO",
+"cell": "U35",
+"align": "center",
+"bounds": [
+21,
+35,
+22,
+35
+]
+},
+"Q0332": {
+"sheet": "CARTELLINO",
+"cell": "X35",
+"align": "center",
+"bounds": [
+24,
+35,
+26,
+35
+]
+},
+"Q0333": {
+"sheet": "CARTELLINO",
+"cell": "AB35",
+"align": "center",
+"bounds": [
+28,
+35,
+29,
+35
+]
+},
+"Q0334": {
+"sheet": "CARTELLINO",
+"cell": "AE35",
+"align": "center",
+"bounds": [
+31,
+35,
+33,
+35
+]
+},
+"Q0335": {
+"sheet": "CARTELLINO",
+"cell": "AI35",
+"align": "center",
+"bounds": [
+35,
+35,
+36,
+35
+]
+},
+"Q0336": {
+"sheet": "CARTELLINO",
+"cell": "AL35",
+"align": "center",
+"bounds": [
+38,
+35,
+40,
+35
+]
+},
+"Q0337": {
+"sheet": "CARTELLINO",
+"cell": "A36",
+"align": "center",
+"bounds": [
+1,
+36,
+1,
+36
+]
+},
+"Q0338": {
+"sheet": "CARTELLINO",
+"cell": "B36",
+"align": "center",
+"bounds": [
+2,
+36,
+2,
+36
+]
+},
+"Q0339": {
+"sheet": "CARTELLINO",
+"cell": "C36",
+"align": "center",
+"bounds": [
+3,
+36,
+3,
+36
+]
+},
+"Q0340": {
+"sheet": "CARTELLINO",
+"cell": "D36",
+"align": "center",
+"bounds": [
+4,
+36,
+4,
+36
+]
+},
+"Q0341": {
+"sheet": "CARTELLINO",
+"cell": "E36",
+"align": "center",
+"bounds": [
+5,
+36,
+5,
+36
+]
+},
+"Q0342": {
+"sheet": "CARTELLINO",
+"cell": "H36",
+"align": "center",
+"bounds": [
+8,
+36,
+8,
+36
+]
+},
+"Q0343": {
+"sheet": "CARTELLINO",
+"cell": "I36",
+"align": "center",
+"bounds": [
+9,
+36,
+9,
+36
+]
+},
+"Q0344": {
+"sheet": "CARTELLINO",
+"cell": "J36",
+"align": "center",
+"bounds": [
+10,
+36,
+10,
+36
+]
+},
+"Q0345": {
+"sheet": "CARTELLINO",
+"cell": "K36",
+"align": "center",
+"bounds": [
+11,
+36,
+11,
+36
+]
+},
+"Q0346": {
+"sheet": "CARTELLINO",
+"cell": "L36",
+"align": "center",
+"bounds": [
+12,
+36,
+12,
+36
+]
+},
+"Q0347": {
+"sheet": "CARTELLINO",
+"cell": "N36",
+"align": "center",
+"bounds": [
+14,
+36,
+15,
+36
+]
+},
+"Q0348": {
+"sheet": "CARTELLINO",
+"cell": "Q36",
+"align": "center",
+"bounds": [
+17,
+36,
+19,
+36
+]
+},
+"Q0349": {
+"sheet": "CARTELLINO",
+"cell": "U36",
+"align": "center",
+"bounds": [
+21,
+36,
+22,
+36
+]
+},
+"Q0350": {
+"sheet": "CARTELLINO",
+"cell": "X36",
+"align": "center",
+"bounds": [
+24,
+36,
+26,
+36
+]
+},
+"Q0351": {
+"sheet": "CARTELLINO",
+"cell": "AB36",
+"align": "center",
+"bounds": [
+28,
+36,
+29,
+36
+]
+},
+"Q0352": {
+"sheet": "CARTELLINO",
+"cell": "AE36",
+"align": "center",
+"bounds": [
+31,
+36,
+33,
+36
+]
+},
+"Q0353": {
+"sheet": "CARTELLINO",
+"cell": "AI36",
+"align": "center",
+"bounds": [
+35,
+36,
+36,
+36
+]
+},
+"Q0354": {
+"sheet": "CARTELLINO",
+"cell": "AL36",
+"align": "center",
+"bounds": [
+38,
+36,
+40,
+36
+]
+},
+"Q0355": {
+"sheet": "CARTELLINO",
+"cell": "A37",
+"align": "center",
+"bounds": [
+1,
+37,
+1,
+37
+]
+},
+"Q0356": {
+"sheet": "CARTELLINO",
+"cell": "B37",
+"align": "center",
+"bounds": [
+2,
+37,
+2,
+37
+]
+},
+"Q0357": {
+"sheet": "CARTELLINO",
+"cell": "C37",
+"align": "center",
+"bounds": [
+3,
+37,
+3,
+37
+]
+},
+"Q0358": {
+"sheet": "CARTELLINO",
+"cell": "D37",
+"align": "center",
+"bounds": [
+4,
+37,
+4,
+37
+]
+},
+"Q0359": {
+"sheet": "CARTELLINO",
+"cell": "E37",
+"align": "center",
+"bounds": [
+5,
+37,
+5,
+37
+]
+},
+"Q0360": {
+"sheet": "CARTELLINO",
+"cell": "H37",
+"align": "center",
+"bounds": [
+8,
+37,
+8,
+37
+]
+},
+"Q0361": {
+"sheet": "CARTELLINO",
+"cell": "I37",
+"align": "center",
+"bounds": [
+9,
+37,
+9,
+37
+]
+},
+"Q0362": {
+"sheet": "CARTELLINO",
+"cell": "J37",
+"align": "center",
+"bounds": [
+10,
+37,
+10,
+37
+]
+},
+"Q0363": {
+"sheet": "CARTELLINO",
+"cell": "K37",
+"align": "center",
+"bounds": [
+11,
+37,
+11,
+37
+]
+},
+"Q0364": {
+"sheet": "CARTELLINO",
+"cell": "L37",
+"align": "center",
+"bounds": [
+12,
+37,
+12,
+37
+]
+},
+"Q0365": {
+"sheet": "CARTELLINO",
+"cell": "N37",
+"align": "center",
+"bounds": [
+14,
+37,
+15,
+37
+]
+},
+"Q0366": {
+"sheet": "CARTELLINO",
+"cell": "Q37",
+"align": "center",
+"bounds": [
+17,
+37,
+19,
+37
+]
+},
+"Q0367": {
+"sheet": "CARTELLINO",
+"cell": "U37",
+"align": "center",
+"bounds": [
+21,
+37,
+22,
+37
+]
+},
+"Q0368": {
+"sheet": "CARTELLINO",
+"cell": "X37",
+"align": "center",
+"bounds": [
+24,
+37,
+26,
+37
+]
+},
+"Q0369": {
+"sheet": "CARTELLINO",
+"cell": "AB37",
+"align": "center",
+"bounds": [
+28,
+37,
+29,
+37
+]
+},
+"Q0370": {
+"sheet": "CARTELLINO",
+"cell": "AE37",
+"align": "center",
+"bounds": [
+31,
+37,
+33,
+37
+]
+},
+"Q0371": {
+"sheet": "CARTELLINO",
+"cell": "AI37",
+"align": "center",
+"bounds": [
+35,
+37,
+36,
+37
+]
+},
+"Q0372": {
+"sheet": "CARTELLINO",
+"cell": "AL37",
+"align": "center",
+"bounds": [
+38,
+37,
+40,
+37
+]
+},
+"Q0373": {
+"sheet": "CARTELLINO",
+"cell": "A38",
+"align": "center",
+"bounds": [
+1,
+38,
+1,
+38
+]
+},
+"Q0374": {
+"sheet": "CARTELLINO",
+"cell": "B38",
+"align": "center",
+"bounds": [
+2,
+38,
+2,
+38
+]
+},
+"Q0375": {
+"sheet": "CARTELLINO",
+"cell": "C38",
+"align": "center",
+"bounds": [
+3,
+38,
+3,
+38
+]
+},
+"Q0376": {
+"sheet": "CARTELLINO",
+"cell": "D38",
+"align": "center",
+"bounds": [
+4,
+38,
+4,
+38
+]
+},
+"Q0377": {
+"sheet": "CARTELLINO",
+"cell": "E38",
+"align": "center",
+"bounds": [
+5,
+38,
+5,
+38
+]
+},
+"Q0378": {
+"sheet": "CARTELLINO",
+"cell": "H38",
+"align": "center",
+"bounds": [
+8,
+38,
+8,
+38
+]
+},
+"Q0379": {
+"sheet": "CARTELLINO",
+"cell": "I38",
+"align": "center",
+"bounds": [
+9,
+38,
+9,
+38
+]
+},
+"Q0380": {
+"sheet": "CARTELLINO",
+"cell": "J38",
+"align": "center",
+"bounds": [
+10,
+38,
+10,
+38
+]
+},
+"Q0381": {
+"sheet": "CARTELLINO",
+"cell": "K38",
+"align": "center",
+"bounds": [
+11,
+38,
+11,
+38
+]
+},
+"Q0382": {
+"sheet": "CARTELLINO",
+"cell": "L38",
+"align": "center",
+"bounds": [
+12,
+38,
+12,
+38
+]
+},
+"Q0383": {
+"sheet": "CARTELLINO",
+"cell": "A39",
+"align": "center",
+"bounds": [
+1,
+39,
+1,
+39
+]
+},
+"Q0384": {
+"sheet": "CARTELLINO",
+"cell": "B39",
+"align": "center",
+"bounds": [
+2,
+39,
+2,
+39
+]
+},
+"Q0385": {
+"sheet": "CARTELLINO",
+"cell": "C39",
+"align": "center",
+"bounds": [
+3,
+39,
+3,
+39
+]
+},
+"Q0386": {
+"sheet": "CARTELLINO",
+"cell": "D39",
+"align": "center",
+"bounds": [
+4,
+39,
+4,
+39
+]
+},
+"Q0387": {
+"sheet": "CARTELLINO",
+"cell": "E39",
+"align": "center",
+"bounds": [
+5,
+39,
+5,
+39
+]
+},
+"Q0388": {
+"sheet": "CARTELLINO",
+"cell": "H39",
+"align": "center",
+"bounds": [
+8,
+39,
+8,
+39
+]
+},
+"Q0389": {
+"sheet": "CARTELLINO",
+"cell": "I39",
+"align": "center",
+"bounds": [
+9,
+39,
+9,
+39
+]
+},
+"Q0390": {
+"sheet": "CARTELLINO",
+"cell": "J39",
+"align": "center",
+"bounds": [
+10,
+39,
+10,
+39
+]
+},
+"Q0391": {
+"sheet": "CARTELLINO",
+"cell": "K39",
+"align": "center",
+"bounds": [
+11,
+39,
+11,
+39
+]
+},
+"Q0392": {
+"sheet": "CARTELLINO",
+"cell": "L39",
+"align": "center",
+"bounds": [
+12,
+39,
+12,
+39
+]
+},
+"Q0393": {
+"sheet": "CARTELLINO",
+"cell": "N39",
+"align": "center",
+"bounds": [
+14,
+39,
+16,
+39
+]
+},
+"Q0394": {
+"sheet": "CARTELLINO",
+"cell": "S39",
+"align": "center",
+"bounds": [
+19,
+39,
+21,
+39
+]
+},
+"Q0395": {
+"sheet": "CARTELLINO",
+"cell": "X39",
+"align": "center",
+"bounds": [
+24,
+39,
+26,
+39
+]
+},
+"Q0396": {
+"sheet": "CARTELLINO",
+"cell": "AB39",
+"align": "center",
+"bounds": [
+28,
+39,
+30,
+39
+]
+},
+"Q0397": {
+"sheet": "CARTELLINO",
+"cell": "AG39",
+"align": "center",
+"bounds": [
+33,
+39,
+35,
+39
+]
+},
+"Q0398": {
+"sheet": "CARTELLINO",
+"cell": "AL39",
+"align": "center",
+"bounds": [
+38,
+39,
+40,
+39
+]
+},
+"Q0399": {
+"sheet": "CARTELLINO",
+"cell": "A40",
+"align": "center",
+"bounds": [
+1,
+40,
+1,
+40
+]
+},
+"Q0400": {
+"sheet": "CARTELLINO",
+"cell": "B40",
+"align": "center",
+"bounds": [
+2,
+40,
+2,
+40
+]
+},
+"Q0401": {
+"sheet": "CARTELLINO",
+"cell": "C40",
+"align": "center",
+"bounds": [
+3,
+40,
+3,
+40
+]
+},
+"Q0402": {
+"sheet": "CARTELLINO",
+"cell": "D40",
+"align": "center",
+"bounds": [
+4,
+40,
+4,
+40
+]
+},
+"Q0403": {
+"sheet": "CARTELLINO",
+"cell": "E40",
+"align": "center",
+"bounds": [
+5,
+40,
+5,
+40
+]
+},
+"Q0404": {
+"sheet": "CARTELLINO",
+"cell": "H40",
+"align": "center",
+"bounds": [
+8,
+40,
+8,
+40
+]
+},
+"Q0405": {
+"sheet": "CARTELLINO",
+"cell": "I40",
+"align": "center",
+"bounds": [
+9,
+40,
+9,
+40
+]
+},
+"Q0406": {
+"sheet": "CARTELLINO",
+"cell": "J40",
+"align": "center",
+"bounds": [
+10,
+40,
+10,
+40
+]
+},
+"Q0407": {
+"sheet": "CARTELLINO",
+"cell": "K40",
+"align": "center",
+"bounds": [
+11,
+40,
+11,
+40
+]
+},
+"Q0408": {
+"sheet": "CARTELLINO",
+"cell": "L40",
+"align": "center",
+"bounds": [
+12,
+40,
+12,
+40
+]
+},
+"Q0409": {
+"sheet": "CARTELLINO",
+"cell": "N40",
+"align": "center",
+"bounds": [
+14,
+40,
+16,
+40
+]
+},
+"Q0410": {
+"sheet": "CARTELLINO",
+"cell": "S40",
+"align": "center",
+"bounds": [
+19,
+40,
+21,
+40
+]
+},
+"Q0411": {
+"sheet": "CARTELLINO",
+"cell": "X40",
+"align": "center",
+"bounds": [
+24,
+40,
+26,
+40
+]
+},
+"Q0412": {
+"sheet": "CARTELLINO",
+"cell": "AB40",
+"align": "center",
+"bounds": [
+28,
+40,
+30,
+40
+]
+},
+"Q0413": {
+"sheet": "CARTELLINO",
+"cell": "AG40",
+"align": "center",
+"bounds": [
+33,
+40,
+35,
+40
+]
+},
+"Q0414": {
+"sheet": "CARTELLINO",
+"cell": "AL40",
+"align": "center",
+"bounds": [
+38,
+40,
+40,
+40
+]
+},
+"Q0415": {
+"sheet": "CARTELLINO",
+"cell": "A41",
+"align": "center",
+"bounds": [
+1,
+41,
+1,
+41
+]
+},
+"Q0416": {
+"sheet": "CARTELLINO",
+"cell": "B41",
+"align": "center",
+"bounds": [
+2,
+41,
+2,
+41
+]
+},
+"Q0417": {
+"sheet": "CARTELLINO",
+"cell": "C41",
+"align": "center",
+"bounds": [
+3,
+41,
+3,
+41
+]
+},
+"Q0418": {
+"sheet": "CARTELLINO",
+"cell": "D41",
+"align": "center",
+"bounds": [
+4,
+41,
+4,
+41
+]
+},
+"Q0419": {
+"sheet": "CARTELLINO",
+"cell": "E41",
+"align": "center",
+"bounds": [
+5,
+41,
+5,
+41
+]
+},
+"Q0420": {
+"sheet": "CARTELLINO",
+"cell": "H41",
+"align": "center",
+"bounds": [
+8,
+41,
+8,
+41
+]
+},
+"Q0421": {
+"sheet": "CARTELLINO",
+"cell": "I41",
+"align": "center",
+"bounds": [
+9,
+41,
+9,
+41
+]
+},
+"Q0422": {
+"sheet": "CARTELLINO",
+"cell": "J41",
+"align": "center",
+"bounds": [
+10,
+41,
+10,
+41
+]
+},
+"Q0423": {
+"sheet": "CARTELLINO",
+"cell": "K41",
+"align": "center",
+"bounds": [
+11,
+41,
+11,
+41
+]
+},
+"Q0424": {
+"sheet": "CARTELLINO",
+"cell": "L41",
+"align": "center",
+"bounds": [
+12,
+41,
+12,
+41
+]
+},
+"Q0425": {
+"sheet": "CARTELLINO",
+"cell": "N41",
+"align": "center",
+"bounds": [
+14,
+41,
+16,
+41
+]
+},
+"Q0426": {
+"sheet": "CARTELLINO",
+"cell": "S41",
+"align": "center",
+"bounds": [
+19,
+41,
+21,
+41
+]
+},
+"Q0427": {
+"sheet": "CARTELLINO",
+"cell": "X41",
+"align": "center",
+"bounds": [
+24,
+41,
+26,
+41
+]
+},
+"Q0428": {
+"sheet": "CARTELLINO",
+"cell": "AB41",
+"align": "center",
+"bounds": [
+28,
+41,
+30,
+41
+]
+},
+"Q0429": {
+"sheet": "CARTELLINO",
+"cell": "AG41",
+"align": "center",
+"bounds": [
+33,
+41,
+35,
+41
+]
+},
+"Q0430": {
+"sheet": "CARTELLINO",
+"cell": "AL41",
+"align": "center",
+"bounds": [
+38,
+41,
+40,
+41
+]
+},
+"Q0431": {
+"sheet": "CARTELLINO",
+"cell": "N42",
+"align": "center",
+"bounds": [
+14,
+42,
+16,
+42
+]
+},
+"Q0432": {
+"sheet": "CARTELLINO",
+"cell": "S42",
+"align": "center",
+"bounds": [
+19,
+42,
+21,
+42
+]
+},
+"Q0433": {
+"sheet": "CARTELLINO",
+"cell": "X42",
+"align": "center",
+"bounds": [
+24,
+42,
+26,
+42
+]
+},
+"Q0434": {
+"sheet": "CARTELLINO",
+"cell": "AB42",
+"align": "center",
+"bounds": [
+28,
+42,
+30,
+42
+]
+},
+"Q0435": {
+"sheet": "CARTELLINO",
+"cell": "AG42",
+"align": "center",
+"bounds": [
+33,
+42,
+35,
+42
+]
+},
+"Q0436": {
+"sheet": "CARTELLINO",
+"cell": "AL42",
+"align": "center",
+"bounds": [
+38,
+42,
+40,
+42
+]
+},
+"Q0437": {
+"sheet": "CARTELLINO",
+"cell": "F43",
+"align": "center",
+"bounds": [
+6,
+43,
+12,
+43
+]
+},
+"Q0438": {
+"sheet": "CARTELLINO",
+"cell": "N43",
+"align": "center",
+"bounds": [
+14,
+43,
+16,
+43
+]
+},
+"Q0439": {
+"sheet": "CARTELLINO",
+"cell": "S43",
+"align": "center",
+"bounds": [
+19,
+43,
+21,
+43
+]
+},
+"Q0440": {
+"sheet": "CARTELLINO",
+"cell": "X43",
+"align": "center",
+"bounds": [
+24,
+43,
+26,
+43
+]
+},
+"Q0441": {
+"sheet": "CARTELLINO",
+"cell": "AB43",
+"align": "center",
+"bounds": [
+28,
+43,
+30,
+43
+]
+},
+"Q0442": {
+"sheet": "CARTELLINO",
+"cell": "AG43",
+"align": "center",
+"bounds": [
+33,
+43,
+35,
+43
+]
+},
+"Q0443": {
+"sheet": "CARTELLINO",
+"cell": "AL43",
+"align": "center",
+"bounds": [
+38,
+43,
+40,
+43
+]
+},
+"Q0444": {
+"sheet": "CARTELLINO",
+"cell": "N44",
+"align": "center",
+"bounds": [
+14,
+44,
+16,
+44
+]
+},
+"Q0445": {
+"sheet": "CARTELLINO",
+"cell": "S44",
+"align": "center",
+"bounds": [
+19,
+44,
+21,
+44
+]
+},
+"Q0446": {
+"sheet": "CARTELLINO",
+"cell": "X44",
+"align": "center",
+"bounds": [
+24,
+44,
+26,
+44
+]
+},
+"Q0447": {
+"sheet": "CARTELLINO",
+"cell": "AB44",
+"align": "center",
+"bounds": [
+28,
+44,
+30,
+44
+]
+},
+"Q0448": {
+"sheet": "CARTELLINO",
+"cell": "AG44",
+"align": "center",
+"bounds": [
+33,
+44,
+35,
+44
+]
+},
+"Q0449": {
+"sheet": "CARTELLINO",
+"cell": "AL44",
+"align": "center",
+"bounds": [
+38,
+44,
+40,
+44
+]
+},
+"Q0450": {
+"sheet": "CARTELLINO",
+"cell": "F45",
+"align": "center",
+"bounds": [
+6,
+45,
+12,
+45
+]
+},
+"Q0451": {
+"sheet": "CARTELLINO",
+"cell": "N45",
+"align": "center",
+"bounds": [
+14,
+45,
+16,
+45
+]
+},
+"Q0452": {
+"sheet": "CARTELLINO",
+"cell": "S45",
+"align": "center",
+"bounds": [
+19,
+45,
+21,
+45
+]
+},
+"Q0453": {
+"sheet": "CARTELLINO",
+"cell": "X45",
+"align": "center",
+"bounds": [
+24,
+45,
+26,
+45
+]
+},
+"Q0454": {
+"sheet": "CARTELLINO",
+"cell": "AB45",
+"align": "center",
+"bounds": [
+28,
+45,
+30,
+45
+]
+},
+"Q0455": {
+"sheet": "CARTELLINO",
+"cell": "AG45",
+"align": "center",
+"bounds": [
+33,
+45,
+35,
+45
+]
+},
+"Q0456": {
+"sheet": "CARTELLINO",
+"cell": "AL45",
+"align": "center",
+"bounds": [
+38,
+45,
+40,
+45
+]
+},
+"Q0457": {
+"sheet": "CARTELLINO",
+"cell": "N46",
+"align": "center",
+"bounds": [
+14,
+46,
+16,
+46
+]
+},
+"Q0458": {
+"sheet": "CARTELLINO",
+"cell": "S46",
+"align": "center",
+"bounds": [
+19,
+46,
+21,
+46
+]
+},
+"Q0459": {
+"sheet": "CARTELLINO",
+"cell": "X46",
+"align": "center",
+"bounds": [
+24,
+46,
+26,
+46
+]
+},
+"Q0460": {
+"sheet": "CARTELLINO",
+"cell": "AB46",
+"align": "center",
+"bounds": [
+28,
+46,
+30,
+46
+]
+},
+"Q0461": {
+"sheet": "CARTELLINO",
+"cell": "AG46",
+"align": "center",
+"bounds": [
+33,
+46,
+35,
+46
+]
+},
+"Q0462": {
+"sheet": "CARTELLINO",
+"cell": "AL46",
+"align": "center",
+"bounds": [
+38,
+46,
+40,
+46
+]
+},
+"Q0463": {
+"sheet": "CARTELLINO",
+"cell": "M48",
+"align": "center",
+"bounds": [
+13,
+48,
+33,
+51
+]
+},
+"Q0464": {
+"sheet": "CARTELLINO",
+"cell": "AK49",
+"align": "center",
+"bounds": [
+37,
+49,
+37,
+49
+]
+},
+"Q0465": {
+"sheet": "CARTELLINO",
+"cell": "AM49",
+"align": "center",
+"bounds": [
+39,
+49,
+40,
+49
+]
+},
+"Q0466": {
+"sheet": "MOD A",
+"cell": "V1",
+"align": "center",
+"bounds": [
+22,
+1,
+28,
+2
+]
+},
+"Q0467": {
+"sheet": "MOD A",
+"cell": "V3",
+"align": "center",
+"bounds": [
+22,
+3,
+28,
+4
+]
+},
+"Q0468": {
+"sheet": "MOD A",
+"cell": "D5",
+"align": "center",
+"bounds": [
+4,
+5,
+7,
+6
+]
+},
+"Q0469": {
+"sheet": "MOD A",
+"cell": "L5",
+"align": "center",
+"bounds": [
+12,
+5,
+18,
+6
+]
+},
+"Q0470": {
+"sheet": "MOD A",
+"cell": "V5",
+"align": "center",
+"bounds": [
+22,
+5,
+28,
+6
+]
+},
+"Q0471": {
+"sheet": "MOD A",
+"cell": "D7",
+"align": "general",
+"bounds": [
+4,
+7,
+21,
+7
+]
+},
+"Q0472": {
+"sheet": "MOD A",
+"cell": "Y7",
+"align": "center",
+"bounds": [
+25,
+7,
+28,
+7
+]
+},
+"Q0473": {
+"sheet": "MOD A",
+"cell": "D8",
+"align": "general",
+"bounds": [
+4,
+8,
+21,
+8
+]
+},
+"Q0474": {
+"sheet": "MOD A",
+"cell": "Y8",
+"align": "center",
+"bounds": [
+25,
+8,
+28,
+8
+]
+},
+"Q0475": {
+"sheet": "MOD A",
+"cell": "D9",
+"align": "general",
+"bounds": [
+4,
+9,
+21,
+9
+]
+},
+"Q0476": {
+"sheet": "MOD A",
+"cell": "Y9",
+"align": "center",
+"bounds": [
+25,
+9,
+28,
+9
+]
+},
+"Q0477": {
+"sheet": "MOD A",
+"cell": "D11",
+"align": "center",
+"bounds": [
+4,
+11,
+6,
+11
+]
+},
+"Q0478": {
+"sheet": "MOD A",
+"cell": "G11",
+"align": "center",
+"bounds": [
+7,
+11,
+9,
+11
+]
+},
+"Q0479": {
+"sheet": "MOD A",
+"cell": "N11",
+"align": "center",
+"bounds": [
+14,
+11,
+16,
+11
+]
+},
+"Q0480": {
+"sheet": "MOD A",
+"cell": "Q11",
+"align": "center",
+"bounds": [
+17,
+11,
+19,
+11
+]
+},
+"Q0481": {
+"sheet": "MOD A",
+"cell": "T11",
+"align": "center",
+"bounds": [
+20,
+11,
+28,
+11
+]
+},
+"Q0482": {
+"sheet": "MOD A",
+"cell": "C12",
+"align": "center",
+"bounds": [
+3,
+12,
+10,
+13
+]
+},
+"Q0483": {
+"sheet": "MOD A",
+"cell": "L12",
+"align": "center",
+"bounds": [
+12,
+12,
+14,
+13
+]
+},
+"Q0484": {
+"sheet": "MOD A",
+"cell": "Q12",
+"align": "center",
+"bounds": [
+17,
+12,
+24,
+13
+]
+},
+"Q0485": {
+"sheet": "MOD A",
+"cell": "Z12",
+"align": "center",
+"bounds": [
+26,
+12,
+28,
+13
+]
+},
+"Q0486": {
+"sheet": "MOD A",
+"cell": "G15",
+"align": "center",
+"bounds": [
+7,
+15,
+8,
+15
+]
+},
+"Q0487": {
+"sheet": "MOD A",
+"cell": "I15",
+"align": "center",
+"bounds": [
+9,
+15,
+10,
+15
+]
+},
+"Q0488": {
+"sheet": "MOD A",
+"cell": "K15",
+"align": "center",
+"bounds": [
+11,
+15,
+12,
+15
+]
+},
+"Q0489": {
+"sheet": "MOD A",
+"cell": "M15",
+"align": "center",
+"bounds": [
+13,
+15,
+14,
+15
+]
+},
+"Q0490": {
+"sheet": "MOD A",
+"cell": "U15",
+"align": "center",
+"bounds": [
+21,
+15,
+22,
+15
+]
+},
+"Q0491": {
+"sheet": "MOD A",
+"cell": "W15",
+"align": "center",
+"bounds": [
+23,
+15,
+24,
+15
+]
+},
+"Q0492": {
+"sheet": "MOD A",
+"cell": "Y15",
+"align": "center",
+"bounds": [
+25,
+15,
+26,
+15
+]
+},
+"Q0493": {
+"sheet": "MOD A",
+"cell": "AA15",
+"align": "center",
+"bounds": [
+27,
+15,
+28,
+15
+]
+},
+"Q0494": {
+"sheet": "MOD A",
+"cell": "G16",
+"align": "center",
+"bounds": [
+7,
+16,
+8,
+16
+]
+},
+"Q0495": {
+"sheet": "MOD A",
+"cell": "I16",
+"align": "center",
+"bounds": [
+9,
+16,
+10,
+16
+]
+},
+"Q0496": {
+"sheet": "MOD A",
+"cell": "K16",
+"align": "center",
+"bounds": [
+11,
+16,
+12,
+16
+]
+},
+"Q0497": {
+"sheet": "MOD A",
+"cell": "M16",
+"align": "center",
+"bounds": [
+13,
+16,
+14,
+16
+]
+},
+"Q0498": {
+"sheet": "MOD A",
+"cell": "U16",
+"align": "center",
+"bounds": [
+21,
+16,
+22,
+16
+]
+},
+"Q0499": {
+"sheet": "MOD A",
+"cell": "W16",
+"align": "center",
+"bounds": [
+23,
+16,
+24,
+16
+]
+},
+"Q0500": {
+"sheet": "MOD A",
+"cell": "Y16",
+"align": "center",
+"bounds": [
+25,
+16,
+26,
+16
+]
+},
+"Q0501": {
+"sheet": "MOD A",
+"cell": "AA16",
+"align": "center",
+"bounds": [
+27,
+16,
+28,
+16
+]
+},
+"Q0502": {
+"sheet": "MOD A",
+"cell": "G17",
+"align": "center",
+"bounds": [
+7,
+17,
+8,
+17
+]
+},
+"Q0503": {
+"sheet": "MOD A",
+"cell": "I17",
+"align": "center",
+"bounds": [
+9,
+17,
+10,
+17
+]
+},
+"Q0504": {
+"sheet": "MOD A",
+"cell": "K17",
+"align": "center",
+"bounds": [
+11,
+17,
+12,
+17
+]
+},
+"Q0505": {
+"sheet": "MOD A",
+"cell": "M17",
+"align": "center",
+"bounds": [
+13,
+17,
+14,
+17
+]
+},
+"Q0506": {
+"sheet": "MOD A",
+"cell": "U17",
+"align": "center",
+"bounds": [
+21,
+17,
+22,
+17
+]
+},
+"Q0507": {
+"sheet": "MOD A",
+"cell": "W17",
+"align": "center",
+"bounds": [
+23,
+17,
+24,
+17
+]
+},
+"Q0508": {
+"sheet": "MOD A",
+"cell": "Y17",
+"align": "center",
+"bounds": [
+25,
+17,
+26,
+17
+]
+},
+"Q0509": {
+"sheet": "MOD A",
+"cell": "AA17",
+"align": "center",
+"bounds": [
+27,
+17,
+28,
+17
+]
+},
+"Q0510": {
+"sheet": "MOD A",
+"cell": "G19",
+"align": "center",
+"bounds": [
+7,
+19,
+8,
+19
+]
+},
+"Q0511": {
+"sheet": "MOD A",
+"cell": "I19",
+"align": "center",
+"bounds": [
+9,
+19,
+10,
+19
+]
+},
+"Q0512": {
+"sheet": "MOD A",
+"cell": "K19",
+"align": "center",
+"bounds": [
+11,
+19,
+12,
+19
+]
+},
+"Q0513": {
+"sheet": "MOD A",
+"cell": "M19",
+"align": "center",
+"bounds": [
+13,
+19,
+14,
+19
+]
+},
+"Q0514": {
+"sheet": "MOD A",
+"cell": "U19",
+"align": "center",
+"bounds": [
+21,
+19,
+22,
+19
+]
+},
+"Q0515": {
+"sheet": "MOD A",
+"cell": "W19",
+"align": "center",
+"bounds": [
+23,
+19,
+24,
+19
+]
+},
+"Q0516": {
+"sheet": "MOD A",
+"cell": "Y19",
+"align": "center",
+"bounds": [
+25,
+19,
+26,
+19
+]
+},
+"Q0517": {
+"sheet": "MOD A",
+"cell": "AA19",
+"align": "center",
+"bounds": [
+27,
+19,
+28,
+19
+]
+},
+"Q0518": {
+"sheet": "MOD A",
+"cell": "E22",
+"align": "center",
+"bounds": [
+5,
+22,
+14,
+22
+]
+},
+"Q0519": {
+"sheet": "MOD A",
+"cell": "S22",
+"align": "center",
+"bounds": [
+19,
+22,
+28,
+22
+]
+},
+"Q0520": {
+"sheet": "MOD A",
+"cell": "A24",
+"align": "center",
+"bounds": [
+1,
+24,
+1,
+24
+]
+},
+"Q0521": {
+"sheet": "MOD A",
+"cell": "B24",
+"align": "center",
+"bounds": [
+2,
+24,
+6,
+24
+]
+},
+"Q0522": {
+"sheet": "MOD A",
+"cell": "G24",
+"align": "center",
+"bounds": [
+7,
+24,
+7,
+24
+]
+},
+"Q0523": {
+"sheet": "MOD A",
+"cell": "H24",
+"align": "center",
+"bounds": [
+8,
+24,
+12,
+24
+]
+},
+"Q0524": {
+"sheet": "MOD A",
+"cell": "M24",
+"align": "center",
+"bounds": [
+13,
+24,
+14,
+24
+]
+},
+"Q0525": {
+"sheet": "MOD A",
+"cell": "O24",
+"align": "center",
+"bounds": [
+15,
+24,
+15,
+24
+]
+},
+"Q0526": {
+"sheet": "MOD A",
+"cell": "P24",
+"align": "center",
+"bounds": [
+16,
+24,
+20,
+24
+]
+},
+"Q0527": {
+"sheet": "MOD A",
+"cell": "U24",
+"align": "center",
+"bounds": [
+21,
+24,
+21,
+24
+]
+},
+"Q0528": {
+"sheet": "MOD A",
+"cell": "V24",
+"align": "center",
+"bounds": [
+22,
+24,
+26,
+24
+]
+},
+"Q0529": {
+"sheet": "MOD A",
+"cell": "AA24",
+"align": "center",
+"bounds": [
+27,
+24,
+28,
+24
+]
+},
+"Q0530": {
+"sheet": "MOD A",
+"cell": "A25",
+"align": "center",
+"bounds": [
+1,
+25,
+1,
+25
+]
+},
+"Q0531": {
+"sheet": "MOD A",
+"cell": "B25",
+"align": "center",
+"bounds": [
+2,
+25,
+6,
+25
+]
+},
+"Q0532": {
+"sheet": "MOD A",
+"cell": "G25",
+"align": "center",
+"bounds": [
+7,
+25,
+7,
+25
+]
+},
+"Q0533": {
+"sheet": "MOD A",
+"cell": "H25",
+"align": "center",
+"bounds": [
+8,
+25,
+12,
+25
+]
+},
+"Q0534": {
+"sheet": "MOD A",
+"cell": "M25",
+"align": "center",
+"bounds": [
+13,
+25,
+14,
+25
+]
+},
+"Q0535": {
+"sheet": "MOD A",
+"cell": "O25",
+"align": "center",
+"bounds": [
+15,
+25,
+15,
+25
+]
+},
+"Q0536": {
+"sheet": "MOD A",
+"cell": "P25",
+"align": "center",
+"bounds": [
+16,
+25,
+20,
+25
+]
+},
+"Q0537": {
+"sheet": "MOD A",
+"cell": "U25",
+"align": "center",
+"bounds": [
+21,
+25,
+21,
+25
+]
+},
+"Q0538": {
+"sheet": "MOD A",
+"cell": "V25",
+"align": "center",
+"bounds": [
+22,
+25,
+26,
+25
+]
+},
+"Q0539": {
+"sheet": "MOD A",
+"cell": "AA25",
+"align": "center",
+"bounds": [
+27,
+25,
+28,
+25
+]
+},
+"Q0540": {
+"sheet": "MOD A",
+"cell": "A26",
+"align": "center",
+"bounds": [
+1,
+26,
+1,
+26
+]
+},
+"Q0541": {
+"sheet": "MOD A",
+"cell": "B26",
+"align": "center",
+"bounds": [
+2,
+26,
+6,
+26
+]
+},
+"Q0542": {
+"sheet": "MOD A",
+"cell": "G26",
+"align": "center",
+"bounds": [
+7,
+26,
+7,
+26
+]
+},
+"Q0543": {
+"sheet": "MOD A",
+"cell": "H26",
+"align": "center",
+"bounds": [
+8,
+26,
+12,
+26
+]
+},
+"Q0544": {
+"sheet": "MOD A",
+"cell": "M26",
+"align": "center",
+"bounds": [
+13,
+26,
+14,
+26
+]
+},
+"Q0545": {
+"sheet": "MOD A",
+"cell": "O26",
+"align": "center",
+"bounds": [
+15,
+26,
+15,
+26
+]
+},
+"Q0546": {
+"sheet": "MOD A",
+"cell": "P26",
+"align": "center",
+"bounds": [
+16,
+26,
+20,
+26
+]
+},
+"Q0547": {
+"sheet": "MOD A",
+"cell": "U26",
+"align": "center",
+"bounds": [
+21,
+26,
+21,
+26
+]
+},
+"Q0548": {
+"sheet": "MOD A",
+"cell": "V26",
+"align": "center",
+"bounds": [
+22,
+26,
+26,
+26
+]
+},
+"Q0549": {
+"sheet": "MOD A",
+"cell": "AA26",
+"align": "center",
+"bounds": [
+27,
+26,
+28,
+26
+]
+},
+"Q0550": {
+"sheet": "MOD A",
+"cell": "A27",
+"align": "center",
+"bounds": [
+1,
+27,
+1,
+27
+]
+},
+"Q0551": {
+"sheet": "MOD A",
+"cell": "B27",
+"align": "center",
+"bounds": [
+2,
+27,
+6,
+27
+]
+},
+"Q0552": {
+"sheet": "MOD A",
+"cell": "G27",
+"align": "center",
+"bounds": [
+7,
+27,
+7,
+27
+]
+},
+"Q0553": {
+"sheet": "MOD A",
+"cell": "H27",
+"align": "center",
+"bounds": [
+8,
+27,
+12,
+27
+]
+},
+"Q0554": {
+"sheet": "MOD A",
+"cell": "M27",
+"align": "center",
+"bounds": [
+13,
+27,
+14,
+27
+]
+},
+"Q0555": {
+"sheet": "MOD A",
+"cell": "O27",
+"align": "center",
+"bounds": [
+15,
+27,
+15,
+27
+]
+},
+"Q0556": {
+"sheet": "MOD A",
+"cell": "P27",
+"align": "center",
+"bounds": [
+16,
+27,
+20,
+27
+]
+},
+"Q0557": {
+"sheet": "MOD A",
+"cell": "U27",
+"align": "center",
+"bounds": [
+21,
+27,
+21,
+27
+]
+},
+"Q0558": {
+"sheet": "MOD A",
+"cell": "V27",
+"align": "center",
+"bounds": [
+22,
+27,
+26,
+27
+]
+},
+"Q0559": {
+"sheet": "MOD A",
+"cell": "AA27",
+"align": "center",
+"bounds": [
+27,
+27,
+28,
+27
+]
+},
+"Q0560": {
+"sheet": "MOD A",
+"cell": "A28",
+"align": "center",
+"bounds": [
+1,
+28,
+1,
+28
+]
+},
+"Q0561": {
+"sheet": "MOD A",
+"cell": "B28",
+"align": "center",
+"bounds": [
+2,
+28,
+6,
+28
+]
+},
+"Q0562": {
+"sheet": "MOD A",
+"cell": "G28",
+"align": "center",
+"bounds": [
+7,
+28,
+7,
+28
+]
+},
+"Q0563": {
+"sheet": "MOD A",
+"cell": "H28",
+"align": "center",
+"bounds": [
+8,
+28,
+12,
+28
+]
+},
+"Q0564": {
+"sheet": "MOD A",
+"cell": "M28",
+"align": "center",
+"bounds": [
+13,
+28,
+14,
+28
+]
+},
+"Q0565": {
+"sheet": "MOD A",
+"cell": "O28",
+"align": "center",
+"bounds": [
+15,
+28,
+15,
+28
+]
+},
+"Q0566": {
+"sheet": "MOD A",
+"cell": "P28",
+"align": "center",
+"bounds": [
+16,
+28,
+20,
+28
+]
+},
+"Q0567": {
+"sheet": "MOD A",
+"cell": "U28",
+"align": "center",
+"bounds": [
+21,
+28,
+21,
+28
+]
+},
+"Q0568": {
+"sheet": "MOD A",
+"cell": "V28",
+"align": "center",
+"bounds": [
+22,
+28,
+26,
+28
+]
+},
+"Q0569": {
+"sheet": "MOD A",
+"cell": "AA28",
+"align": "center",
+"bounds": [
+27,
+28,
+28,
+28
+]
+},
+"Q0570": {
+"sheet": "MOD A",
+"cell": "A29",
+"align": "center",
+"bounds": [
+1,
+29,
+1,
+29
+]
+},
+"Q0571": {
+"sheet": "MOD A",
+"cell": "B29",
+"align": "center",
+"bounds": [
+2,
+29,
+6,
+29
+]
+},
+"Q0572": {
+"sheet": "MOD A",
+"cell": "G29",
+"align": "center",
+"bounds": [
+7,
+29,
+7,
+29
+]
+},
+"Q0573": {
+"sheet": "MOD A",
+"cell": "H29",
+"align": "center",
+"bounds": [
+8,
+29,
+12,
+29
+]
+},
+"Q0574": {
+"sheet": "MOD A",
+"cell": "M29",
+"align": "center",
+"bounds": [
+13,
+29,
+14,
+29
+]
+},
+"Q0575": {
+"sheet": "MOD A",
+"cell": "O29",
+"align": "center",
+"bounds": [
+15,
+29,
+15,
+29
+]
+},
+"Q0576": {
+"sheet": "MOD A",
+"cell": "P29",
+"align": "center",
+"bounds": [
+16,
+29,
+20,
+29
+]
+},
+"Q0577": {
+"sheet": "MOD A",
+"cell": "U29",
+"align": "center",
+"bounds": [
+21,
+29,
+21,
+29
+]
+},
+"Q0578": {
+"sheet": "MOD A",
+"cell": "V29",
+"align": "center",
+"bounds": [
+22,
+29,
+26,
+29
+]
+},
+"Q0579": {
+"sheet": "MOD A",
+"cell": "AA29",
+"align": "center",
+"bounds": [
+27,
+29,
+28,
+29
+]
+},
+"Q0580": {
+"sheet": "MOD A",
+"cell": "A30",
+"align": "center",
+"bounds": [
+1,
+30,
+1,
+30
+]
+},
+"Q0581": {
+"sheet": "MOD A",
+"cell": "B30",
+"align": "center",
+"bounds": [
+2,
+30,
+6,
+30
+]
+},
+"Q0582": {
+"sheet": "MOD A",
+"cell": "G30",
+"align": "center",
+"bounds": [
+7,
+30,
+7,
+30
+]
+},
+"Q0583": {
+"sheet": "MOD A",
+"cell": "H30",
+"align": "center",
+"bounds": [
+8,
+30,
+12,
+30
+]
+},
+"Q0584": {
+"sheet": "MOD A",
+"cell": "M30",
+"align": "center",
+"bounds": [
+13,
+30,
+14,
+30
+]
+},
+"Q0585": {
+"sheet": "MOD A",
+"cell": "O30",
+"align": "center",
+"bounds": [
+15,
+30,
+15,
+30
+]
+},
+"Q0586": {
+"sheet": "MOD A",
+"cell": "P30",
+"align": "center",
+"bounds": [
+16,
+30,
+20,
+30
+]
+},
+"Q0587": {
+"sheet": "MOD A",
+"cell": "U30",
+"align": "center",
+"bounds": [
+21,
+30,
+21,
+30
+]
+},
+"Q0588": {
+"sheet": "MOD A",
+"cell": "V30",
+"align": "center",
+"bounds": [
+22,
+30,
+26,
+30
+]
+},
+"Q0589": {
+"sheet": "MOD A",
+"cell": "AA30",
+"align": "center",
+"bounds": [
+27,
+30,
+28,
+30
+]
+},
+"Q0590": {
+"sheet": "MOD A",
+"cell": "A31",
+"align": "center",
+"bounds": [
+1,
+31,
+1,
+31
+]
+},
+"Q0591": {
+"sheet": "MOD A",
+"cell": "B31",
+"align": "center",
+"bounds": [
+2,
+31,
+6,
+31
+]
+},
+"Q0592": {
+"sheet": "MOD A",
+"cell": "G31",
+"align": "center",
+"bounds": [
+7,
+31,
+7,
+31
+]
+},
+"Q0593": {
+"sheet": "MOD A",
+"cell": "H31",
+"align": "center",
+"bounds": [
+8,
+31,
+12,
+31
+]
+},
+"Q0594": {
+"sheet": "MOD A",
+"cell": "M31",
+"align": "center",
+"bounds": [
+13,
+31,
+14,
+31
+]
+},
+"Q0595": {
+"sheet": "MOD A",
+"cell": "O31",
+"align": "center",
+"bounds": [
+15,
+31,
+15,
+31
+]
+},
+"Q0596": {
+"sheet": "MOD A",
+"cell": "P31",
+"align": "center",
+"bounds": [
+16,
+31,
+20,
+31
+]
+},
+"Q0597": {
+"sheet": "MOD A",
+"cell": "U31",
+"align": "center",
+"bounds": [
+21,
+31,
+21,
+31
+]
+},
+"Q0598": {
+"sheet": "MOD A",
+"cell": "V31",
+"align": "center",
+"bounds": [
+22,
+31,
+26,
+31
+]
+},
+"Q0599": {
+"sheet": "MOD A",
+"cell": "AA31",
+"align": "center",
+"bounds": [
+27,
+31,
+28,
+31
+]
+},
+"Q0600": {
+"sheet": "MOD A",
+"cell": "A32",
+"align": "center",
+"bounds": [
+1,
+32,
+1,
+32
+]
+},
+"Q0601": {
+"sheet": "MOD A",
+"cell": "B32",
+"align": "center",
+"bounds": [
+2,
+32,
+6,
+32
+]
+},
+"Q0602": {
+"sheet": "MOD A",
+"cell": "G32",
+"align": "center",
+"bounds": [
+7,
+32,
+7,
+32
+]
+},
+"Q0603": {
+"sheet": "MOD A",
+"cell": "H32",
+"align": "center",
+"bounds": [
+8,
+32,
+12,
+32
+]
+},
+"Q0604": {
+"sheet": "MOD A",
+"cell": "M32",
+"align": "center",
+"bounds": [
+13,
+32,
+14,
+32
+]
+},
+"Q0605": {
+"sheet": "MOD A",
+"cell": "O32",
+"align": "center",
+"bounds": [
+15,
+32,
+15,
+32
+]
+},
+"Q0606": {
+"sheet": "MOD A",
+"cell": "P32",
+"align": "center",
+"bounds": [
+16,
+32,
+20,
+32
+]
+},
+"Q0607": {
+"sheet": "MOD A",
+"cell": "U32",
+"align": "center",
+"bounds": [
+21,
+32,
+21,
+32
+]
+},
+"Q0608": {
+"sheet": "MOD A",
+"cell": "V32",
+"align": "center",
+"bounds": [
+22,
+32,
+26,
+32
+]
+},
+"Q0609": {
+"sheet": "MOD A",
+"cell": "AA32",
+"align": "center",
+"bounds": [
+27,
+32,
+28,
+32
+]
+},
+"Q0610": {
+"sheet": "MOD A",
+"cell": "A33",
+"align": "center",
+"bounds": [
+1,
+33,
+1,
+33
+]
+},
+"Q0611": {
+"sheet": "MOD A",
+"cell": "B33",
+"align": "center",
+"bounds": [
+2,
+33,
+6,
+33
+]
+},
+"Q0612": {
+"sheet": "MOD A",
+"cell": "G33",
+"align": "center",
+"bounds": [
+7,
+33,
+7,
+33
+]
+},
+"Q0613": {
+"sheet": "MOD A",
+"cell": "H33",
+"align": "center",
+"bounds": [
+8,
+33,
+12,
+33
+]
+},
+"Q0614": {
+"sheet": "MOD A",
+"cell": "M33",
+"align": "center",
+"bounds": [
+13,
+33,
+14,
+33
+]
+},
+"Q0615": {
+"sheet": "MOD A",
+"cell": "O33",
+"align": "center",
+"bounds": [
+15,
+33,
+15,
+33
+]
+},
+"Q0616": {
+"sheet": "MOD A",
+"cell": "P33",
+"align": "center",
+"bounds": [
+16,
+33,
+20,
+33
+]
+},
+"Q0617": {
+"sheet": "MOD A",
+"cell": "U33",
+"align": "center",
+"bounds": [
+21,
+33,
+21,
+33
+]
+},
+"Q0618": {
+"sheet": "MOD A",
+"cell": "V33",
+"align": "center",
+"bounds": [
+22,
+33,
+26,
+33
+]
+},
+"Q0619": {
+"sheet": "MOD A",
+"cell": "AA33",
+"align": "center",
+"bounds": [
+27,
+33,
+28,
+33
+]
+},
+"Q0620": {
+"sheet": "MOD A",
+"cell": "A34",
+"align": "center",
+"bounds": [
+1,
+34,
+1,
+34
+]
+},
+"Q0621": {
+"sheet": "MOD A",
+"cell": "B34",
+"align": "center",
+"bounds": [
+2,
+34,
+6,
+34
+]
+},
+"Q0622": {
+"sheet": "MOD A",
+"cell": "G34",
+"align": "center",
+"bounds": [
+7,
+34,
+7,
+34
+]
+},
+"Q0623": {
+"sheet": "MOD A",
+"cell": "H34",
+"align": "center",
+"bounds": [
+8,
+34,
+12,
+34
+]
+},
+"Q0624": {
+"sheet": "MOD A",
+"cell": "M34",
+"align": "center",
+"bounds": [
+13,
+34,
+14,
+34
+]
+},
+"Q0625": {
+"sheet": "MOD A",
+"cell": "O34",
+"align": "center",
+"bounds": [
+15,
+34,
+15,
+34
+]
+},
+"Q0626": {
+"sheet": "MOD A",
+"cell": "P34",
+"align": "center",
+"bounds": [
+16,
+34,
+20,
+34
+]
+},
+"Q0627": {
+"sheet": "MOD A",
+"cell": "U34",
+"align": "center",
+"bounds": [
+21,
+34,
+21,
+34
+]
+},
+"Q0628": {
+"sheet": "MOD A",
+"cell": "V34",
+"align": "center",
+"bounds": [
+22,
+34,
+26,
+34
+]
+},
+"Q0629": {
+"sheet": "MOD A",
+"cell": "AA34",
+"align": "center",
+"bounds": [
+27,
+34,
+28,
+34
+]
+},
+"Q0630": {
+"sheet": "MOD A",
+"cell": "A35",
+"align": "center",
+"bounds": [
+1,
+35,
+1,
+35
+]
+},
+"Q0631": {
+"sheet": "MOD A",
+"cell": "B35",
+"align": "center",
+"bounds": [
+2,
+35,
+6,
+35
+]
+},
+"Q0632": {
+"sheet": "MOD A",
+"cell": "G35",
+"align": "center",
+"bounds": [
+7,
+35,
+7,
+35
+]
+},
+"Q0633": {
+"sheet": "MOD A",
+"cell": "H35",
+"align": "center",
+"bounds": [
+8,
+35,
+12,
+35
+]
+},
+"Q0634": {
+"sheet": "MOD A",
+"cell": "M35",
+"align": "center",
+"bounds": [
+13,
+35,
+14,
+35
+]
+},
+"Q0635": {
+"sheet": "MOD A",
+"cell": "O35",
+"align": "center",
+"bounds": [
+15,
+35,
+15,
+35
+]
+},
+"Q0636": {
+"sheet": "MOD A",
+"cell": "P35",
+"align": "center",
+"bounds": [
+16,
+35,
+20,
+35
+]
+},
+"Q0637": {
+"sheet": "MOD A",
+"cell": "U35",
+"align": "center",
+"bounds": [
+21,
+35,
+21,
+35
+]
+},
+"Q0638": {
+"sheet": "MOD A",
+"cell": "V35",
+"align": "center",
+"bounds": [
+22,
+35,
+26,
+35
+]
+},
+"Q0639": {
+"sheet": "MOD A",
+"cell": "AA35",
+"align": "center",
+"bounds": [
+27,
+35,
+28,
+35
+]
+},
+"Q0640": {
+"sheet": "MOD A",
+"cell": "J36",
+"align": "center",
+"bounds": [
+10,
+36,
+10,
+36
+]
+},
+"Q0641": {
+"sheet": "MOD A",
+"cell": "T36",
+"align": "center",
+"bounds": [
+20,
+36,
+20,
+36
+]
+},
+"Q0642": {
+"sheet": "MOD A",
+"cell": "J37",
+"align": "center",
+"bounds": [
+10,
+37,
+10,
+37
+]
+},
+"Q0643": {
+"sheet": "MOD A",
+"cell": "T37",
+"align": "center",
+"bounds": [
+20,
+37,
+20,
+37
+]
+},
+"Q0644": {
+"sheet": "MOD A",
+"cell": "AB37",
+"align": "center",
+"bounds": [
+28,
+37,
+28,
+37
+]
+},
+"Q0645": {
+"sheet": "MOD A",
+"cell": "J38",
+"align": "center",
+"bounds": [
+10,
+38,
+10,
+38
+]
+},
+"Q0646": {
+"sheet": "MOD A",
+"cell": "T38",
+"align": "center",
+"bounds": [
+20,
+38,
+20,
+38
+]
+},
+"Q0647": {
+"sheet": "MOD A",
+"cell": "S43",
+"align": "center",
+"bounds": [
+19,
+43,
+28,
+46
+]
+},
+"Q0648": {
+"sheet": "MOD A",
+"cell": "B45",
+"align": "center",
+"bounds": [
+2,
+45,
+3,
+46
+]
+},
+"Q0649": {
+"sheet": "MOD A",
+"cell": "F45",
+"align": "center",
+"bounds": [
+6,
+45,
+7,
+46
+]
+},
+"Q0650": {
+"sheet": "MOD A",
+"cell": "L45",
+"align": "center",
+"bounds": [
+12,
+45,
+13,
+46
+]
+},
+"Q0651": {
+"sheet": "MOD A",
+"cell": "P45",
+"align": "center",
+"bounds": [
+16,
+45,
+17,
+46
+]
+},
+"Q0652": {
+"sheet": "MOD C",
+"cell": "A4",
+"align": "center",
+"bounds": [
+1,
+4,
+1,
+4
+]
+},
+"Q0653": {
+"sheet": "MOD C",
+"cell": "B4",
+"align": "center",
+"bounds": [
+2,
+4,
+2,
+4
+]
+},
+"Q0654": {
+"sheet": "MOD C",
+"cell": "C4",
+"align": "center",
+"bounds": [
+3,
+4,
+13,
+4
+]
+},
+"Q0655": {
+"sheet": "MOD C",
+"cell": "N4",
+"align": "center",
+"bounds": [
+14,
+4,
+15,
+4
+]
+},
+"Q0656": {
+"sheet": "MOD C",
+"cell": "P4",
+"align": "center",
+"bounds": [
+16,
+4,
+18,
+4
+]
+},
+"Q0657": {
+"sheet": "MOD C",
+"cell": "S4",
+"align": "center",
+"bounds": [
+19,
+4,
+21,
+4
+]
+},
+"Q0658": {
+"sheet": "MOD C",
+"cell": "V4",
+"align": "center",
+"bounds": [
+22,
+4,
+24,
+4
+]
+},
+"Q0659": {
+"sheet": "MOD C",
+"cell": "A5",
+"align": "center",
+"bounds": [
+1,
+5,
+1,
+5
+]
+},
+"Q0660": {
+"sheet": "MOD C",
+"cell": "B5",
+"align": "center",
+"bounds": [
+2,
+5,
+2,
+5
+]
+},
+"Q0661": {
+"sheet": "MOD C",
+"cell": "C5",
+"align": "center",
+"bounds": [
+3,
+5,
+13,
+5
+]
+},
+"Q0662": {
+"sheet": "MOD C",
+"cell": "N5",
+"align": "center",
+"bounds": [
+14,
+5,
+15,
+5
+]
+},
+"Q0663": {
+"sheet": "MOD C",
+"cell": "P5",
+"align": "center",
+"bounds": [
+16,
+5,
+18,
+5
+]
+},
+"Q0664": {
+"sheet": "MOD C",
+"cell": "S5",
+"align": "center",
+"bounds": [
+19,
+5,
+21,
+5
+]
+},
+"Q0665": {
+"sheet": "MOD C",
+"cell": "V5",
+"align": "center",
+"bounds": [
+22,
+5,
+24,
+5
+]
+},
+"Q0666": {
+"sheet": "MOD C",
+"cell": "A6",
+"align": "center",
+"bounds": [
+1,
+6,
+1,
+6
+]
+},
+"Q0667": {
+"sheet": "MOD C",
+"cell": "B6",
+"align": "center",
+"bounds": [
+2,
+6,
+2,
+6
+]
+},
+"Q0668": {
+"sheet": "MOD C",
+"cell": "C6",
+"align": "center",
+"bounds": [
+3,
+6,
+13,
+6
+]
+},
+"Q0669": {
+"sheet": "MOD C",
+"cell": "N6",
+"align": "center",
+"bounds": [
+14,
+6,
+15,
+6
+]
+},
+"Q0670": {
+"sheet": "MOD C",
+"cell": "P6",
+"align": "center",
+"bounds": [
+16,
+6,
+18,
+6
+]
+},
+"Q0671": {
+"sheet": "MOD C",
+"cell": "S6",
+"align": "center",
+"bounds": [
+19,
+6,
+21,
+6
+]
+},
+"Q0672": {
+"sheet": "MOD C",
+"cell": "V6",
+"align": "center",
+"bounds": [
+22,
+6,
+24,
+6
+]
+},
+"Q0673": {
+"sheet": "MOD C",
+"cell": "A7",
+"align": "center",
+"bounds": [
+1,
+7,
+1,
+7
+]
+},
+"Q0674": {
+"sheet": "MOD C",
+"cell": "B7",
+"align": "center",
+"bounds": [
+2,
+7,
+2,
+7
+]
+},
+"Q0675": {
+"sheet": "MOD C",
+"cell": "C7",
+"align": "center",
+"bounds": [
+3,
+7,
+13,
+7
+]
+},
+"Q0676": {
+"sheet": "MOD C",
+"cell": "N7",
+"align": "center",
+"bounds": [
+14,
+7,
+15,
+7
+]
+},
+"Q0677": {
+"sheet": "MOD C",
+"cell": "P7",
+"align": "center",
+"bounds": [
+16,
+7,
+18,
+7
+]
+},
+"Q0678": {
+"sheet": "MOD C",
+"cell": "S7",
+"align": "center",
+"bounds": [
+19,
+7,
+21,
+7
+]
+},
+"Q0679": {
+"sheet": "MOD C",
+"cell": "V7",
+"align": "center",
+"bounds": [
+22,
+7,
+24,
+7
+]
+},
+"Q0680": {
+"sheet": "MOD C",
+"cell": "A8",
+"align": "center",
+"bounds": [
+1,
+8,
+1,
+8
+]
+},
+"Q0681": {
+"sheet": "MOD C",
+"cell": "B8",
+"align": "center",
+"bounds": [
+2,
+8,
+2,
+8
+]
+},
+"Q0682": {
+"sheet": "MOD C",
+"cell": "C8",
+"align": "center",
+"bounds": [
+3,
+8,
+13,
+8
+]
+},
+"Q0683": {
+"sheet": "MOD C",
+"cell": "N8",
+"align": "center",
+"bounds": [
+14,
+8,
+15,
+8
+]
+},
+"Q0684": {
+"sheet": "MOD C",
+"cell": "P8",
+"align": "center",
+"bounds": [
+16,
+8,
+18,
+8
+]
+},
+"Q0685": {
+"sheet": "MOD C",
+"cell": "S8",
+"align": "center",
+"bounds": [
+19,
+8,
+21,
+8
+]
+},
+"Q0686": {
+"sheet": "MOD C",
+"cell": "V8",
+"align": "center",
+"bounds": [
+22,
+8,
+24,
+8
+]
+},
+"Q0687": {
+"sheet": "MOD C",
+"cell": "A9",
+"align": "center",
+"bounds": [
+1,
+9,
+1,
+9
+]
+},
+"Q0688": {
+"sheet": "MOD C",
+"cell": "B9",
+"align": "center",
+"bounds": [
+2,
+9,
+2,
+9
+]
+},
+"Q0689": {
+"sheet": "MOD C",
+"cell": "C9",
+"align": "center",
+"bounds": [
+3,
+9,
+13,
+9
+]
+},
+"Q0690": {
+"sheet": "MOD C",
+"cell": "N9",
+"align": "center",
+"bounds": [
+14,
+9,
+15,
+9
+]
+},
+"Q0691": {
+"sheet": "MOD C",
+"cell": "P9",
+"align": "center",
+"bounds": [
+16,
+9,
+18,
+9
+]
+},
+"Q0692": {
+"sheet": "MOD C",
+"cell": "S9",
+"align": "center",
+"bounds": [
+19,
+9,
+21,
+9
+]
+},
+"Q0693": {
+"sheet": "MOD C",
+"cell": "V9",
+"align": "center",
+"bounds": [
+22,
+9,
+24,
+9
+]
+},
+"Q0694": {
+"sheet": "MOD C",
+"cell": "A10",
+"align": "center",
+"bounds": [
+1,
+10,
+1,
+10
+]
+},
+"Q0695": {
+"sheet": "MOD C",
+"cell": "B10",
+"align": "center",
+"bounds": [
+2,
+10,
+2,
+10
+]
+},
+"Q0696": {
+"sheet": "MOD C",
+"cell": "C10",
+"align": "center",
+"bounds": [
+3,
+10,
+13,
+10
+]
+},
+"Q0697": {
+"sheet": "MOD C",
+"cell": "N10",
+"align": "center",
+"bounds": [
+14,
+10,
+15,
+10
+]
+},
+"Q0698": {
+"sheet": "MOD C",
+"cell": "P10",
+"align": "center",
+"bounds": [
+16,
+10,
+18,
+10
+]
+},
+"Q0699": {
+"sheet": "MOD C",
+"cell": "S10",
+"align": "center",
+"bounds": [
+19,
+10,
+21,
+10
+]
+},
+"Q0700": {
+"sheet": "MOD C",
+"cell": "V10",
+"align": "center",
+"bounds": [
+22,
+10,
+24,
+10
+]
+},
+"Q0701": {
+"sheet": "MOD C",
+"cell": "A11",
+"align": "center",
+"bounds": [
+1,
+11,
+1,
+11
+]
+},
+"Q0702": {
+"sheet": "MOD C",
+"cell": "B11",
+"align": "center",
+"bounds": [
+2,
+11,
+2,
+11
+]
+},
+"Q0703": {
+"sheet": "MOD C",
+"cell": "C11",
+"align": "center",
+"bounds": [
+3,
+11,
+13,
+11
+]
+},
+"Q0704": {
+"sheet": "MOD C",
+"cell": "N11",
+"align": "center",
+"bounds": [
+14,
+11,
+15,
+11
+]
+},
+"Q0705": {
+"sheet": "MOD C",
+"cell": "P11",
+"align": "center",
+"bounds": [
+16,
+11,
+18,
+11
+]
+},
+"Q0706": {
+"sheet": "MOD C",
+"cell": "S11",
+"align": "center",
+"bounds": [
+19,
+11,
+21,
+11
+]
+},
+"Q0707": {
+"sheet": "MOD C",
+"cell": "V11",
+"align": "center",
+"bounds": [
+22,
+11,
+24,
+11
+]
+},
+"Q0708": {
+"sheet": "MOD C",
+"cell": "A15",
+"align": "center",
+"bounds": [
+1,
+15,
+1,
+15
+]
+},
+"Q0709": {
+"sheet": "MOD C",
+"cell": "B15",
+"align": "center",
+"bounds": [
+2,
+15,
+2,
+15
+]
+},
+"Q0710": {
+"sheet": "MOD C",
+"cell": "C15",
+"align": "center",
+"bounds": [
+3,
+15,
+13,
+15
+]
+},
+"Q0711": {
+"sheet": "MOD C",
+"cell": "N15",
+"align": "center",
+"bounds": [
+14,
+15,
+15,
+15
+]
+},
+"Q0712": {
+"sheet": "MOD C",
+"cell": "P15",
+"align": "center",
+"bounds": [
+16,
+15,
+18,
+15
+]
+},
+"Q0713": {
+"sheet": "MOD C",
+"cell": "S15",
+"align": "center",
+"bounds": [
+19,
+15,
+21,
+15
+]
+},
+"Q0714": {
+"sheet": "MOD C",
+"cell": "V15",
+"align": "center",
+"bounds": [
+22,
+15,
+24,
+15
+]
+},
+"Q0715": {
+"sheet": "MOD C",
+"cell": "A16",
+"align": "center",
+"bounds": [
+1,
+16,
+1,
+16
+]
+},
+"Q0716": {
+"sheet": "MOD C",
+"cell": "B16",
+"align": "center",
+"bounds": [
+2,
+16,
+2,
+16
+]
+},
+"Q0717": {
+"sheet": "MOD C",
+"cell": "C16",
+"align": "center",
+"bounds": [
+3,
+16,
+13,
+16
+]
+},
+"Q0718": {
+"sheet": "MOD C",
+"cell": "N16",
+"align": "center",
+"bounds": [
+14,
+16,
+15,
+16
+]
+},
+"Q0719": {
+"sheet": "MOD C",
+"cell": "P16",
+"align": "center",
+"bounds": [
+16,
+16,
+18,
+16
+]
+},
+"Q0720": {
+"sheet": "MOD C",
+"cell": "S16",
+"align": "center",
+"bounds": [
+19,
+16,
+21,
+16
+]
+},
+"Q0721": {
+"sheet": "MOD C",
+"cell": "V16",
+"align": "center",
+"bounds": [
+22,
+16,
+24,
+16
+]
+},
+"Q0722": {
+"sheet": "MOD C",
+"cell": "A17",
+"align": "center",
+"bounds": [
+1,
+17,
+1,
+17
+]
+},
+"Q0723": {
+"sheet": "MOD C",
+"cell": "B17",
+"align": "center",
+"bounds": [
+2,
+17,
+2,
+17
+]
+},
+"Q0724": {
+"sheet": "MOD C",
+"cell": "C17",
+"align": "center",
+"bounds": [
+3,
+17,
+13,
+17
+]
+},
+"Q0725": {
+"sheet": "MOD C",
+"cell": "N17",
+"align": "center",
+"bounds": [
+14,
+17,
+15,
+17
+]
+},
+"Q0726": {
+"sheet": "MOD C",
+"cell": "P17",
+"align": "center",
+"bounds": [
+16,
+17,
+18,
+17
+]
+},
+"Q0727": {
+"sheet": "MOD C",
+"cell": "S17",
+"align": "center",
+"bounds": [
+19,
+17,
+21,
+17
+]
+},
+"Q0728": {
+"sheet": "MOD C",
+"cell": "V17",
+"align": "center",
+"bounds": [
+22,
+17,
+24,
+17
+]
+},
+"Q0729": {
+"sheet": "MOD C",
+"cell": "A18",
+"align": "center",
+"bounds": [
+1,
+18,
+1,
+18
+]
+},
+"Q0730": {
+"sheet": "MOD C",
+"cell": "B18",
+"align": "center",
+"bounds": [
+2,
+18,
+2,
+18
+]
+},
+"Q0731": {
+"sheet": "MOD C",
+"cell": "C18",
+"align": "center",
+"bounds": [
+3,
+18,
+13,
+18
+]
+},
+"Q0732": {
+"sheet": "MOD C",
+"cell": "N18",
+"align": "center",
+"bounds": [
+14,
+18,
+15,
+18
+]
+},
+"Q0733": {
+"sheet": "MOD C",
+"cell": "P18",
+"align": "center",
+"bounds": [
+16,
+18,
+18,
+18
+]
+},
+"Q0734": {
+"sheet": "MOD C",
+"cell": "S18",
+"align": "center",
+"bounds": [
+19,
+18,
+21,
+18
+]
+},
+"Q0735": {
+"sheet": "MOD C",
+"cell": "V18",
+"align": "center",
+"bounds": [
+22,
+18,
+24,
+18
+]
+},
+"Q0736": {
+"sheet": "MOD C",
+"cell": "A22",
+"align": "center",
+"bounds": [
+1,
+22,
+1,
+22
+]
+},
+"Q0737": {
+"sheet": "MOD C",
+"cell": "B22",
+"align": "center",
+"bounds": [
+2,
+22,
+2,
+22
+]
+},
+"Q0738": {
+"sheet": "MOD C",
+"cell": "C22",
+"align": "center",
+"bounds": [
+3,
+22,
+13,
+22
+]
+},
+"Q0739": {
+"sheet": "MOD C",
+"cell": "N22",
+"align": "center",
+"bounds": [
+14,
+22,
+15,
+22
+]
+},
+"Q0740": {
+"sheet": "MOD C",
+"cell": "P22",
+"align": "center",
+"bounds": [
+16,
+22,
+18,
+22
+]
+},
+"Q0741": {
+"sheet": "MOD C",
+"cell": "S22",
+"align": "center",
+"bounds": [
+19,
+22,
+21,
+22
+]
+},
+"Q0742": {
+"sheet": "MOD C",
+"cell": "V22",
+"align": "center",
+"bounds": [
+22,
+22,
+24,
+22
+]
+},
+"Q0743": {
+"sheet": "MOD C",
+"cell": "A23",
+"align": "left",
+"bounds": [
+1,
+23,
+24,
+27
+]
+},
+"Q0744": {
+"sheet": "MOD C",
+"cell": "A28",
+"align": "center",
+"bounds": [
+1,
+28,
+1,
+28
+]
+},
+"Q0745": {
+"sheet": "MOD C",
+"cell": "B28",
+"align": "center",
+"bounds": [
+2,
+28,
+2,
+28
+]
+},
+"Q0746": {
+"sheet": "MOD C",
+"cell": "C28",
+"align": "center",
+"bounds": [
+3,
+28,
+13,
+28
+]
+},
+"Q0747": {
+"sheet": "MOD C",
+"cell": "N28",
+"align": "center",
+"bounds": [
+14,
+28,
+15,
+28
+]
+},
+"Q0748": {
+"sheet": "MOD C",
+"cell": "P28",
+"align": "center",
+"bounds": [
+16,
+28,
+18,
+28
+]
+},
+"Q0749": {
+"sheet": "MOD C",
+"cell": "S28",
+"align": "center",
+"bounds": [
+19,
+28,
+21,
+28
+]
+},
+"Q0750": {
+"sheet": "MOD C",
+"cell": "V28",
+"align": "center",
+"bounds": [
+22,
+28,
+24,
+28
+]
+},
+"Q0751": {
+"sheet": "MOD C",
+"cell": "A29",
+"align": "left",
+"bounds": [
+1,
+29,
+24,
+33
+]
+},
+"Q0752": {
+"sheet": "MOD C",
+"cell": "A34",
+"align": "center",
+"bounds": [
+1,
+34,
+1,
+34
+]
+},
+"Q0753": {
+"sheet": "MOD C",
+"cell": "B34",
+"align": "center",
+"bounds": [
+2,
+34,
+2,
+34
+]
+},
+"Q0754": {
+"sheet": "MOD C",
+"cell": "C34",
+"align": "center",
+"bounds": [
+3,
+34,
+13,
+34
+]
+},
+"Q0755": {
+"sheet": "MOD C",
+"cell": "N34",
+"align": "center",
+"bounds": [
+14,
+34,
+15,
+34
+]
+},
+"Q0756": {
+"sheet": "MOD C",
+"cell": "P34",
+"align": "center",
+"bounds": [
+16,
+34,
+18,
+34
+]
+},
+"Q0757": {
+"sheet": "MOD C",
+"cell": "S34",
+"align": "center",
+"bounds": [
+19,
+34,
+21,
+34
+]
+},
+"Q0758": {
+"sheet": "MOD C",
+"cell": "V34",
+"align": "center",
+"bounds": [
+22,
+34,
+24,
+34
+]
+},
+"Q0759": {
+"sheet": "MOD C",
+"cell": "A35",
+"align": "left",
+"bounds": [
+1,
+35,
+24,
+39
+]
+},
+"Q0760": {
+"sheet": "MOD C",
+"cell": "A40",
+"align": "center",
+"bounds": [
+1,
+40,
+1,
+40
+]
+},
+"Q0761": {
+"sheet": "MOD C",
+"cell": "B40",
+"align": "center",
+"bounds": [
+2,
+40,
+2,
+40
+]
+},
+"Q0762": {
+"sheet": "MOD C",
+"cell": "C40",
+"align": "center",
+"bounds": [
+3,
+40,
+13,
+40
+]
+},
+"Q0763": {
+"sheet": "MOD C",
+"cell": "N40",
+"align": "center",
+"bounds": [
+14,
+40,
+15,
+40
+]
+},
+"Q0764": {
+"sheet": "MOD C",
+"cell": "P40",
+"align": "center",
+"bounds": [
+16,
+40,
+18,
+40
+]
+},
+"Q0765": {
+"sheet": "MOD C",
+"cell": "S40",
+"align": "center",
+"bounds": [
+19,
+40,
+21,
+40
+]
+},
+"Q0766": {
+"sheet": "MOD C",
+"cell": "V40",
+"align": "center",
+"bounds": [
+22,
+40,
+24,
+40
+]
+},
+"Q0767": {
+"sheet": "MOD C",
+"cell": "A41",
+"align": "left",
+"bounds": [
+1,
+41,
+24,
+45
+]
+},
+"Q0768": {
+"sheet": "MOD C",
+"cell": "A46",
+"align": "center",
+"bounds": [
+1,
+46,
+1,
+46
+]
+},
+"Q0769": {
+"sheet": "MOD C",
+"cell": "B46",
+"align": "center",
+"bounds": [
+2,
+46,
+2,
+46
+]
+},
+"Q0770": {
+"sheet": "MOD C",
+"cell": "C46",
+"align": "center",
+"bounds": [
+3,
+46,
+13,
+46
+]
+},
+"Q0771": {
+"sheet": "MOD C",
+"cell": "N46",
+"align": "center",
+"bounds": [
+14,
+46,
+15,
+46
+]
+},
+"Q0772": {
+"sheet": "MOD C",
+"cell": "P46",
+"align": "center",
+"bounds": [
+16,
+46,
+18,
+46
+]
+},
+"Q0773": {
+"sheet": "MOD C",
+"cell": "S46",
+"align": "center",
+"bounds": [
+19,
+46,
+21,
+46
+]
+},
+"Q0774": {
+"sheet": "MOD C",
+"cell": "V46",
+"align": "center",
+"bounds": [
+22,
+46,
+24,
+46
+]
+},
+"Q0775": {
+"sheet": "MOD C",
+"cell": "A47",
+"align": "left",
+"bounds": [
+1,
+47,
+24,
+51
+]
+},
+"Q0776": {
+"sheet": "MOD C",
+"cell": "G52",
+"align": "center",
+"bounds": [
+7,
+52,
+13,
+53
+]
+},
+"Q0777": {
+"sheet": "MOD C",
+"cell": "B53",
+"align": "center",
+"bounds": [
+2,
+53,
+2,
+53
+]
+},
+"Q0778": {
+"sheet": "MOD C",
+"cell": "D53",
+"align": "center",
+"bounds": [
+4,
+53,
+4,
+53
+]
+},
+"Q0779": {
+"sheet": "MOD C",
+"cell": "P53",
+"align": "center",
+"bounds": [
+16,
+53,
+24,
+56
+]
+},
+"Q0780": {
+"sheet": "MOD C",
+"cell": "E55",
+"align": "center",
+"bounds": [
+5,
+55,
+9,
+56
+]
+},
+"Q0781": {
+"sheet": "MOD C",
+"cell": "J55",
+"align": "center",
+"bounds": [
+10,
+55,
+14,
+56
+]
+},
+"Q0782": {
+"sheet": "MOD C1",
+"cell": "A4",
+"align": "center",
+"bounds": [
+1,
+4,
+2,
+4
+]
+},
+"Q0783": {
+"sheet": "MOD C1",
+"cell": "C4",
+"align": "left",
+"bounds": [
+3,
+4,
+15,
+4
+]
+},
+"Q0784": {
+"sheet": "MOD C1",
+"cell": "P4",
+"align": "center",
+"bounds": [
+16,
+4,
+18,
+4
+]
+},
+"Q0785": {
+"sheet": "MOD C1",
+"cell": "S4",
+"align": "center",
+"bounds": [
+19,
+4,
+21,
+4
+]
+},
+"Q0786": {
+"sheet": "MOD C1",
+"cell": "V4",
+"align": "center",
+"bounds": [
+22,
+4,
+24,
+4
+]
+},
+"Q0787": {
+"sheet": "MOD C1",
+"cell": "A5",
+"align": "left",
+"bounds": [
+1,
+5,
+24,
+9
+]
+},
+"Q0788": {
+"sheet": "MOD C1",
+"cell": "A10",
+"align": "center",
+"bounds": [
+1,
+10,
+2,
+10
+]
+},
+"Q0789": {
+"sheet": "MOD C1",
+"cell": "C10",
+"align": "left",
+"bounds": [
+3,
+10,
+15,
+10
+]
+},
+"Q0790": {
+"sheet": "MOD C1",
+"cell": "P10",
+"align": "center",
+"bounds": [
+16,
+10,
+18,
+10
+]
+},
+"Q0791": {
+"sheet": "MOD C1",
+"cell": "S10",
+"align": "center",
+"bounds": [
+19,
+10,
+21,
+10
+]
+},
+"Q0792": {
+"sheet": "MOD C1",
+"cell": "V10",
+"align": "center",
+"bounds": [
+22,
+10,
+24,
+10
+]
+},
+"Q0793": {
+"sheet": "MOD C1",
+"cell": "A11",
+"align": "left",
+"bounds": [
+1,
+11,
+24,
+15
+]
+},
+"Q0794": {
+"sheet": "MOD C1",
+"cell": "A16",
+"align": "center",
+"bounds": [
+1,
+16,
+2,
+16
+]
+},
+"Q0795": {
+"sheet": "MOD C1",
+"cell": "C16",
+"align": "left",
+"bounds": [
+3,
+16,
+15,
+16
+]
+},
+"Q0796": {
+"sheet": "MOD C1",
+"cell": "P16",
+"align": "center",
+"bounds": [
+16,
+16,
+18,
+16
+]
+},
+"Q0797": {
+"sheet": "MOD C1",
+"cell": "S16",
+"align": "center",
+"bounds": [
+19,
+16,
+21,
+16
+]
+},
+"Q0798": {
+"sheet": "MOD C1",
+"cell": "V16",
+"align": "center",
+"bounds": [
+22,
+16,
+24,
+16
+]
+},
+"Q0799": {
+"sheet": "MOD C1",
+"cell": "A17",
+"align": "left",
+"bounds": [
+1,
+17,
+24,
+21
+]
+},
+"Q0800": {
+"sheet": "MOD C1",
+"cell": "A22",
+"align": "center",
+"bounds": [
+1,
+22,
+2,
+22
+]
+},
+"Q0801": {
+"sheet": "MOD C1",
+"cell": "C22",
+"align": "left",
+"bounds": [
+3,
+22,
+15,
+22
+]
+},
+"Q0802": {
+"sheet": "MOD C1",
+"cell": "P22",
+"align": "center",
+"bounds": [
+16,
+22,
+18,
+22
+]
+},
+"Q0803": {
+"sheet": "MOD C1",
+"cell": "S22",
+"align": "center",
+"bounds": [
+19,
+22,
+21,
+22
+]
+},
+"Q0804": {
+"sheet": "MOD C1",
+"cell": "V22",
+"align": "center",
+"bounds": [
+22,
+22,
+24,
+22
+]
+},
+"Q0805": {
+"sheet": "MOD C1",
+"cell": "A23",
+"align": "left",
+"bounds": [
+1,
+23,
+24,
+27
+]
+},
+"Q0806": {
+"sheet": "MOD C1",
+"cell": "A28",
+"align": "center",
+"bounds": [
+1,
+28,
+2,
+28
+]
+},
+"Q0807": {
+"sheet": "MOD C1",
+"cell": "C28",
+"align": "left",
+"bounds": [
+3,
+28,
+15,
+28
+]
+},
+"Q0808": {
+"sheet": "MOD C1",
+"cell": "P28",
+"align": "center",
+"bounds": [
+16,
+28,
+18,
+28
+]
+},
+"Q0809": {
+"sheet": "MOD C1",
+"cell": "S28",
+"align": "center",
+"bounds": [
+19,
+28,
+21,
+28
+]
+},
+"Q0810": {
+"sheet": "MOD C1",
+"cell": "V28",
+"align": "center",
+"bounds": [
+22,
+28,
+24,
+28
+]
+},
+"Q0811": {
+"sheet": "MOD C1",
+"cell": "A29",
+"align": "left",
+"bounds": [
+1,
+29,
+24,
+33
+]
+},
+"Q0812": {
+"sheet": "MOD C1",
+"cell": "A34",
+"align": "center",
+"bounds": [
+1,
+34,
+2,
+34
+]
+},
+"Q0813": {
+"sheet": "MOD C1",
+"cell": "C34",
+"align": "left",
+"bounds": [
+3,
+34,
+15,
+34
+]
+},
+"Q0814": {
+"sheet": "MOD C1",
+"cell": "P34",
+"align": "center",
+"bounds": [
+16,
+34,
+18,
+34
+]
+},
+"Q0815": {
+"sheet": "MOD C1",
+"cell": "S34",
+"align": "center",
+"bounds": [
+19,
+34,
+21,
+34
+]
+},
+"Q0816": {
+"sheet": "MOD C1",
+"cell": "V34",
+"align": "center",
+"bounds": [
+22,
+34,
+24,
+34
+]
+},
+"Q0817": {
+"sheet": "MOD C1",
+"cell": "A35",
+"align": "left",
+"bounds": [
+1,
+35,
+24,
+39
+]
+},
+"Q0818": {
+"sheet": "MOD C1",
+"cell": "A40",
+"align": "center",
+"bounds": [
+1,
+40,
+2,
+40
+]
+},
+"Q0819": {
+"sheet": "MOD C1",
+"cell": "C40",
+"align": "left",
+"bounds": [
+3,
+40,
+15,
+40
+]
+},
+"Q0820": {
+"sheet": "MOD C1",
+"cell": "P40",
+"align": "center",
+"bounds": [
+16,
+40,
+18,
+40
+]
+},
+"Q0821": {
+"sheet": "MOD C1",
+"cell": "S40",
+"align": "center",
+"bounds": [
+19,
+40,
+21,
+40
+]
+},
+"Q0822": {
+"sheet": "MOD C1",
+"cell": "V40",
+"align": "center",
+"bounds": [
+22,
+40,
+24,
+40
+]
+},
+"Q0823": {
+"sheet": "MOD C1",
+"cell": "A41",
+"align": "left",
+"bounds": [
+1,
+41,
+24,
+45
+]
+},
+"Q0824": {
+"sheet": "MOD C1",
+"cell": "A46",
+"align": "center",
+"bounds": [
+1,
+46,
+2,
+46
+]
+},
+"Q0825": {
+"sheet": "MOD C1",
+"cell": "C46",
+"align": "left",
+"bounds": [
+3,
+46,
+15,
+46
+]
+},
+"Q0826": {
+"sheet": "MOD C1",
+"cell": "P46",
+"align": "center",
+"bounds": [
+16,
+46,
+18,
+46
+]
+},
+"Q0827": {
+"sheet": "MOD C1",
+"cell": "S46",
+"align": "center",
+"bounds": [
+19,
+46,
+21,
+46
+]
+},
+"Q0828": {
+"sheet": "MOD C1",
+"cell": "V46",
+"align": "center",
+"bounds": [
+22,
+46,
+24,
+46
+]
+},
+"Q0829": {
+"sheet": "MOD C1",
+"cell": "A47",
+"align": "left",
+"bounds": [
+1,
+47,
+24,
+51
+]
+},
+"Q0830": {
+"sheet": "MOD C1",
+"cell": "G52",
+"align": "center",
+"bounds": [
+7,
+52,
+13,
+53
+]
+},
+"Q0831": {
+"sheet": "MOD C1",
+"cell": "B53",
+"align": "center",
+"bounds": [
+2,
+53,
+2,
+53
+]
+},
+"Q0832": {
+"sheet": "MOD C1",
+"cell": "D53",
+"align": "center",
+"bounds": [
+4,
+53,
+4,
+53
+]
+},
+"Q0833": {
+"sheet": "MOD C1",
+"cell": "P53",
+"align": "center",
+"bounds": [
+16,
+53,
+24,
+56
+]
+},
+"Q0834": {
+"sheet": "MOD C1",
+"cell": "E55",
+"align": "center",
+"bounds": [
+5,
+55,
+9,
+56
+]
+},
+"Q0835": {
+"sheet": "MOD C1",
+"cell": "J55",
+"align": "center",
+"bounds": [
+10,
+55,
+14,
+56
+]
+},
+"Q0836": {
+"sheet": "MOD D",
+"cell": "E1",
+"align": "center",
+"bounds": [
+5,
+1,
+18,
+1
+]
+},
+"Q0837": {
+"sheet": "MOD D",
+"cell": "T1",
+"align": "center",
+"bounds": [
+20,
+1,
+23,
+1
+]
+},
+"Q0838": {
+"sheet": "MOD D",
+"cell": "Q3",
+"align": "center",
+"bounds": [
+17,
+3,
+17,
+3
+]
+},
+"Q0839": {
+"sheet": "MOD D",
+"cell": "V3",
+"align": "center",
+"bounds": [
+22,
+3,
+22,
+3
+]
+},
+"Q0840": {
+"sheet": "MOD D",
+"cell": "Q4",
+"align": "center",
+"bounds": [
+17,
+4,
+17,
+4
+]
+},
+"Q0841": {
+"sheet": "MOD D",
+"cell": "V4",
+"align": "center",
+"bounds": [
+22,
+4,
+22,
+4
+]
+},
+"Q0842": {
+"sheet": "MOD D",
+"cell": "Q5",
+"align": "center",
+"bounds": [
+17,
+5,
+17,
+5
+]
+},
+"Q0843": {
+"sheet": "MOD D",
+"cell": "V5",
+"align": "center",
+"bounds": [
+22,
+5,
+22,
+5
+]
+},
+"Q0844": {
+"sheet": "MOD D",
+"cell": "Q6",
+"align": "center",
+"bounds": [
+17,
+6,
+17,
+6
+]
+},
+"Q0845": {
+"sheet": "MOD D",
+"cell": "V6",
+"align": "center",
+"bounds": [
+22,
+6,
+22,
+6
+]
+},
+"Q0846": {
+"sheet": "MOD D",
+"cell": "Q7",
+"align": "center",
+"bounds": [
+17,
+7,
+17,
+7
+]
+},
+"Q0847": {
+"sheet": "MOD D",
+"cell": "Q8",
+"align": "center",
+"bounds": [
+17,
+8,
+17,
+8
+]
+},
+"Q0848": {
+"sheet": "MOD D",
+"cell": "Q9",
+"align": "center",
+"bounds": [
+17,
+9,
+17,
+9
+]
+},
+"Q0849": {
+"sheet": "MOD D",
+"cell": "Q10",
+"align": "center",
+"bounds": [
+17,
+10,
+17,
+10
+]
+},
+"Q0850": {
+"sheet": "MOD D",
+"cell": "V10",
+"align": "center",
+"bounds": [
+22,
+10,
+22,
+10
+]
+},
+"Q0851": {
+"sheet": "MOD D",
+"cell": "Q11",
+"align": "center",
+"bounds": [
+17,
+11,
+17,
+11
+]
+},
+"Q0852": {
+"sheet": "MOD D",
+"cell": "V11",
+"align": "center",
+"bounds": [
+22,
+11,
+22,
+11
+]
+},
+"Q0853": {
+"sheet": "MOD D",
+"cell": "J12",
+"align": "center",
+"bounds": [
+10,
+12,
+10,
+12
+]
+},
+"Q0854": {
+"sheet": "MOD D",
+"cell": "N12",
+"align": "center",
+"bounds": [
+14,
+12,
+14,
+12
+]
+},
+"Q0855": {
+"sheet": "MOD D",
+"cell": "T12",
+"align": "center",
+"bounds": [
+20,
+12,
+20,
+12
+]
+},
+"Q0856": {
+"sheet": "MOD D",
+"cell": "A14",
+"align": "left",
+"bounds": [
+1,
+14,
+23,
+43
+]
+},
+"Q0857": {
+"sheet": "MOD D",
+"cell": "L44",
+"align": "center",
+"bounds": [
+12,
+44,
+23,
+47
+]
+},
+"Q0858": {
+"sheet": "MOD D",
+"cell": "C47",
+"align": "center",
+"bounds": [
+3,
+47,
+3,
+48
+]
+},
+"Q0859": {
+"sheet": "MOD D",
+"cell": "E47",
+"align": "center",
+"bounds": [
+5,
+47,
+6,
+48
+]
+}
+}
