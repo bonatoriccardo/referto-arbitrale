@@ -17,10 +17,10 @@ test('punteggio', () => {
 
 test('caselle del cartellino riempite riga per riga', () => {
   const c = toCells(esempio());
-  assert.equal(c['CARTELLINO!A9'], '5');
+  assert.equal(c['CARTELLINO!A9'], 'X'); // anche se un vecchio referto ha il minuto, si stampa solo la X
   assert.equal(c['CARTELLINO!B9'], 'X');
-  assert.equal(c['CARTELLINO!A12'], '6');
-  assert.equal(c['CARTELLINO!H32'], '62');
+  assert.equal(c['CARTELLINO!A12'], 'X');
+  assert.equal(c['CARTELLINO!H32'], 'X');
 });
 
 test('intestazioni e firme', () => {
