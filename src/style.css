@@ -147,10 +147,9 @@ input:focus, select:focus, textarea:focus { outline: 3px solid var(--fir-gold); 
 .item.red { background: var(--tint-red); border-color: color-mix(in srgb, var(--card-red) 35%, var(--border)); }
 .item .head { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-weight: 600; }
 .events { display: flex; flex-direction: column; }
-.event { display: grid; grid-template-columns: 1fr 110px auto; gap: 8px; align-items: center; border-bottom: 1px solid var(--border); padding: 6px 0; }
+.event { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; border-bottom: 1px solid var(--border); padding: 6px 0; }
 .event:last-child { border-bottom: 0; }
 .event b { color: var(--heading); }
-.event input { min-height: 40px; }
 .empty { color: var(--muted); font-size: 15px; padding: 6px 0; }
 .q { padding: 12px 0; border-bottom: 1px solid var(--border); display: grid; gap: 8px; }
 .q .t { font-weight: 500; }

@@ -119,14 +119,13 @@ const VIEWS = {
       `<button type="button" data-act="punto" data-q="${q}" data-tipo="${tipo}" aria-label="Aggiungi ${NOME_BTN[tipo]} a ${team(q)}">${NOME_BTN[tipo]}<small>+${p}</small></button>`).join('');
     const ev = S.punti.map((p, i) => [p, i]).filter(([p]) => p.tempo == h).map(([p, i]) => `<div class="event">
       <span><b>${NOME_BTN[p.tipo]}</b> ${team(p.squadra)}</span>
-      <input data-k="punti.${i}.nota" value="${esc(p.nota)}" inputmode="numeric" placeholder="minuto" aria-label="Nota nella casella del cartellino">
       <button type="button" class="link danger" data-act="del" data-list="punti" data-i="${i}">Elimina</button></div>`).join('');
     return `<h1>Partita</h1>
     <div class="board"><div class="half"><div class="seg" role="group" aria-label="Tempo">
       ${[1, 2].map(t => `<button type="button" data-act="half" data-v="${t}" aria-pressed="${h === t}">${t}° tempo</button>`).join('')}</div></div>
       <div class="teams">${[1, 2].map(q => `<div class="team"><div class="name">${team(q)}</div><div class="pts" aria-live="polite">${sc[q].tot}</div><div class="add">${add(q)}</div></div>`).join('')}</div></div>
     <section class="panel"><h2>Punti del ${h}° tempo</h2>
-    <p class="hint">Scrivi il minuto: finisce nella casella del cartellino. Se la lasci vuota viene stampata una X.</p>
+    <p class="hint">Ogni segnatura viene stampata con una X nel cartellino.</p>
     <div class="events">${ev || '<div class="empty">Tocca Meta, Trasf., Punizione o Drop sul tabellone.</div>'}</div></section>
     <section class="panel"><h2>Orari</h2>
     <div class="grid">${field('Inizio 1° tempo', 'tempi.0.inizio', { type: 'time' })}${field('Fine 1° tempo', 'tempi.0.fine', { type: 'time' })}
@@ -352,7 +351,7 @@ document.addEventListener('click', async e => {
     case 'prev': ui.step ? go(ui.step - 1) : (flush(), ui.view = 'home', ui.msg = '', render(), syncSilently()); break;
     case 'next': go(ui.step + 1); break;
     case 'half': ui.half = +d.v; render(); break;
-    case 'punto': S.punti.push({ squadra: +d.q, tempo: ui.half, tipo: d.tipo, nota: '' }); changed(true); break;
+    case 'punto': S.punti.push({ squadra: +d.q, tempo: ui.half, tipo: d.tipo }); changed(true); break;
     case 'setv': {
       const cur = get(S, d.k);
       const v = typeof cur === 'number' || /\.(squadra|tempo|tempoRientro)$/.test(d.k) ? +d.v : d.v === 'true' ? true : d.v === 'false' ? false : d.v;

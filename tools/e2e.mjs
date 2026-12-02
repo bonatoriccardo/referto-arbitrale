@@ -34,7 +34,7 @@ await page.fill('[data-k="gara.ospite"]', 'Rugby Ospite');
 await page.click('text=Avanti');
 const b = (q, t) => page.locator('.board .team').nth(q - 1).locator(`button:has-text("${t}")`);
 await b(1, 'Meta').click(); await b(1, 'Trasf.').click(); await b(2, 'Punizione').click();
-await page.locator('[data-k="punti.0.nota"]').fill('12');
+if (await page.locator('[data-k^="punti."]').count()) { console.error('Campo minuto delle segnature ancora presente'); process.exit(1); }
 await shot('2-partita');
 await page.click('text=Avanti');
 await page.click('text=Avanti'); // sostituzioni

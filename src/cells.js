@@ -7,7 +7,7 @@ export const emptyState = () => ({
   team: { gdl1: { nome: '', tessera: '' }, gdl2: { nome: '', tessera: '' } },
   tempi: [{ inizio: '', fine: '' }, { inizio: '', fine: '' }],
   uscitaCampo: '',
-  punti: [],          // {squadra:1|2, tempo:1|2, tipo:'meta'|'trasf'|'puniz'|'drop', nota}
+  punti: [],          // {squadra:1|2, tempo:1|2, tipo:'meta'|'trasf'|'puniz'|'drop'}
   sostTemp: [],       // {squadra, tempo, nEsce, esce, nEntra, entra, min, tempoRientro, minRientro}
   sostDef: [],        // {squadra, tempo, al, esce, entra}
   gialli: [],         // {squadra, cognome, maglia, tessera, tempo, minuto}
@@ -119,7 +119,7 @@ export function toCells(s) {
       for (const [tipo, righe] of Object.entries(GRIGLIA)) {
         const boxes = righe.flatMap(r => COLS[q].map(col => `${col}${r + o}`));
         s.punti.filter(p => p.squadra == q && p.tempo == tm && p.tipo === tipo).slice(0, boxes.length)
-          .forEach((p, i) => set('CARTELLINO', boxes[i], t(p.nota).trim() || 'X'));
+          .forEach((p, i) => set('CARTELLINO', boxes[i], 'X'));
       }
       const [cAl, cEsce, cEntra] = q === 1 ? ['N', 'S', 'X'] : ['AB', 'AG', 'AL'];
       righeTemp(s, q, tm).slice(0, 5).forEach((e, i) => {
