@@ -23,13 +23,14 @@ export default async function middleware(request) {
     ({ payload: { accesso } } = await jwtVerify(token, jwks.get(base), { issuer: base, audience: 'authenticated' }));
   } catch { return accedi(); }
 
-  if (accesso === 'arbitro') return;
+  // i collaboratori arbitrano ancora (decisione di Riccardo, 2/12/2026)
+  if (accesso === 'arbitro' || accesso === 'collaboratore') return;
   if (accesso === 'non_attivo') {
     return new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Referto</title>
 <body style="font-family:sans-serif;max-width:32rem;margin:3rem auto;padding:0 1rem"><h1>Referto riservato</h1>
 <p>Il Referto è riservato agli arbitri in attività.</p><p><a href="${sito}/area">Torna al sito del Comitato</a></p></body>`,
       { status: 403, headers: { ...nostore, 'content-type': 'text/html; charset=utf-8' } });
   }
-  // aspirante, collaboratore: non è un'app per loro, si rimandano alle loro app
+  // aspirante: non è un'app per loro, si rimandano alle loro app
   return new Response(null, { status: 302, headers: { ...nostore, location: `${sito}/area` } });
 }

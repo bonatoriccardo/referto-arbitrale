@@ -31,6 +31,7 @@ test('nessun cookie -> redirect al sito con ritorno', async () => {
   assert.equal(r.headers.get('cache-control'), 'no-store');
 });
 test('arbitro -> passa', async () => assert.equal(await middleware(await req('arbitro')), undefined));
+test('collaboratore -> passa', async () => assert.equal(await middleware(await req('collaboratore')), undefined));
 test('non_attivo -> 403', async () => {
   const r = await middleware(await req('non_attivo'));
   assert.equal(r.status, 403);
