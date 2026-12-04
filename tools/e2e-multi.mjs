@@ -49,7 +49,15 @@ await shot('5-invio');
 const dl = page.waitForEvent('download');
 await page.click('a[download]');
 await (await dl).saveAs(`${shots}/triangolare.pdf`);
-await page.click('#home');
+// tasto Indietro del telefono: passo precedente, poi storico, senza uscire dall'app
+const passo = () => page.textContent('[aria-current="step"]');
+const prima = await passo();
+await page.goBack(); await page.waitForTimeout(200);
+if ((await passo()) === prima) throw new Error('Indietro non torna al passo precedente');
+for (let i = 0; i < 12 && await page.$('[aria-current="step"]'); i++) { await page.goBack(); await page.waitForTimeout(150); }
+if (!await page.$('text=I tuoi referti')) throw new Error('Indietro non torna allo storico');
+await page.click('[data-act="open"]'); await page.click('#home');
+if (!await page.$('text=I tuoi referti')) throw new Error('Il logo non torna allo storico');
 await shot('6-storico');
 await browser.close();
 if (errors.length) { console.error(errors); process.exit(1); }

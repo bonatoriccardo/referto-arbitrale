@@ -363,11 +363,22 @@ async function render() {
 }
 const go = step => { ui.step = step; ui.msg = ''; render(); scrollTo(0, 0); };
 
+// Tasto Indietro del telefono (Android) e gesto indietro: chiude il modulo aperto o torna al passo precedente, invece di uscire dall'app.
+const trap = () => history.state?.referto || history.pushState({ referto: 1 }, '');
+const untrap = () => history.state?.referto && history.back();
+function toHome() { flush(); ui.view = 'home'; ui.msg = ''; untrap(); render(); syncSilently(); }
+addEventListener('popstate', () => {
+  if (ui.view !== 'edit') return;
+  if (ui.aperto) { ui.aperto = null; render(); } else if (ui.step) go(ui.step - 1); else { toHome(); return; }
+  trap();
+});
+
 function openReport(s, step) {
   if (S) flush();
   S = s; ui.view = 'edit'; ui.half = 1; ui.pdf = null; ui.msg = ''; ui.inc = 0; ui.nuovo = [0, 1];
   for (const [k, v] of Object.entries(emptyState())) S[k] ??= v; // referti salvati da versioni precedenti
   ui.nAtt = 0;
+  trap();
   if (S.id) att.listAttachments(S.id).then(l => { if (l.length && S.id === s.id) { ui.nAtt = l.length; render(); } }).catch(() => {}); // la spunta degli allegati anche prima di aprire il passo
   go(step);
 }
@@ -412,7 +423,7 @@ document.addEventListener('click', async e => {
       a.click(); break;
     }
     case 'step': go(+d.i); break;
-    case 'prev': ui.step ? go(ui.step - 1) : (flush(), ui.view = 'home', ui.msg = '', render(), syncSilently()); break;
+    case 'prev': ui.step ? go(ui.step - 1) : toHome(); break;
     case 'next': go(ui.step + 1); break;
     case 'half': ui.half = +d.v; render(); break;
     case 'punto': M().punti.push({ squadra: +d.q, tempo: ui.half, tipo: d.tipo }); changed(true); break;
@@ -474,7 +485,7 @@ document.addEventListener('click', async e => {
 });
 
 const syncSilently = () => drive.ready() && drive.sync().then(() => ui.view === 'home' && render()).catch(() => { /* riproverà col tasto Sincronizza */ });
-$('#home').addEventListener('click', () => { if (S) flush(); ui.view = 'home'; ui.msg = ''; render(); syncSilently(); });
+$('#home').addEventListener('click', () => (S ? toHome() : render()));
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   const primaVolta = !navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {});
