@@ -1,4 +1,4 @@
-import { emptyState, toCells, sheetsToPrint, score, validate, TIPI } from './cells.js';
+import { emptyState, pagesToPrint, score, validate, TIPI, MATCH_KEYS, newMatch, matchState, pairsFor, nomeSquadra, LETTERE } from './cells.js';
 import { COMITATI, CAMPIONATI } from './data.js';
 import { renderPdf, countPages, fileName, overflowFields, useFonts } from './pdf.js';
 import * as store from './store.js';
@@ -11,9 +11,14 @@ const get = (o, path) => path.split('.').reduce((x, k) => x?.[k], o);
 function set(o, path, v) { const ks = path.split('.'); const last = ks.pop(); ks.reduce((x, k) => (x[k] ??= {}), o)[last] = v; }
 
 const NOME_BTN = { meta: 'Meta', trasf: 'Trasf.', puniz: 'Punizione', drop: 'Drop' };
-const STEPS = [['io', 'Arbitro'], ['gara', 'Gara'], ['partita', 'Partita'], ['sost', 'Sostituzioni'], ['provv', 'Provvedimenti'], ['modd', 'MOD D'], ['allegati', 'Allegati'], ['invio', 'Invio']];
-const ui = { view: 'home', step: 0, half: 1, scan: true, pdf: null, msg: '' };
+const PASSI = [['io', 'Arbitro'], ['gara', 'Gara'], ['incontri', 'Incontri'], ['partita', 'Partita'], ['sost', 'Sostituzioni'], ['provv', 'Provvedimenti'], ['modd', 'MOD D'], ['allegati', 'Allegati'], ['invio', 'Invio']];
+const steps = () => PASSI.filter(([k]) => k !== 'incontri' || S?.multi);
+const ui = { view: 'home', step: 0, half: 1, scan: true, pdf: null, msg: '', inc: 0, nuovo: [0, 1] };
 let S = null;
+// Con più squadre i dati della partita (punti, sostituzioni, provvedimenti, orari) stanno nell'incontro scelto.
+const M = () => (S.multi ? S.incontri[ui.inc] ?? newMatch(0, 1) : S);
+const root = path => (S.multi && MATCH_KEYS.includes(path.split('.')[0]) ? M() : S);
+const cur = () => (S.multi && S.incontri[ui.inc] ? matchState(S, ui.inc) : S); // incontro scelto come partita singola
 
 // ---------- salvataggio
 let timer, profileDirty = false;
@@ -34,19 +39,19 @@ addEventListener('pagehide', flush);
 document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && flush());
 
 // ---------- componenti
-const team = q => esc((q == 2 ? S.gara.ospite : S.gara.casa) || (q == 2 ? 'Ospite' : 'Casa'));
+const team = q => esc((q == 2 ? cur().gara.ospite : cur().gara.casa) || (q == 2 ? 'Ospite' : 'Casa'));
 function field(label, path, o = {}) {
-  const v = esc(get(S, path));
+  const v = esc(get(root(path), path));
   const attrs = `data-k="${path}" ${o.mode ? `inputmode="${o.mode}"` : ''} ${o.list ? `list="${o.list}"` : ''} ${o.ph ? `placeholder="${esc(o.ph)}"` : ''} autocomplete="${o.ac || 'off'}"`;
   const input = o.type === 'area' ? `<textarea ${attrs}>${v}</textarea>`
-    : o.type === 'select' ? `<select ${attrs}><option value=""></option>${o.opts.map(x => `<option ${x === get(S, path) ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>`
+    : o.type === 'select' ? `<select ${attrs}><option value=""></option>${o.opts.map(x => `<option ${x === get(root(path), path) ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>`
     : `<input type="${o.type || 'text'}" value="${v}" ${attrs}>`;
   return `<label class="f ${o.wide ? 'wide' : ''}">${esc(label)}${input}</label>`;
 }
 function seg(path, options, aria) {
-  const cur = String(get(S, path) ?? '');
+  const val = String(get(root(path), path) ?? '');
   return `<div class="seg" role="group" aria-label="${esc(aria)}">${options.map(([v, l]) =>
-    `<button type="button" data-act="setv" data-k="${path}" data-v="${esc(v)}" aria-pressed="${cur === String(v)}">${l}</button>`).join('')}</div>`;
+    `<button type="button" data-act="setv" data-k="${path}" data-v="${esc(v)}" aria-pressed="${val === String(v)}">${l}</button>`).join('')}</div>`;
 }
 const teamSeg = path => seg(path, [[1, team(1)], [2, team(2)]], 'Squadra');
 const halfSeg = (path, label = 'Tempo') => seg(path, [[1, '1° tempo'], [2, '2° tempo']], label);
@@ -77,9 +82,9 @@ const LISTS = {
 };
 function list(key, q) {
   const L = LISTS[key];
-  if (key === 'sostTemp') S[key].forEach(e => { e.tempoRientro ??= e.tempo; }); // referti salvati prima del campo
+  if (key === 'sostTemp') M()[key].forEach(e => { e.tempoRientro ??= e.tempo; }); // referti salvati prima del campo
   const aperto = i => !L.form || (ui.aperto?.list === key && ui.aperto.i === i);
-  const mie = S[key].map((e, i) => [e, i]).filter(([e]) => !q || e.squadra == q);
+  const mie = M()[key].map((e, i) => [e, i]).filter(([e]) => !q || e.squadra == q);
   const items = mie.map(([e, i], n) => !aperto(i)
     ? `<div class="item riga"><button type="button" class="sum" data-act="apri" data-list="${key}" data-i="${i}"><span class="n">${n + 1}</span>
         <span><b>${esc(L.riga(e)[0])}</b><small>${esc(L.riga(e)[1])}</small></span>${L.manca(e) ? '<span class="tag manca">Da completare</span>' : ''}</button></div>`
@@ -95,6 +100,33 @@ function list(key, q) {
     <button type="button" class="btn add" data-act="add" data-list="${key}" ${q ? `data-q="${q}"` : ''}>+ ${L.add}</button></section>`;
 }
 
+// ---------- più squadre
+// Selettore dell'incontro nei passi Partita, Sostituzioni e Provvedimenti.
+function scelta() {
+  if (!S.multi) return '';
+  if (!S.incontri.length) return '<div class="alert">Nessun incontro: aggiungi le squadre nel passo Gara.</div>';
+  return `<div class="inc" role="group" aria-label="Incontro">${S.incontri.map((m, i) => {
+    const sc = score(m), nome = j => esc(nomeSquadra(S, j));
+    return `<button type="button" data-act="match" data-i="${i}" aria-pressed="${i === ui.inc}">${i + 1}. ${nome(m.casa)}–${nome(m.ospite)}<small>${sc[1].tot}–${sc[2].tot}${m.tempi[1].fine ? ' <span class="ok">✓</span>' : ''}</small></button>`;
+  }).join('')}</div>`;
+}
+function setMulti(on) {
+  if (on === !!S.multi) return;
+  if (on) { // la partita già compilata diventa il primo incontro
+    S.squadre = [S.gara.casa, S.gara.ospite];
+    S.incontri = [{ casa: 0, ospite: 1, ...Object.fromEntries(MATCH_KEYS.map(k => [k, S[k]])) }];
+    Object.assign(S, Object.fromEntries(MATCH_KEYS.map(k => [k, emptyState()[k]])));
+  } else {
+    if (S.incontri.length > 1 && !confirm('Tornando a partita singola resta solo il primo incontro. Continuare?')) return;
+    const m = S.incontri[0] || newMatch(0, 1);
+    Object.assign(S, Object.fromEntries(MATCH_KEYS.map(k => [k, m[k]])));
+    S.gara.casa = S.squadre[m.casa] || ''; S.gara.ospite = S.squadre[m.ospite] || '';
+    S.squadre = []; S.incontri = [];
+  }
+  S.multi = on; ui.inc = 0; ui.nuovo = [0, 1];
+  changed(true);
+}
+
 // ---------- passi
 const VIEWS = {
   io: () => `<h1>I tuoi dati</h1><p class="hint">Li inserisci una volta: restano su questo dispositivo per i prossimi referti.</p>
@@ -103,24 +135,52 @@ const VIEWS = {
     ${field('N° tessera FIR', 'arbitro.tessera', { mode: 'numeric' })}
     ${field('Comitato', 'arbitro.comitato', { type: 'select', opts: COMITATI.map(c => c.nome), wide: true })}</div></section>`,
 
-  gara: () => `<h1>Gara</h1><section class="panel"><div class="grid">
+  gara: () => `<h1>Gara</h1>
+    <section class="panel"><h2>Tipo di gara</h2><div class="seg" role="group" aria-label="Tipo di gara">
+      <button type="button" data-act="multi" data-v="0" aria-pressed="${!S.multi}">Partita singola</button><button type="button" data-act="multi" data-v="1" aria-pressed="${!!S.multi}">Più squadre</button></div>
+      ${S.multi ? '<p class="hint" style="margin:10px 0 0">Triangolare o concentramento: inserisci le squadre, gli incontri tutti contro tutti li crea l\'app.</p>' : ''}</section>
+    <section class="panel"><div class="grid">
     ${field('Data', 'gara.data', { type: 'date' })}${field('Ora', 'gara.ora', { type: 'time' })}
     ${field('Campionato', 'gara.campionato', { list: 'campionati', wide: true })}
-    ${field('Squadra di casa', 'gara.casa')}${field('Squadra ospite', 'gara.ospite')}
+    ${S.multi ? '' : `${field('Squadra di casa', 'gara.casa')}${field('Squadra ospite', 'gara.ospite')}`}
     ${field('Località', 'gara.localita')}${field('Campo', 'gara.campo')}</div></section>
+    ${S.multi ? `<section class="panel"><h2>Squadre <span class="count">${S.squadre.length}</span></h2><div class="list">
+      ${S.squadre.map((_, i) => `<div class="squadrarow"><span class="lettera">${LETTERE[i]}</span>${field(`Squadra ${LETTERE[i]}`, `squadre.${i}`)}
+        ${S.squadre.length > 2 ? `<button type="button" class="link danger" data-act="sq-del" data-i="${i}">Elimina</button>` : ''}</div>`).join('')}</div>
+      ${S.squadre.length < LETTERE.length ? '<button type="button" class="btn add" data-act="sq-add">+ Aggiungi squadra</button>' : ''}</section>` : ''}
     <datalist id="campionati">${CAMPIONATI.map(c => `<option value="${esc(c)}">`).join('')}</datalist>
     <section class="panel"><h2>Giudici di linea</h2><div class="grid">
     ${field('1° giudice di linea', 'team.gdl1.nome')}${field('Tessera', 'team.gdl1.tessera', { mode: 'numeric' })}
     ${field('2° giudice di linea', 'team.gdl2.nome')}${field('Tessera', 'team.gdl2.tessera', { mode: 'numeric' })}</div></section>`,
 
+  incontri: () => {
+    const n = S.squadre.length, [c, o] = ui.nuovo;
+    const pick = (k, sel) => `<div class="seg" role="group" aria-label="${k ? 'Ospite' : 'Casa'}">${S.squadre.map((_, i) =>
+      `<button type="button" data-act="nuovo" data-k="${k}" data-v="${i}" aria-pressed="${sel === i}">${esc(nomeSquadra(S, i))}</button>`).join('')}</div>`;
+    return `<h1>Incontri</h1><p class="hint">Ogni incontro ha il suo MOD A e il suo cartellino, con il proprio punteggio.</p>
+    <div class="cards">${S.incontri.map((_, i) => {
+      const m = matchState(S, i), sc = score(m), fatto = m.tempi[1].fine;
+      return `<article class="card"><button type="button" class="open" data-act="apri-inc" data-i="${i}">
+        <span class="teams"><span>${i + 1}. ${esc(m.gara.casa)}</span><span>${esc(m.gara.ospite)}</span></span>
+        <span class="score">${sc[1].tot}<i>–</i>${sc[2].tot}</span>
+        <span class="tag ${fatto ? 'sent' : ''}">${fatto ? 'Finito' : m.punti.length || m.tempi[0].inizio ? 'In corso' : 'Da giocare'}</span></button>
+        <div class="acts">${i ? `<button type="button" class="link" data-act="inc-up" data-i="${i}">Sposta prima</button>` : ''}
+          <button type="button" class="link" data-act="inc-swap" data-i="${i}">Inverti casa e ospite</button>
+          <button type="button" class="link danger" data-act="inc-del" data-i="${i}">Elimina</button></div></article>`;
+    }).join('') || '<div class="empty">Nessun incontro: aggiungi le squadre nel passo Gara.</div>'}</div>
+    ${n >= 2 ? `<section class="panel quiet"><h2>Aggiungi un incontro</h2>
+      <div class="q"><span class="t">Casa</span>${pick(0, c)}</div><div class="q"><span class="t">Ospite</span>${pick(1, o)}</div>
+      <button type="button" class="btn" data-act="inc-add" ${c === o || c >= n || o >= n ? 'disabled' : ''}>+ Aggiungi incontro</button></section>` : ''}`;
+  },
+
   partita: () => {
-    const sc = score(S), h = ui.half;
+    const sc = score(cur()), h = ui.half;
     const add = q => Object.entries(TIPI).map(([tipo, [l, p]]) =>
       `<button type="button" data-act="punto" data-q="${q}" data-tipo="${tipo}" aria-label="Aggiungi ${NOME_BTN[tipo]} a ${team(q)}">${NOME_BTN[tipo]}<small>+${p}</small></button>`).join('');
-    const ev = S.punti.map((p, i) => [p, i]).filter(([p]) => p.tempo == h).map(([p, i]) => `<div class="event">
+    const ev = M().punti.map((p, i) => [p, i]).filter(([p]) => p.tempo == h).map(([p, i]) => `<div class="event">
       <span><b>${NOME_BTN[p.tipo]}</b> ${team(p.squadra)}</span>
       <button type="button" class="link danger" data-act="del" data-list="punti" data-i="${i}">Elimina</button></div>`).join('');
-    return `<h1>Partita</h1>
+    return `<h1>Partita</h1>${scelta()}
     <div class="board"><div class="half"><div class="seg" role="group" aria-label="Tempo">
       ${[1, 2].map(t => `<button type="button" data-act="half" data-v="${t}" aria-pressed="${h === t}">${t}° tempo</button>`).join('')}</div></div>
       <div class="teams">${[1, 2].map(q => `<div class="team"><div class="name">${team(q)}</div><div class="pts" aria-live="polite">${sc[q].tot}</div><div class="add">${add(q)}</div></div>`).join('')}</div></div>
@@ -133,10 +193,10 @@ const VIEWS = {
     ${field('Ho lasciato il campo alle ore', 'uscitaCampo', { type: 'time', wide: true })}</div></section>`;
   },
 
-  sost: () => `<h1>Sostituzioni</h1><p class="hint">Le temporanee finiscono nel MOD A e nel cartellino (uscita e rientro); le definitive nel cartellino.</p>
+  sost: () => `<h1>Sostituzioni</h1>${scelta()}<p class="hint">Le temporanee finiscono nel MOD A e nel cartellino (uscita e rientro); le definitive nel cartellino.</p>
     ${[1, 2].map(q => `<div class="squadra"><div class="sqhead">${team(q)}</div>${list('sostTemp', q)}${list('sostDef', q)}</div>`).join('')}`,
 
-  provv: () => `<h1>Provvedimenti</h1><p class="hint">Finiscono nel MOD C / C1 e, gialli e rossi, anche nel cartellino.</p>
+  provv: () => `<h1>Provvedimenti</h1>${scelta()}<p class="hint">Finiscono nel MOD C / C1 e, gialli e rossi, anche nel cartellino.</p>
     ${list('gialli')}${list('secondiGialli')}${list('rossi')}${list('tesseratiEspulsi')}`,
 
   modd: () => {
@@ -178,7 +238,8 @@ const VIEWS = {
     await syncFogli();
     const err = validate(S);
     assets ??= await loadAssets();
-    const lunghi = overflowFields(toCells(S), assets[1]);
+    const pagine = pagesToPrint(S), mail = pagine[0][1];
+    const lunghi = [...new Set(pagine.flatMap(p => (Array.isArray(p) ? overflowFields(p[1], assets[1]) : [])))];
     const pdf = ui.pdf;
     const com = COMITATI.find(c => c.nome === S.arbitro.comitato);
     return `<h1>Invio</h1>
@@ -189,7 +250,7 @@ const VIEWS = {
     <section class="panel"><h2>Fogli consegnati a parte</h2><p class="hint">Solo se non li hai allegati qui: vengono contati nel numero di fogli.</p>
     <div class="grid">${[['B', 'MOD B'], ['DAA', 'D integrativo'], ['DAE', 'DAE'], ['DOC', 'Altri doc.']].map(([k, l]) => field(l, `mail.extra.${k}`, { type: 'number', mode: 'numeric' })).join('')}</div>
     </section>
-    <div class="final"><div><span class="big">${toCells(S)['Mail!J13']}</span> fogli nel referto</div>
+    <div class="final"><div><span class="big">${mail['Mail!J13']}</span> fogli nel referto</div>
     <button type="button" class="btn primary" data-act="pdf" ${err.length ? 'disabled' : ''}>Crea PDF</button></div>
     ${ui.msg ? `<div class="alert ${ui.msgErr ? 'err' : ''}">${esc(ui.msg)}</div>` : ''}
     ${pdf ? `<div class="row" style="margin-top:12px">
@@ -197,7 +258,7 @@ const VIEWS = {
       <a class="btn" href="${pdf.url}" download="${esc(pdf.name)}">Scarica</a>
       ${navigator.canShare?.({ files: [pdf.file] }) ? '<button type="button" class="btn primary" data-act="share">Condividi</button>' : ''}
       ${drive.linked() ? '<button type="button" class="btn" data-act="drive-pdf">Salva su Google Drive</button>' : ''}
-      ${com ? `<a class="btn" href="mailto:${esc(com.email)}?subject=${encodeURIComponent(`Referto ${toCells(S)['Mail!C17']} del ${toCells(S)['Mail!J15']}`)}&body=${encodeURIComponent('In allegato il referto della gara.')}">E-mail al comitato</a>` : ''}
+      ${com ? `<a class="btn" href="mailto:${esc(com.email)}?subject=${encodeURIComponent(`Referto ${mail['Mail!C17']} del ${mail['Mail!J15']}`)}&body=${encodeURIComponent('In allegato il referto della gara.')}">E-mail al comitato</a>` : ''}
       </div>
       <div class="row" style="margin-top:12px">${S.inviato ? '<span class="tag sent">Inviato</span> <button type="button" class="btn small danger" data-act="free">Elimina gli allegati per liberare spazio</button>'
         : '<button type="button" class="btn" data-act="sent">Segna come inviato</button>'}</div>` : ''}`;
@@ -221,7 +282,7 @@ async function buildPdf() {
   assets ??= await loadAssets();
   await syncFogli();
   const by = att.byCategory(await att.listAttachments(S.id));
-  const bytes = await renderPdf(toCells(S), assets[1], assets[0], sheetsToPrint(S), by);
+  const bytes = await renderPdf(null, assets[1], assets[0], pagesToPrint(S), by);
   const name = fileName(S);
   const file = new File([bytes], name, { type: 'application/pdf' });
   ui.pdf = { url: URL.createObjectURL(file), file, name };
@@ -231,12 +292,14 @@ async function buildPdf() {
 
 const PITCH = '<img src="brand/fir-logo-colore.png" alt="" width="88" height="101">';
 
+const partite = () => (S.multi ? S.incontri : [S]);
 const DONE = {
   io: () => S.arbitro.cognome && S.arbitro.comitato,
-  gara: () => S.gara.casa && S.gara.ospite && S.gara.data,
-  partita: () => S.tempi[1].fine,
-  sost: () => S.sostTemp.length + S.sostDef.length > 0,
-  provv: () => ['gialli', 'secondiGialli', 'rossi', 'tesseratiEspulsi'].some(k => S[k].length),
+  gara: () => (S.multi ? S.squadre.filter(Boolean).length >= 2 : S.gara.casa && S.gara.ospite) && S.gara.data,
+  incontri: () => S.incontri.length > 0,
+  partita: () => partite().length && partite().every(m => m.tempi[1].fine),
+  sost: () => partite().some(m => m.sostTemp.length + m.sostDef.length > 0),
+  provv: () => partite().some(m => ['gialli', 'secondiGialli', 'rossi', 'tesseratiEspulsi'].some(k => m[k].length)),
   modd: () => ['medico', 'accompagnatori', 'dirigente', 'pubblico', 'ordine', 'rilievi', 'infortuni'].every(k => S.modD[k]),
   allegati: () => ui.nAtt > 0 || Object.values(S.mail.extra || {}).some(v => +v > 0), // foto/PDF caricati o fogli consegnati a parte
   invio: () => S.inviato,
@@ -263,7 +326,8 @@ function home() {
     ${store.available() ? '' : '<div class="alert err">Questo browser non permette di salvare: lo storico non verrà conservato.</div>'}
     <div class="cards">${items.map(r => `<article class="card">
       <button type="button" class="open" data-act="open" data-id="${esc(r.id)}">
-        <span class="teams"><span>${esc(r.casa || 'Casa')}</span><span>${esc(r.ospite || 'Ospite')}</span></span>
+        <span class="teams">${r.incontri !== undefined ? `<span class="tipo">Più squadre</span><b class="tutte">${esc(r.squadre || 'Squadre')}</b>`
+          : `<span>${esc(r.casa || 'Casa')}</span><span>${esc(r.ospite || 'Ospite')}</span>`}</span>
         <span class="score">${esc(r.punteggio).replace(' - ', '<i>–</i>')}</span>
         <span class="s">${esc(fmt(r.data))}${r.campionato ? ` · ${esc(r.campionato)}` : ''}</span>
         <span class="tag ${r.stato === 'inviato' ? 'sent' : ''}">${r.stato === 'inviato' ? 'Inviato' : 'Bozza'}</span>
@@ -286,22 +350,23 @@ function home() {
 let seq = 0;
 async function render() {
   const my = ++seq;
-  const html = ui.view === 'home' ? home() : await VIEWS[STEPS[ui.step][0]]();
+  const html = ui.view === 'home' ? home() : await VIEWS[steps()[ui.step][0]]();
   if (my !== seq) return;
   $('#main').innerHTML = html;
   const edit = ui.view !== 'home';
-  const sc = edit && score(S);
-  $('#ctx').innerHTML = edit ? `<span class="m">${team(1)} <b>${sc[1].tot}–${sc[2].tot}</b> ${team(2)}</span>` : '';
-  $('#steps').innerHTML = edit ? STEPS.map(([k, l], i) => `<button type="button" data-act="step" data-i="${i}" ${i === ui.step ? 'aria-current="step"' : ''} class="${DONE[k]() ? 'done' : ''}"><span class="n">${DONE[k]() ? '✓' : i + 1}</span>${l}</button>`).join('') : '';
+  const sc = edit && score(cur());
+  $('#ctx').innerHTML = !edit ? '' : S.multi && !S.incontri.length ? `<span class="m">${S.squadre.length} squadre</span>`
+    : `<span class="m">${team(1)} <b>${sc[1].tot}–${sc[2].tot}</b> ${team(2)}</span>`;
+  $('#steps').innerHTML = edit ? steps().map(([k, l], i) => `<button type="button" data-act="step" data-i="${i}" ${i === ui.step ? 'aria-current="step"' : ''} class="${DONE[k]() ? 'done' : ''}"><span class="n">${DONE[k]() ? '✓' : i + 1}</span>${l}</button>`).join('') : '';
   $('#nav').innerHTML = edit ? `<button type="button" class="btn" data-act="prev">${ui.step ? 'Indietro' : 'Storico'}</button>
-    ${ui.step < STEPS.length - 1 ? `<button type="button" class="btn primary" data-act="next">Avanti: ${STEPS[ui.step + 1][1]}</button>` : ''}` : '';
+    ${ui.step < steps().length - 1 ? `<button type="button" class="btn primary" data-act="next">Avanti: ${steps()[ui.step + 1][1]}</button>` : ''}` : '';
   $('#steps [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
 }
 const go = step => { ui.step = step; ui.msg = ''; render(); scrollTo(0, 0); };
 
 function openReport(s, step) {
   if (S) flush();
-  S = s; ui.view = 'edit'; ui.half = 1; ui.pdf = null; ui.msg = '';
+  S = s; ui.view = 'edit'; ui.half = 1; ui.pdf = null; ui.msg = ''; ui.inc = 0; ui.nuovo = [0, 1];
   for (const [k, v] of Object.entries(emptyState())) S[k] ??= v; // referti salvati da versioni precedenti
   ui.nAtt = 0;
   if (S.id) att.listAttachments(S.id).then(l => { if (l.length && S.id === s.id) { ui.nAtt = l.length; render(); } }).catch(() => {}); // la spunta degli allegati anche prima di aprire il passo
@@ -312,7 +377,7 @@ function openReport(s, step) {
 document.addEventListener('input', e => {
   const k = e.target.dataset?.k;
   if (!k || !S) return;
-  set(S, k, e.target.value);
+  set(root(k), k, e.target.value);
   if (k.startsWith('arbitro.')) profileDirty = true;
   changed(e.target.tagName === 'SELECT');
 });
@@ -351,16 +416,37 @@ document.addEventListener('click', async e => {
     case 'prev': ui.step ? go(ui.step - 1) : (flush(), ui.view = 'home', ui.msg = '', render(), syncSilently()); break;
     case 'next': go(ui.step + 1); break;
     case 'half': ui.half = +d.v; render(); break;
-    case 'punto': S.punti.push({ squadra: +d.q, tempo: ui.half, tipo: d.tipo }); changed(true); break;
+    case 'punto': M().punti.push({ squadra: +d.q, tempo: ui.half, tipo: d.tipo }); changed(true); break;
     case 'setv': {
-      const cur = get(S, d.k);
+      const o = root(d.k), cur = get(o, d.k);
       const v = typeof cur === 'number' || /\.(squadra|tempo|tempoRientro)$/.test(d.k) ? +d.v : d.v === 'true' ? true : d.v === 'false' ? false : d.v;
-      set(S, d.k, String(cur) === String(v) && !/\.(squadra|tempo|tempoRientro)$|concussion/.test(d.k) ? '' : v); // un secondo tocco toglie la scelta
+      set(o, d.k, String(cur) === String(v) && !/\.(squadra|tempo|tempoRientro)$|concussion/.test(d.k) ? '' : v); // un secondo tocco toglie la scelta
       changed(true); break;
     }
     case 'inc': { const l = S.modD.incidenti ||= []; l.includes(d.v) ? l.splice(l.indexOf(d.v), 1) : l.push(d.v); changed(true); break; }
-    case 'add': S[d.list].push({ ...LISTS[d.list].nuovo(), ...(d.q && { squadra: +d.q }) }); ui.aperto = { list: d.list, i: S[d.list].length - 1 }; changed(true); break;
-    case 'del': S[d.list].splice(+d.i, 1); ui.aperto = null; changed(true); break;
+    case 'add': M()[d.list].push({ ...LISTS[d.list].nuovo(), ...(d.q && { squadra: +d.q }) }); ui.aperto = { list: d.list, i: M()[d.list].length - 1 }; changed(true); break;
+    case 'del': M()[d.list].splice(+d.i, 1); ui.aperto = null; changed(true); break;
+    case 'multi': setMulti(d.v === '1'); break;
+    case 'sq-add': S.squadre.push(''); S.incontri.push(...pairsFor(S.squadre.length - 1).map(([a, b]) => newMatch(a, b))); changed(true); break;
+    case 'sq-del': {
+      const k = +d.i, giocati = S.incontri.filter(m => (m.casa === k || m.ospite === k) && m.punti.length).length;
+      if (giocati && !confirm(`Eliminare ${nomeSquadra(S, k)} e i suoi incontri già compilati?`)) break;
+      S.squadre.splice(k, 1);
+      S.incontri = S.incontri.filter(m => m.casa !== k && m.ospite !== k);
+      for (const m of S.incontri) { if (m.casa > k) m.casa--; if (m.ospite > k) m.ospite--; }
+      ui.inc = 0; ui.nuovo = [0, 1]; changed(true); break;
+    }
+    case 'match': ui.inc = +d.i; ui.aperto = null; render(); break;
+    case 'apri-inc': ui.inc = +d.i; go(ui.step + 1); break;
+    case 'inc-up': { const i = +d.i; [S.incontri[i - 1], S.incontri[i]] = [S.incontri[i], S.incontri[i - 1]]; ui.inc = 0; changed(true); break; }
+    case 'inc-swap': { const m = S.incontri[+d.i]; [m.casa, m.ospite] = [m.ospite, m.casa]; changed(true); break; }
+    case 'inc-del': {
+      const m = S.incontri[+d.i];
+      if (m.punti.length && !confirm('Eliminare questo incontro già compilato?')) break;
+      S.incontri.splice(+d.i, 1); ui.inc = 0; changed(true); break;
+    }
+    case 'nuovo': ui.nuovo[+d.k] = +d.v; render(); break;
+    case 'inc-add': S.incontri.push(newMatch(...ui.nuovo)); changed(true); break;
     case 'apri': ui.aperto = { list: d.list, i: +d.i }; render(); break;
     case 'chiudi': ui.aperto = null; render(); break;
     case 'att-del': await att.removeAttachment(d.id); changed(true); break;

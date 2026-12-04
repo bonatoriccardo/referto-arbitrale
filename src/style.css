@@ -201,6 +201,20 @@ input:focus, select:focus, textarea:focus { outline: 3px solid var(--fir-gold); 
 .tools { display: grid; gap: 16px; margin-bottom: 16px; }
 .tools .panel { margin: 0; }
 
+/* ---- Più squadre: righe squadra e selettore dell'incontro */
+.squadrarow { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 12px; align-items: end; margin-bottom: 12px; }
+.squadrarow .lettera, .squadrarow .link { margin-bottom: 9px; }
+.lettera { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; background: var(--fir-navy); color: #fff; font: 700 16px/1 var(--display); }
+.inc { display: flex; gap: 6px; overflow-x: auto; margin: 0 0 14px; }
+.inc button { flex: none; max-width: 48%; text-align: left; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 52px; padding: 6px 12px; border: 1px solid var(--border-strong);
+  background: var(--card); border-radius: 8px; color: var(--text); font-weight: 600; font-size: 15px; cursor: pointer; }
+.inc button small { font-weight: 500; color: var(--muted); font-size: 13px; }
+.inc button[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+.inc button[aria-pressed="true"] small { color: #c3cde6; }
+.inc .ok { color: var(--ok); }
+.card .tipo { display: block; color: var(--fir-gold); font: 600 13px/1.4 var(--body); text-transform: uppercase; letter-spacing: .06em; }
+.card .tutte { display: block; font-weight: inherit; }
+
 /* ---- Allegati e invio */
 .thumbs { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; }
 .thumb { display: grid; grid-template-columns: 56px 1fr auto auto; gap: 10px; align-items: center; }

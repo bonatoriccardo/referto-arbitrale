@@ -123,7 +123,7 @@ async function addAttachment(doc, a) {
   page.drawImage(img, { x: (A4[0] - w) / 2, y: (A4[1] - h) / 2, width: w, height: h });
 }
 
-/** sheets: output di sheetsToPrint (fogli e 'allegati:<categoria>'); allegati: {B,DAA,DAE,DOC: [{nome,tipo,bytes}]} */
+/** sheets: output di sheetsToPrint (fogli e 'allegati:<categoria>') o di pagesToPrint ([foglio, celle]); allegati: {B,DAA,DAE,DOC: [{nome,tipo,bytes}]} */
 export async function renderPdf(cells, fields, templateBytes, sheets, allegati) {
   const tpl = await PDFDocument.load(templateBytes);
   const doc = await PDFDocument.create();
@@ -131,15 +131,16 @@ export async function renderPdf(cells, fields, templateBytes, sheets, allegati) 
   doc.registerFontkit(FK);
   const embedded = { false: await doc.embedFont(F.regular.bytes, { subset: true }), true: await doc.embedFont(F.bold.bytes, { subset: true }) };
   for (const item of sheets) {
-    if (item.startsWith('allegati:')) {
+    if (typeof item === 'string' && item.startsWith('allegati:')) {
       for (const a of allegati[item.slice(9)] || []) await addAttachment(doc, a);
       continue;
     }
-    const idx = SHEET_PAGE[item];
+    const [sheet, c] = Array.isArray(item) ? item : [item, cells]; // [foglio, celle] da pagesToPrint
+    const idx = SHEET_PAGE[sheet];
     const [page] = await doc.copyPages(tpl, [idx]);
     doc.addPage(page);
-    for (const [key, value] of Object.entries(cells)) {
-      if (!value.trim() || !key.startsWith(`${item}!`)) continue;
+    for (const [key, value] of Object.entries(c)) {
+      if (!value.trim() || !key.startsWith(`${sheet}!`)) continue;
       const box = fields[key];
       if (!box) continue;
       const { size, bold, lines } = layoutText(value, box);
@@ -151,5 +152,6 @@ export async function renderPdf(cells, fields, templateBytes, sheets, allegati) 
 
 export function fileName(s) {
   const safe = v => String(v || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '');
-  return `Referto_${s.gara.data || 'senza-data'}_${safe(s.gara.casa)}-${safe(s.gara.ospite)}.pdf`;
+  const squadre = s.multi ? s.squadre.map(safe) : [safe(s.gara.casa), safe(s.gara.ospite)];
+  return `Referto_${s.gara.data || 'senza-data'}_${squadre.join('-')}.pdf`;
 }

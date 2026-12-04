@@ -25,9 +25,10 @@ export function saveProfile(arbitro) { const db = read(); db.profilo = arbitro; 
 
 export function listReports() {
   return Object.values(read().referti).map(r => {
-    const sc = score(r);
+    const sc = score(r), n = r.incontri?.length;
     return { id: r.id, data: r.gara.data, casa: r.gara.casa, ospite: r.gara.ospite, campionato: r.gara.campionato,
-      punteggio: `${sc[1].tot} - ${sc[2].tot}`, stato: r.inviato ? 'inviato' : 'bozza', aggiornato: r.aggiornato };
+      ...(r.multi && { squadre: r.squadre.filter(Boolean).join(' · '), incontri: n }),
+      punteggio: r.multi ? `${n} ${n === 1 ? 'incontro' : 'incontri'}` : `${sc[1].tot} - ${sc[2].tot}`, stato: r.inviato ? 'inviato' : 'bozza', aggiornato: r.aggiornato };
   }).sort((a, b) => (b.data || '').localeCompare(a.data || '') || (b.aggiornato || '').localeCompare(a.aggiornato || ''));
 }
 
