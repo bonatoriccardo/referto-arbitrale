@@ -141,14 +141,13 @@ const VIEWS = {
       ${S.multi ? '<p class="hint" style="margin:10px 0 0">Triangolare o concentramento: inserisci le squadre, gli incontri tutti contro tutti li crea l\'app.</p>' : ''}</section>
     <section class="panel"><div class="grid">
     ${field('Data', 'gara.data', { type: 'date' })}${field('Ora', 'gara.ora', { type: 'time' })}
-    ${field('Campionato', 'gara.campionato', { list: 'campionati', wide: true })}
+    ${field('Campionato', 'gara.campionato', { type: 'select', opts: [...new Set([...CAMPIONATI, S.gara.campionato].filter(Boolean))], wide: true })}
     ${S.multi ? '' : `${field('Squadra di casa', 'gara.casa')}${field('Squadra ospite', 'gara.ospite')}`}
     ${field('Località', 'gara.localita')}${field('Campo', 'gara.campo')}</div></section>
     ${S.multi ? `<section class="panel"><h2>Squadre <span class="count">${S.squadre.length}</span></h2><div class="list">
       ${S.squadre.map((_, i) => `<div class="squadrarow"><span class="lettera">${LETTERE[i]}</span>${field(`Squadra ${LETTERE[i]}`, `squadre.${i}`)}
         ${S.squadre.length > 2 ? `<button type="button" class="link danger" data-act="sq-del" data-i="${i}">Elimina</button>` : ''}</div>`).join('')}</div>
       ${S.squadre.length < LETTERE.length ? '<button type="button" class="btn add" data-act="sq-add">+ Aggiungi squadra</button>' : ''}</section>` : ''}
-    <datalist id="campionati">${CAMPIONATI.map(c => `<option value="${esc(c)}">`).join('')}</datalist>
     <section class="panel"><h2>Giudici di linea</h2><div class="grid">
     ${field('1° giudice di linea', 'team.gdl1.nome')}${field('Tessera', 'team.gdl1.tessera', { mode: 'numeric' })}
     ${field('2° giudice di linea', 'team.gdl2.nome')}${field('Tessera', 'team.gdl2.tessera', { mode: 'numeric' })}</div></section>`,
@@ -356,7 +355,7 @@ async function render() {
   const edit = ui.view !== 'home';
   const sc = edit && score(cur());
   $('#ctx').innerHTML = !edit ? '' : S.multi && !S.incontri.length ? `<span class="m">${S.squadre.length} squadre</span>`
-    : `<span class="m">${team(1)} <b>${sc[1].tot}–${sc[2].tot}</b> ${team(2)}</span>`;
+    : `<span class="m"><span class="t">${team(1)}</span><b>${sc[1].tot}–${sc[2].tot}</b><span class="t">${team(2)}</span></span>`;
   $('#steps').innerHTML = edit ? steps().map(([k, l], i) => `<button type="button" data-act="step" data-i="${i}" ${i === ui.step ? 'aria-current="step"' : ''} class="${DONE[k]() ? 'done' : ''}"><span class="n">${DONE[k]() ? '✓' : i + 1}</span>${l}</button>`).join('') : '';
   $('#nav').innerHTML = edit ? `<button type="button" class="btn" data-act="prev">${ui.step ? 'Indietro' : 'Storico'}</button>
     ${ui.step < steps().length - 1 ? `<button type="button" class="btn primary" data-act="next">Avanti: ${steps()[ui.step + 1][1]}</button>` : ''}` : '';
@@ -364,11 +363,22 @@ async function render() {
 }
 const go = step => { ui.step = step; ui.msg = ''; render(); scrollTo(0, 0); };
 
+// Tasto Indietro del telefono (Android) e gesto indietro: chiude il modulo aperto o torna al passo precedente, invece di uscire dall'app.
+const trap = () => history.state?.referto || history.pushState({ referto: 1 }, '');
+const untrap = () => history.state?.referto && history.back();
+function toHome() { flush(); ui.view = 'home'; ui.msg = ''; untrap(); render(); syncSilently(); }
+addEventListener('popstate', () => {
+  if (ui.view !== 'edit') return;
+  if (ui.aperto) { ui.aperto = null; render(); } else if (ui.step) go(ui.step - 1); else { toHome(); return; }
+  trap();
+});
+
 function openReport(s, step) {
   if (S) flush();
   S = s; ui.view = 'edit'; ui.half = 1; ui.pdf = null; ui.msg = ''; ui.inc = 0; ui.nuovo = [0, 1];
   for (const [k, v] of Object.entries(emptyState())) S[k] ??= v; // referti salvati da versioni precedenti
   ui.nAtt = 0;
+  trap();
   if (S.id) att.listAttachments(S.id).then(l => { if (l.length && S.id === s.id) { ui.nAtt = l.length; render(); } }).catch(() => {}); // la spunta degli allegati anche prima di aprire il passo
   go(step);
 }
@@ -413,7 +423,7 @@ document.addEventListener('click', async e => {
       a.click(); break;
     }
     case 'step': go(+d.i); break;
-    case 'prev': ui.step ? go(ui.step - 1) : (flush(), ui.view = 'home', ui.msg = '', render(), syncSilently()); break;
+    case 'prev': ui.step ? go(ui.step - 1) : toHome(); break;
     case 'next': go(ui.step + 1); break;
     case 'half': ui.half = +d.v; render(); break;
     case 'punto': M().punti.push({ squadra: +d.q, tempo: ui.half, tipo: d.tipo }); changed(true); break;
@@ -475,7 +485,7 @@ document.addEventListener('click', async e => {
 });
 
 const syncSilently = () => drive.ready() && drive.sync().then(() => ui.view === 'home' && render()).catch(() => { /* riproverà col tasto Sincronizza */ });
-$('#home').addEventListener('click', () => { if (S) flush(); ui.view = 'home'; ui.msg = ''; render(); syncSilently(); });
+$('#home').addEventListener('click', () => (S ? toHome() : render()));
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   const primaVolta = !navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {});
