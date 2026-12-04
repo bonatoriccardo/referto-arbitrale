@@ -355,7 +355,7 @@ async function render() {
   const edit = ui.view !== 'home';
   const sc = edit && score(cur());
   $('#ctx').innerHTML = !edit ? '' : S.multi && !S.incontri.length ? `<span class="m">${S.squadre.length} squadre</span>`
-    : `<span class="m">${team(1)} <b>${sc[1].tot}–${sc[2].tot}</b> ${team(2)}</span>`;
+    : `<span class="m"><span class="t">${team(1)}</span><b>${sc[1].tot}–${sc[2].tot}</b><span class="t">${team(2)}</span></span>`;
   $('#steps').innerHTML = edit ? steps().map(([k, l], i) => `<button type="button" data-act="step" data-i="${i}" ${i === ui.step ? 'aria-current="step"' : ''} class="${DONE[k]() ? 'done' : ''}"><span class="n">${DONE[k]() ? '✓' : i + 1}</span>${l}</button>`).join('') : '';
   $('#nav').innerHTML = edit ? `<button type="button" class="btn" data-act="prev">${ui.step ? 'Indietro' : 'Storico'}</button>
     ${ui.step < steps().length - 1 ? `<button type="button" class="btn primary" data-act="next">Avanti: ${steps()[ui.step + 1][1]}</button>` : ''}` : '';
