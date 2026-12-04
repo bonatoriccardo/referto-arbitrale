@@ -27,7 +27,7 @@ await page.fill('[data-k="gara.ospite"]', 'Rugby Monti');
 await page.click('[data-act="multi"][data-v="1"]');
 await page.click('[data-act="sq-add"]');
 await page.fill('[data-k="squadre.2"]', 'Rugby Lago');
-await page.fill('[data-k="gara.campionato"]', 'UNDER 14');
+await page.selectOption('[data-k="gara.campionato"]', 'U14');
 await shot('1-gara');
 await page.click('text=Avanti: Incontri');
 await shot('2-incontri');
