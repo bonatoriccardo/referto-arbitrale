@@ -481,5 +481,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {});
   // nuova versione installata: si ricarica da sola (salvando prima il referto aperto), così l'arbitro non resta sulla vecchia
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (primaVolta) return; if (S) flush(); location.reload(); });
+  // l'app installata sul telefono resta aperta in sottofondo per giorni: controlla gli aggiornamenti anche quando torna in primo piano
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && navigator.serviceWorker.getRegistration().then(r => r?.update()).catch(() => {}));
 }
 render();
