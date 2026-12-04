@@ -52,7 +52,8 @@ function wrap(text, size, width, font) {
 export function layoutText(text, box) {
   const font = fontOf(box);
   text = clean(text, font).trim();
-  const width = box.w - 2 * PAD;
+  const num = /^\d+$/.test(text); // numeri di pagina in caselle strette: meglio uscire di poco dal bordo che perdere una cifra
+  const width = box.w - (num ? 0 : 2 * PAD);
   const max = box.size || 10;
   const multi = box.h >= 2 * MIN * LEADING + PAD;
   let size = max, lines;
@@ -66,7 +67,7 @@ export function layoutText(text, box) {
   const lh = size * LEADING;
   const maxLines = Math.max(1, Math.floor((box.h - PAD) / lh));
   lines = lines.slice(0, maxLines).map(l => {
-    while (l && font.width(l, size) > width) l = l.slice(0, -1); // shortcut: tronca solo se nemmeno 6 pt basta (segnalato da overflowFields)
+    while (!num && l && font.width(l, size) > width) l = l.slice(0, -1); // shortcut: tronca solo se nemmeno 6 pt basta (segnalato da overflowFields)
     return l;
   });
   // Allineamento verticale come in Excel (predefinito: in basso), con ascendenti/discendenti reali del font.

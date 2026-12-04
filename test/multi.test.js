@@ -66,3 +66,13 @@ test('PDF del triangolare', async () => {
   assert.match(testo(3), /Monti[\s\S]*Lago/);
   assert.equal(fileName(s), 'Referto_2026-12-06_Paese-Monti-Lago.pdf');
 });
+
+test('numeri di pagina a due cifre interi nelle caselle strette del cartellino', async () => {
+  const { layoutText } = await import('../src/pdf.js');
+  const fields = JSON.parse(readFileSync(new URL('../src/fields.json', import.meta.url)));
+  for (const [k, v] of [['CARTELLINO!AK49', '10'], ['CARTELLINO!AM49', '11'], ['MOD C!B53', '12']]) {
+    const l = layoutText(v, fields[k]).lines[0];
+    assert.equal(l.text, v, k);
+    assert.ok(l.x > fields[k].x - 3 && l.x + l.width < fields[k].x + fields[k].w + 3, `${k} resta vicino alla casella`);
+  }
+});
