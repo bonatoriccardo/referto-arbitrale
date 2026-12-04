@@ -342,7 +342,8 @@ function home() {
     <section class="panel quiet"><h2>Backup</h2><p class="hint">Per passare i referti su un altro telefono o PC (gli allegati non sono inclusi).</p>
     <div class="row"><button type="button" class="btn" data-act="export">Esporta backup</button>
       <label class="btn">Importa backup<input type="file" accept="application/json,.json" data-act="import" hidden></label></div></section></div>
-    ${ui.msg ? `<div class="alert ${ui.msgErr ? 'err' : ''}">${esc(ui.msg)}</div>` : ''}`;
+    ${ui.msg ? `<div class="alert ${ui.msgErr ? 'err' : ''}">${esc(ui.msg)}</div>` : ''}
+    <p class="hint" style="margin:8px 0 0"><a href="privacy.html">Privacy</a></p>`;
 }
 
 // ---------- render
