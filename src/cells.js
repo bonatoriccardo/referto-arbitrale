@@ -16,7 +16,26 @@ export const emptyState = () => ({
   tesseratiEspulsi: [], // {squadra, nome, tessera, tempo, minuto, motivo}
   modD: { medico: '', accompagnatori: '', dirigente: '', pubblico: '', ordine: '', rilievi: '', infortuni: '', incidenti: [], descrizione: '' },
   mail: { concussion: false, note: '', fogli: { B: 0, DAA: 0, DAE: 0, DOC: 0 } },
+  multi: false,       // triangolare/concentramento: le voci di MATCH_KEYS stanno in ogni incontro
+  squadre: [],        // nomi, inseriti una volta
+  incontri: [],       // {casa, ospite: indici in squadre, + MATCH_KEYS}
 });
+
+// Dati legati al singolo incontro: finiscono nel suo MOD A, nel suo cartellino e nel suo MOD C / C1.
+export const MATCH_KEYS = ['tempi', 'uscitaCampo', 'punti', 'sostTemp', 'sostDef', 'gialli', 'secondiGialli', 'rossi', 'tesseratiEspulsi'];
+export function newMatch(casa, ospite) {
+  const e = emptyState();
+  return { casa, ospite, ...Object.fromEntries(MATCH_KEYS.map(k => [k, e[k]])) };
+}
+export const LETTERE = 'ABCDEFGHIJKLMNOP';
+export const nomeSquadra = (s, i) => s.squadre[i] || `Squadra ${LETTERE[i]}`;
+/** Lo stato di un incontro come se fosse una partita singola. */
+export function matchState(s, i) {
+  const m = s.incontri[i];
+  return { ...s, ...m, multi: false, gara: { ...s.gara, casa: nomeSquadra(s, m.casa), ospite: nomeSquadra(s, m.ospite) } };
+}
+/** Abbinamenti della nuova squadra k con le precedenti, dalla più vicina: con 3 squadre A–B, B–C, A–C. */
+export const pairsFor = k => Array.from({ length: k }, (_, j) => [k - 1 - j, k]);
 
 export const TIPI = { meta: ['mete', 5], trasf: ['trasf.', 2], puniz: ['puniz.', 3], drop: ['drop', 3] };
 // Caselle del cartellino per squadra e tempo: righe (1° tempo) e colonne squadra 1 / 2. Il 2° tempo è 23 righe sotto.
@@ -58,6 +77,16 @@ export function sheetsToPrint(s) {
 }
 
 export function validate(s) {
+  if (s.multi) {
+    const err = [];
+    if (s.squadre.length < 2) err.push('Servono almeno 2 squadre');
+    if (!s.incontri.length) err.push('Aggiungi almeno un incontro');
+    s.incontri.forEach((_, i) => {
+      const m = matchState(s, i);
+      for (const x of validate(m)) err.push(`Incontro ${i + 1} (${m.gara.casa}–${m.gara.ospite}): ${x}`);
+    });
+    return err;
+  }
   const err = [];
   for (const q of [1, 2]) for (const tm of [1, 2]) for (const tipo of Object.keys(GRIGLIA)) {
     const max = GRIGLIA[tipo].length * 5;
@@ -80,7 +109,8 @@ export function validate(s) {
   return err;
 }
 
-export function toCells(s) {
+/** ctx (solo più squadre): conteggio fogli f di tutto il referto, posizione off di questa copia nel suo gruppo, descrizione gara. */
+export function toCells(s, ctx = {}) {
   const c = {};
   const set = (sheet, cell, v) => { c[`${sheet}!${cell}`] = t(v); };
   const a = s.arbitro, g = s.gara;
@@ -88,14 +118,16 @@ export function toCells(s) {
   const cognomeNome = `${a.cognome} ${a.nome}`.trim();
   const com = COMITATI.find(x => x.nome === a.comitato);
   const dt = data(g.data);
-  const gara = g.campionato || g.casa || g.ospite ? `${g.campionato}: ${g.casa}   -   ${g.ospite}` : '';
+  const gara = ctx.gara ?? (g.campionato || g.casa || g.ospite ? `${g.campionato}: ${g.casa}   -   ${g.ospite}` : '');
   const sc = score(s);
   const X = b => (b ? 'X' : '');
 
   // Conteggio fogli (foglio Mail riga 25) e numerazione.
-  const f = { A: 1, B: +s.mail.fogli.B || 0, C: hasC(s) ? 1 : 0, C1: hasC1(s) ? 1 : 0, D: 1, DAA: +s.mail.fogli.DAA || 0, F: 1, DAE: +s.mail.fogli.DAE || 0, DOC: +s.mail.fogli.DOC || 0 };
+  const f = ctx.f || { A: 1, B: +s.mail.fogli.B || 0, C: hasC(s) ? 1 : 0, C1: hasC1(s) ? 1 : 0, D: 1, DAA: +s.mail.fogli.DAA || 0, F: 1, DAE: +s.mail.fogli.DAE || 0, DOC: +s.mail.fogli.DOC || 0 };
   const totale = Object.values(f).reduce((x, y) => x + y, 0) + 1;
-  const n = (...k) => String(k.reduce((x, y) => x + f[y], 0) + 1);
+  // numero di pagina del foglio k.at(-1): fogli prima + posizione nel suo gruppo (+1 per la Mail)
+  const off = ctx.off || {};
+  const n = (...k) => String(k.slice(0, -1).reduce((x, y) => x + f[y], 0) + (off[k.at(-1)] ?? f[k.at(-1)] - 1) + 2);
 
   // --- Mail
   set('Mail', 'B3', nomeCognome); set('Mail', 'B4', a.email); set('Mail', 'B5', a.telefono); set('Mail', 'B7', a.tessera);
@@ -208,4 +240,17 @@ export function toCells(s) {
   set('MOD D', 'L44', cognomeNome); set('MOD D', 'C47', n('A', 'B', 'C', 'C1', 'D')); set('MOD D', 'E47', totale);
 
   return c;
+}
+
+/** Pagine del PDF: 'allegati:<cat>' oppure [foglio, celle]. Con più squadre MOD A, cartellino e MOD C / C1 si ripetono per incontro. */
+export function pagesToPrint(s) {
+  if (!s.multi) { const c = toCells(s); return sheetsToPrint(s).map(x => (x.startsWith('allegati:') ? x : [x, c])); }
+  const ms = s.incontri.map((_, i) => matchState(s, i));
+  const conC = ms.filter(hasC), conC1 = ms.filter(hasC1), fo = s.mail.fogli;
+  const f = { A: ms.length, B: +fo.B || 0, C: conC.length, C1: conC1.length, D: 1, DAA: +fo.DAA || 0, F: ms.length, DAE: +fo.DAE || 0, DOC: +fo.DOC || 0 };
+  const gara = `${s.gara.campionato}: ${s.squadre.map((_, i) => nomeSquadra(s, i)).join('   -   ')}`;
+  const cells = ms.map((m, i) => toCells(m, { f, gara, off: { A: i, F: i, C: conC.indexOf(m), C1: conC1.indexOf(m) } }));
+  const base = cells[0] || toCells({ ...s, multi: false }, { f, gara });
+  return ORDER.flatMap(x => (x.startsWith('allegati:') ? [x] : x === 'Mail' || x === 'MOD D' ? [[x, base]]
+    : ms.flatMap((m, i) => ((x !== 'MOD C' || hasC(m)) && (x !== 'MOD C1' || hasC1(m)) ? [[x, cells[i]]] : []))));
 }
