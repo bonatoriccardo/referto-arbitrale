@@ -254,3 +254,20 @@ export function pagesToPrint(s) {
   return ORDER.flatMap(x => (x.startsWith('allegati:') ? [x] : x === 'Mail' || x === 'MOD D' ? [[x, base]]
     : ms.flatMap((m, i) => ((x !== 'MOD C' || hasC(m)) && (x !== 'MOD C1' || hasC1(m)) ? [[x, cells[i]]] : []))));
 }
+
+/** Oggetto e testo della mail di invio. La data va in testa all'oggetto: in fondo spariva nelle anteprime tagliate. */
+export function mailInvio(s) {
+  const c = pagesToPrint(s)[0][1], g = s.gara, a = s.arbitro;
+  const gara = c['Mail!C17'].replace(/\s+/g, ' ').trim(), dt = c['Mail!J15'];
+  const quando = [dt, g.ora && `ore ${g.ora}`].filter(Boolean).join(', ');
+  const dove = [g.campo, g.localita].filter(Boolean).join(', ');
+  const firma = [`${a.nome} ${a.cognome}`.trim(), a.tessera && `Arbitro FIR, tessera ${a.tessera}`, a.telefono && `Tel. ${a.telefono}`].filter(Boolean);
+  return {
+    oggetto: ['Referto', [dt, gara].filter(Boolean).join(' - ')].join(' ').trim(),
+    // righe facoltative a null quando il dato manca; le stringhe vuote sono le righe bianche
+    corpo: ['Gentile Giudice Sportivo,', '', 'in allegato trasmetto il referto arbitrale della gara:', '',
+      gara ? `Gara: ${gara}` : null, quando ? `Data: ${quando}` : null, dove ? `Campo: ${dove}` : null, '',
+      'Resto a disposizione per eventuali chiarimenti.', '', 'Cordiali saluti,', ...firma]
+      .filter(r => r !== null).join('\n'),
+  };
+}

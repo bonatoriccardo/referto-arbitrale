@@ -1,4 +1,4 @@
-import { emptyState, pagesToPrint, score, validate, TIPI, MATCH_KEYS, newMatch, matchState, pairsFor, nomeSquadra, LETTERE } from './cells.js';
+import { emptyState, pagesToPrint, score, validate, TIPI, MATCH_KEYS, newMatch, matchState, pairsFor, nomeSquadra, LETTERE, mailInvio } from './cells.js';
 import { COMITATI, CAMPIONATI } from './data.js';
 import { renderPdf, countPages, fileName, overflowFields, useFonts } from './pdf.js';
 import * as store from './store.js';
@@ -277,8 +277,6 @@ const VIEWS = {
 // Credenziali della mail federale: chiave a parte, così non finiscono nel backup né su Google Drive.
 const POSTA = 'posta.v1', MAX_INVIO = 4.4e6; // limite di Vercel per richiesta
 function posta() { try { return JSON.parse(localStorage.getItem(POSTA)) || {}; } catch { return {}; } }
-const oggetto = mail => `Referto ${mail['Mail!C17']} del ${mail['Mail!J15']}`;
-const CORPO = 'In allegato il referto della gara.';
 async function inviaReferto(to) {
   // valori presi dai campi: l'e-mail precompilata e il riempimento automatico del telefono non sempre generano l'evento input
   const p = { ...posta() };
@@ -286,7 +284,8 @@ async function inviaReferto(to) {
   try { localStorage.setItem(POSTA, JSON.stringify(p)); } catch { /* spazio pieno: si reinseriscono */ }
   const f = new FormData();
   if (!p.user || !p.pass) throw new Error('Inserisci la tua e-mail federale e la password.');
-  Object.entries({ user: p.user, pass: p.pass, to: to || p.user, subject: (to ? '' : 'PROVA - ') + oggetto(pagesToPrint(S)[0][1]), text: CORPO }).forEach(([k, v]) => f.set(k, v));
+  const m = mailInvio(S);
+  Object.entries({ user: p.user, pass: p.pass, to: to || p.user, subject: (to ? '' : 'PROVA - ') + m.oggetto, text: m.corpo }).forEach(([k, v]) => f.set(k, v));
   f.set('pdf', ui.pdf.file, ui.pdf.name);
   let r;
   try { r = await fetch('api/invia', { method: 'POST', body: f }); } catch { throw new Error('Nessuna connessione: riprova quando hai rete.'); }

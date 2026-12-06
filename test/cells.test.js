@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { toCells, sheetsToPrint, score, validate, emptyState } from '../src/cells.js';
+import { toCells, sheetsToPrint, score, validate, emptyState, mailInvio } from '../src/cells.js';
 import { esempio } from './esempio.js';
 
 
@@ -126,4 +126,17 @@ test('ogni cella scritta esiste nella mappa dei campi', async () => {
   s.sostDef = [{ squadra: 1, tempo: 1, al: '40', esce: '1', entra: '16' }, { squadra: 2, tempo: 2, al: '60', esce: '2', entra: '17' }];
   const missing = Object.keys(toCells(s)).filter(k => !fields[k]);
   assert.deepEqual(missing, []);
+});
+
+test('mail di invio: data in testa all\'oggetto, testo con gara e firma', () => {
+  const s = esempio();
+  const m = mailInvio(s);
+  assert.equal(m.oggetto, 'Referto 29/11/2026 - SERIE B: Casa - Ospite');
+  assert.match(m.corpo, /^Gentile Giudice Sportivo,/);
+  assert.match(m.corpo, /Data: 29\/11\/2026, ore 14:30/);
+  assert.match(m.corpo, /Campo: Stadio Comunale, Treviso/);
+  assert.match(m.corpo, /Mario Rossi\nArbitro FIR, tessera 123456\nTel\. 333 1234567$/);
+  s.gara.data = ''; s.gara.ora = '';
+  assert.equal(mailInvio(s).oggetto, 'Referto SERIE B: Casa - Ospite');
+  assert.doesNotMatch(mailInvio(s).corpo, /Data:/);
 });

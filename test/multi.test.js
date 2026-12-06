@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { emptyState, newMatch, pairsFor, pagesToPrint, validate, matchState } from '../src/cells.js';
+import { emptyState, newMatch, pairsFor, pagesToPrint, validate, matchState, mailInvio } from '../src/cells.js';
 import { renderPdf, fileName } from '../src/pdf.js';
 import './fonts.js';
 
@@ -75,4 +75,8 @@ test('numeri di pagina a due cifre interi nelle caselle strette del cartellino',
     assert.equal(l.text, v, k);
     assert.ok(l.x > fields[k].x - 3 && l.x + l.width < fields[k].x + fields[k].w + 3, `${k} resta vicino alla casella`);
   }
+});
+
+test('mail di invio del triangolare: data e squadre nell\'oggetto', () => {
+  assert.equal(mailInvio(triangolare()).oggetto, 'Referto 06/12/2026 - UNDER 14: Paese - Monti - Lago');
 });
