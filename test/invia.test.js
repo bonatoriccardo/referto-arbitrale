@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import net from 'node:net';
 
 // Server SMTP finto: accetta solo arbitro@federugby.it / giusta e ricorda il messaggio ricevuto.
-let server, ricevuto;
+let server, ricevuto, imap, salvato, imapOn = true;
 before(async () => {
   server = net.createServer(sock => {
     const say = l => sock.write(l + '\r\n');
@@ -30,8 +30,37 @@ before(async () => {
   });
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   process.env.SMTP_HOST = '127.0.0.1'; process.env.SMTP_PORT = String(server.address().port);
+
+  // IMAP finto: LOGIN, LIST con la cartella Inviata, APPEND con literal. imapOn = false simula il server spento.
+  imap = net.createServer(sock => {
+    if (!imapOn) return sock.destroy();
+    let buf = Buffer.alloc(0), lit = null;
+    const say = l => sock.write(l + '\r\n');
+    say('* OK finto');
+    sock.on('data', chunk => {
+      buf = Buffer.concat([buf, chunk]);
+      for (;;) {
+        if (lit) {
+          if (buf.length < lit.n + 2) return;
+          salvato = { box: lit.box, msg: buf.subarray(0, lit.n).toString() }; buf = buf.subarray(lit.n + 2); say(`${lit.tag} OK APPEND`); lit = null; continue;
+        }
+        const i = buf.indexOf('\r\n'); if (i < 0) return;
+        const line = buf.subarray(0, i).toString(); buf = buf.subarray(i + 2);
+        const [tag, cmd] = line.split(' '), C = (cmd || '').toUpperCase();
+        if (C === 'CAPABILITY') { say('* CAPABILITY IMAP4rev1'); say(`${tag} OK`); }
+        else if (C === 'LOGIN') say(line.includes('"giusta"') || line.endsWith(' giusta') ? `${tag} OK` : `${tag} NO [AUTHENTICATIONFAILED] no`);
+        else if (C === 'LIST' && line.endsWith('"" ""')) { say('* LIST (\\Noselect) "/" ""'); say(`${tag} OK`); }
+        else if (C === 'LIST') { say('* LIST (\\HasNoChildren) "/" "INBOX"'); say('* LIST (\\HasNoChildren \\Sent) "/" "Inviata"'); say(`${tag} OK`); }
+        else if (C === 'APPEND') { const m = line.match(/^\S+ APPEND "?([^" ]+)"?.*\{(\d+)\}$/i); lit = { tag, box: m[1], n: +m[2] }; say('+ vai'); }
+        else if (C === 'LOGOUT') { say('* BYE'); say(`${tag} OK`); sock.end(); }
+        else say(`${tag} OK`);
+      }
+    });
+  });
+  await new Promise(r => imap.listen(0, '127.0.0.1', r));
+  process.env.IMAP_PORT = String(imap.address().port);
 });
-after(() => server.close());
+after(() => { server.close(); imap.close(); });
 
 const { POST } = await import('../api/invia.js');
 const invia = (campi, pdf = new File(['%PDF-1.4 prova'], 'referto.pdf', { type: 'application/pdf' })) => {
@@ -41,11 +70,25 @@ const invia = (campi, pdf = new File(['%PDF-1.4 prova'], 'referto.pdf', { type: 
   return POST(new Request('http://x/api/invia', { method: 'POST', body: f }));
 };
 
-test('invia il PDF al comitato con copia all\'arbitro', async () => {
-  const r = await invia({});
-  assert.equal(r.status, 200, JSON.stringify(await r.clone().json()));
-  assert.deepEqual(ricevuto.rcpt.sort(), ['arbitro@federugby.it', 'gsr@crvenetorugby.it']);
+test('invia il PDF al comitato e salva la copia in Posta inviata', async () => {
+  salvato = null;
+  const r = await invia({ nome: 'Mario Rossi' });
+  assert.deepEqual(await r.json(), { ok: true, inviata: true });
+  assert.deepEqual(ricevuto.rcpt, ['gsr@crvenetorugby.it']);
   assert.match(ricevuto.body, /filename=referto\.pdf/);
+  assert.match(ricevuto.body, /From: Mario Rossi <arbitro@federugby\.it>/);
+  assert.equal(salvato.box, 'Inviata');
+  assert.match(salvato.msg, /To: gsr@crvenetorugby\.it/);
+  assert.match(salvato.msg, /^Date: /m);
+});
+
+test('IMAP spento: la copia arriva nella casella dell\'arbitro, come prima', async () => {
+  imapOn = false;
+  try {
+    const r = await invia({});
+    assert.deepEqual(await r.json(), { ok: true, inviata: false });
+    assert.deepEqual(ricevuto.rcpt, ['arbitro@federugby.it']); // l'ultimo messaggio è la copia
+  } finally { imapOn = true; }
 });
 
 test('password sbagliata: messaggio chiaro', async () => {

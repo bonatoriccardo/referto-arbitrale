@@ -1,6 +1,8 @@
 // Invio del referto dalla casella federale dell'arbitro.
 // Utente e password arrivano a ogni invio dal dispositivo dell'arbitro e non vengono né salvati né registrati qui.
 import nodemailer from 'nodemailer';
+import MailComposer from 'nodemailer/lib/mail-composer/index.js';
+import { ImapFlow } from 'imapflow';
 import { COMITATI } from '../src/data.js';
 
 const DESTINATARI = new Set(COMITATI.flatMap(c => [c.email, c.gs]).filter(Boolean).map(e => e.toLowerCase()));
@@ -9,6 +11,33 @@ const json = (body, status = 200) => Response.json(body, { status, headers: { 'c
 
 // Server della posta federale (istruzioni FIR: relay.federugby.it, 465 con SSL, autenticazione obbligatoria). Le variabili servono ai test.
 const smtp = () => ({ host: process.env.SMTP_HOST || 'relay.federugby.it', port: +process.env.SMTP_PORT || 465 });
+// IMAP sullo stesso server (istruzioni FIR: porta 143). Prima 993 cifrata, poi 143 solo con STARTTLS: la password non viaggia mai in chiaro.
+// IMAP_PORT serve ai test: server finto locale, senza cifratura.
+const imap = () => (process.env.IMAP_PORT ? [{ port: +process.env.IMAP_PORT, secure: false, doSTARTTLS: false }]
+  : [{ port: 993, secure: true }, { port: 143, secure: false, doSTARTTLS: true }]);
+
+/** Salva il messaggio già inviato nella cartella Posta inviata. true se riuscito. */
+async function salvaInInviata(raw, auth) {
+  for (const opt of imap()) {
+    const client = new ImapFlow({ host: smtp().host, ...opt, auth, logger: false, connectionTimeout: 6e3, greetingTimeout: 6e3, socketTimeout: 20e3 });
+    try { await client.connect(); } catch (err) {
+      console.error('imap non raggiungibile', opt.port, err.code || err.message);
+      client.close();
+      if (err.authenticationFailed) return false;
+      continue; // porta chiusa o senza cifratura: si prova la successiva
+    }
+    try {
+      const caselle = await client.list();
+      const inviata = caselle.find(c => c.specialUse === '\\Sent') || caselle.find(c => /^(sent|inviat[ae]|posta inviata|sent items|elementi inviati)$/i.test(c.name));
+      await client.append(inviata?.path || 'Sent', raw, ['\\Seen']);
+      return true;
+    } catch (err) {
+      console.error('copia in inviata non salvata', err.code || err.message);
+      return false;
+    } finally { await client.logout().catch(() => client.close()); }
+  }
+  return false;
+}
 
 export async function POST(request) {
   const cfg = smtp();
@@ -28,9 +57,14 @@ export async function POST(request) {
   const transport = nodemailer.createTransport({ ...cfg, secure: cfg.port === 465, auth: { user, pass },
     connectionTimeout: 10e3, greetingTimeout: 10e3, socketTimeout: 30e3 });
   try {
-    await transport.sendMail({ from: user, to, ...(to !== user.toLowerCase() && { bcc: user }), subject, text,
-      attachments: [{ filename: pdf.name || 'referto.pdf', content: Buffer.from(await pdf.arrayBuffer()), contentType: 'application/pdf' }] });
-    return json({ ok: true });
+    const nome = String(form.get('nome') || '').replace(/[\r\n<>"]/g, '').trim().slice(0, 80);
+    const raw = await new MailComposer({ from: nome ? { name: nome, address: user } : user, to, subject, text,
+      attachments: [{ filename: pdf.name || 'referto.pdf', content: Buffer.from(await pdf.arrayBuffer()), contentType: 'application/pdf' }] }).compile().build();
+    await transport.sendMail({ envelope: { from: user, to }, raw });
+    // Copia per l'arbitro: in Posta inviata; se l'IMAP non risponde, come prima una copia nella sua casella.
+    const inviata = await salvaInInviata(raw, { user, pass });
+    if (!inviata && to !== user.toLowerCase()) await transport.sendMail({ envelope: { from: user, to: user }, raw }).catch(() => {});
+    return json({ ok: true, inviata });
   } catch (err) {
     if (err.code === 'EAUTH') return json({ errore: 'E-mail o password non accettate dalla casella federale.' }, 401);
     console.error('invio fallito', err.code, err.responseCode); // mai le credenziali
