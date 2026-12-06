@@ -257,7 +257,6 @@ const VIEWS = {
       <a class="btn" href="${pdf.url}" download="${esc(pdf.name)}">Scarica</a>
       ${navigator.canShare?.({ files: [pdf.file] }) ? '<button type="button" class="btn primary" data-act="share">Condividi</button>' : ''}
       ${drive.linked() ? '<button type="button" class="btn" data-act="drive-pdf">Salva su Google Drive</button>' : ''}
-      ${com ? `<a class="btn" href="mailto:${esc(com.email)}?subject=${encodeURIComponent(oggetto(mail))}&body=${encodeURIComponent(CORPO)}">E-mail al comitato</a>` : ''}
       </div>
       ${com ? `<section class="panel" style="margin-top:12px"><h2>Invia dalla tua mail federale</h2>
       <p class="hint">Va a ${esc(com.gs || com.email)}, con una copia a te. E-mail e password restano solo su questo dispositivo.</p>
