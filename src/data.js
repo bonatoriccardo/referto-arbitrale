@@ -151,7 +151,8 @@ export const COMITATI = [
   "comune": "SILEA (TV)",
   "tel1": "0422-460754",
   "tel2": "",
-  "email": "crveneto@federugby.it"
+  "email": "crveneto@federugby.it",
+  "gs": "gsr@crvenetorugby.it"
  },
  {
   "nome": "Comitato Regionale Umbro",
