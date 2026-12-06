@@ -276,7 +276,11 @@ function posta() { try { return JSON.parse(localStorage.getItem(POSTA)) || {}; }
 const oggetto = mail => `Referto ${mail['Mail!C17']} del ${mail['Mail!J15']}`;
 const CORPO = 'In allegato il referto della gara.';
 async function inviaReferto(to) {
-  const p = posta(), f = new FormData();
+  // valori presi dai campi: l'e-mail precompilata e il riempimento automatico del telefono non sempre generano l'evento input
+  const p = { ...posta() };
+  document.querySelectorAll('[data-posta]').forEach(i => { p[i.dataset.posta] = i.value.trim(); });
+  try { localStorage.setItem(POSTA, JSON.stringify(p)); } catch { /* spazio pieno: si reinseriscono */ }
+  const f = new FormData();
   if (!p.user || !p.pass) throw new Error('Inserisci la tua e-mail federale e la password.');
   Object.entries({ user: p.user, pass: p.pass, to: to || p.user, subject: (to ? '' : 'PROVA - ') + oggetto(pagesToPrint(S)[0][1]), text: CORPO }).forEach(([k, v]) => f.set(k, v));
   f.set('pdf', ui.pdf.file, ui.pdf.name);

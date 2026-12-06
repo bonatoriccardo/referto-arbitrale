@@ -60,7 +60,8 @@ await shot('6-invio');
 // invio diretto dalla mail federale (funzione Vercel finta)
 let inviato;
 await page.route('**/api/invia', r => { inviato = r.request().postDataBuffer().toString('latin1'); r.fulfill({ json: { ok: true } }); });
-await page.fill('[data-posta="user"]', 'mario.rossi@federugby.it');
+// e-mail precompilata dai dati dell'arbitro, senza toccarla: deve partire lo stesso
+await page.evaluate(() => { document.querySelector('[data-posta="user"]').value = 'mario.rossi@federugby.it'; });
 await page.fill('[data-posta="pass"]', 'segreta');
 await page.click('text=Prova: invialo a me');
 await page.waitForSelector('text=Prova riuscita');
