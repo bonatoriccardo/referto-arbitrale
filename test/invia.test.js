@@ -36,7 +36,7 @@ after(() => server.close());
 const { POST } = await import('../api/invia.js');
 const invia = (campi, pdf = new File(['%PDF-1.4 prova'], 'referto.pdf', { type: 'application/pdf' })) => {
   const f = new FormData();
-  for (const [k, v] of Object.entries({ user: 'arbitro@federugby.it', pass: 'giusta', to: 'crveneto@federugby.it', subject: 'Referto', text: 'In allegato', ...campi })) f.set(k, v);
+  for (const [k, v] of Object.entries({ user: 'arbitro@federugby.it', pass: 'giusta', to: 'gsr@crvenetorugby.it', subject: 'Referto', text: 'In allegato', ...campi })) f.set(k, v);
   if (pdf) f.set('pdf', pdf);
   return POST(new Request('http://x/api/invia', { method: 'POST', body: f }));
 };
@@ -44,7 +44,7 @@ const invia = (campi, pdf = new File(['%PDF-1.4 prova'], 'referto.pdf', { type: 
 test('invia il PDF al comitato con copia all\'arbitro', async () => {
   const r = await invia({});
   assert.equal(r.status, 200, JSON.stringify(await r.clone().json()));
-  assert.deepEqual(ricevuto.rcpt.sort(), ['arbitro@federugby.it', 'crveneto@federugby.it']);
+  assert.deepEqual(ricevuto.rcpt.sort(), ['arbitro@federugby.it', 'gsr@crvenetorugby.it']);
   assert.match(ricevuto.body, /filename=referto\.pdf/);
 });
 

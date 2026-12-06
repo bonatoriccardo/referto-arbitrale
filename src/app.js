@@ -260,7 +260,7 @@ const VIEWS = {
       ${com ? `<a class="btn" href="mailto:${esc(com.email)}?subject=${encodeURIComponent(oggetto(mail))}&body=${encodeURIComponent(CORPO)}">E-mail al comitato</a>` : ''}
       </div>
       ${com ? `<section class="panel" style="margin-top:12px"><h2>Invia dalla tua mail federale</h2>
-      <p class="hint">Va a ${esc(com.email)}, con una copia a te. E-mail e password restano solo su questo dispositivo.</p>
+      <p class="hint">Va a ${esc(com.gs || com.email)}, con una copia a te. E-mail e password restano solo su questo dispositivo.</p>
       <div class="grid"><label class="f">E-mail federale<input type="email" data-posta="user" value="${esc(posta().user ?? (/@federugby\.it$/i.test(S.arbitro.email || '') ? S.arbitro.email : ''))}" placeholder="nome.cognome@federugby.it" autocomplete="username"></label>
       <label class="f">Password<input type="password" data-posta="pass" value="${esc(posta().pass || '')}" autocomplete="current-password"></label></div>
       ${pdf.file.size > MAX_INVIO ? `<p class="hint">Il PDF pesa ${(pdf.file.size / 1e6).toFixed(1)} MB: l'invio diretto arriva a ${MAX_INVIO / 1e6} MB. Usa meno foto oppure Scarica e invialo a mano.</p>`
@@ -502,9 +502,9 @@ document.addEventListener('click', async e => {
       render(); break;
     case 'invia': {
       const com = COMITATI.find(c => c.nome === S.arbitro.comitato);
-      if (!com || !confirm(`Inviare il referto a ${com.email}?`)) break;
+      if (!com || !confirm(`Inviare il referto a ${com.gs || com.email}?`)) break;
       b.disabled = true; b.textContent = 'Invio in corso…';
-      try { await inviaReferto(com.email); store.markSent(S.id); S.inviato = true; ui.msg = `Referto inviato a ${com.email}. Trovi una copia nella tua casella federale.`; ui.msgErr = false; } catch (err) { alertMsg(err.message); }
+      try { await inviaReferto(com.gs || com.email); store.markSent(S.id); S.inviato = true; ui.msg = `Referto inviato a ${com.gs || com.email}. Trovi una copia nella tua casella federale.`; ui.msgErr = false; } catch (err) { alertMsg(err.message); }
       render(); break;
     }
     case 'drive-on': case 'drive-sync': case 'drive-pdf': {

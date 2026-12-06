@@ -3,7 +3,7 @@
 import nodemailer from 'nodemailer';
 import { COMITATI } from '../src/data.js';
 
-const DESTINATARI = new Set(COMITATI.map(c => c.email.toLowerCase()));
+const DESTINATARI = new Set(COMITATI.flatMap(c => [c.email, c.gs]).filter(Boolean).map(e => e.toLowerCase()));
 const MAX_PDF = 4.4e6; // Vercel rifiuta richieste sopra 4,5 MB
 const json = (body, status = 200) => Response.json(body, { status, headers: { 'cache-control': 'no-store' } });
 
