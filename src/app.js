@@ -138,7 +138,13 @@ const VIEWS = {
     <section class="panel"><div class="grid">${field('Nome', 'arbitro.nome', { ac: 'given-name' })}${field('Cognome', 'arbitro.cognome', { ac: 'family-name' })}
     ${field('Telefono', 'arbitro.telefono', { type: 'tel', ac: 'tel' })}${field('E-mail', 'arbitro.email', { type: 'email', ac: 'email' })}
     ${field('N° tessera FIR', 'arbitro.tessera', { mode: 'numeric' })}
-    ${field('Comitato', 'arbitro.comitato', { type: 'select', opts: COMITATI.map(c => c.nome), wide: true })}</div></section>`,
+    ${field('Comitato', 'arbitro.comitato', { type: 'select', opts: COMITATI.map(c => c.nome), wide: true })}</div></section>
+    <section class="panel"><h2>Firma</h2><p class="hint">Firma con una penna scura su un foglio bianco e fotografala: la mettiamo nel riquadro della firma di MOD A, MOD C, MOD D e cartellino. Resta solo su questo dispositivo.</p>
+    ${firma() ? `<div class="firma"><img src="${firma()}" alt="La tua firma"></div>` : ''}
+    <div class="row"><label class="btn primary">${firma() ? 'Rifai la foto' : 'Fotografa la firma'}<input type="file" accept="image/*" capture="environment" data-firma hidden></label>
+      <label class="btn">Carica file<input type="file" accept="image/*" data-firma hidden></label>
+      ${firma() ? '<button type="button" class="link danger" data-act="firma-del">Elimina</button>' : ''}</div>
+    ${ui.msg ? `<div class="alert ${ui.msgErr ? 'err' : ''}">${esc(ui.msg)}</div>` : ''}</section>`,
 
   gara: () => `<h1>Gara</h1>
     <section class="panel"><h2>Tipo di gara</h2><div class="seg" role="group" aria-label="Tipo di gara">
@@ -275,6 +281,9 @@ const VIEWS = {
 };
 
 // Credenziali della mail federale: chiave a parte, così non finiscono nel backup né su Google Drive.
+// Firma: anche lei a parte (immagine PNG come data URL), uguale per tutti i referti.
+const FIRMA = 'firma.v1';
+const firma = () => { try { return localStorage.getItem(FIRMA); } catch { return null; } };
 const POSTA = 'posta.v1', MAX_INVIO = 4.4e6; // limite di Vercel per richiesta
 // la password resta com'è: uno spazio all'inizio o alla fine può farne parte
 const valorePosta = i => (i.dataset.posta === 'pass' ? i.value : i.value.trim());
@@ -313,7 +322,8 @@ async function buildPdf() {
   assets ??= await loadAssets();
   await syncFogli();
   const by = att.byCategory(await att.listAttachments(S.id));
-  const bytes = await renderPdf(null, assets[1], assets[0], pagesToPrint(S), by);
+  const f = firma();
+  const bytes = await renderPdf(null, assets[1], assets[0], pagesToPrint(S), by, f && Uint8Array.from(atob(f.split(',')[1]), ch => ch.charCodeAt(0)));
   const name = fileName(S);
   const file = new File([bytes], name, { type: 'application/pdf' });
   ui.pdf = { url: URL.createObjectURL(file), file, name };
@@ -430,7 +440,10 @@ document.addEventListener('input', e => {
 document.addEventListener('change', async e => {
   const t = e.target;
   if (t.dataset.k?.startsWith('mail.extra')) render(); // ricalcola il totale fogli solo a campo confermato, per non perdere il focus
-  else if (t.dataset.att && t.files.length) {
+  else if ('firma' in t.dataset && t.files[0]) {
+    try { localStorage.setItem(FIRMA, await att.processFirma(t.files[0])); ui.msg = ''; } catch (err) { alertMsg(err.name === 'QuotaExceededError' ? 'Spazio pieno: non riesco a salvare la firma.' : err.message); }
+    changed(true);
+  } else if (t.dataset.att && t.files.length) {
     if (!S.id) S.id = store.saveReport(S);
     for (const f of t.files) {
       try { await att.addAttachment(S.id, t.dataset.att, f, ui.scan); } catch (err) { console.error(err); alertMsg(`Allegato non leggibile: ${f.name}`); }
@@ -526,6 +539,7 @@ document.addEventListener('click', async e => {
     }
     case 'drive-off': drive.disconnect(); ui.msg = 'Google Drive scollegato. I referti restano su questo dispositivo e nel tuo Drive.'; ui.msgErr = false; render(); break;
     case 'install': installEvt.prompt(); installEvt.userChoice.finally(() => { installEvt = null; render(); }); break;
+    case 'firma-del': if (confirm('Eliminare la firma?')) { localStorage.removeItem(FIRMA); changed(true); } break;
     case 'free': await att.removeAll(S.id); ui.msg = 'Allegati eliminati da questo dispositivo.'; ui.msgErr = false; render(); break;
   }
 });

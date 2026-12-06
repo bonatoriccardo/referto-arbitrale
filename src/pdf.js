@@ -2,6 +2,8 @@
 import { PDFDocument, rgb } from '../vendor/pdf-lib.esm.min.js';
 
 const SHEET_PAGE = { Mail: 0, CARTELLINO: 1, 'MOD A': 2, 'MOD C': 3, 'MOD C1': 4, 'MOD D': 5 };
+// Riquadro della firma di ogni modulo: in basso c'è già il nome dell'arbitro, la firma va sopra.
+const FIRMA = { CARTELLINO: 'M48', 'MOD A': 'S43', 'MOD C': 'P53', 'MOD C1': 'P53', 'MOD D': 'L44' };
 const MIN = 6, PAD = 2, LEADING = 1.2, A4 = [595.28, 841.89], MARGIN = 20;
 
 // Il modulo Excel usa Tahoma: i dati vanno scritti con lo stesso carattere (clone libero di Wine, in fonts/).
@@ -124,13 +126,14 @@ async function addAttachment(doc, a) {
   page.drawImage(img, { x: (A4[0] - w) / 2, y: (A4[1] - h) / 2, width: w, height: h });
 }
 
-/** sheets: output di sheetsToPrint (fogli e 'allegati:<categoria>') o di pagesToPrint ([foglio, celle]); allegati: {B,DAA,DAE,DOC: [{nome,tipo,bytes}]} */
-export async function renderPdf(cells, fields, templateBytes, sheets, allegati) {
+/** sheets: output di sheetsToPrint (fogli e 'allegati:<categoria>') o di pagesToPrint ([foglio, celle]); allegati: {B,DAA,DAE,DOC: [{nome,tipo,bytes}]}; firma: PNG facoltativo */
+export async function renderPdf(cells, fields, templateBytes, sheets, allegati, firma) {
   const tpl = await PDFDocument.load(templateBytes);
   const doc = await PDFDocument.create();
   fontOf({});
   doc.registerFontkit(FK);
   const embedded = { false: await doc.embedFont(F.regular.bytes, { subset: true }), true: await doc.embedFont(F.bold.bytes, { subset: true }) };
+  const sign = firma && await doc.embedPng(firma);
   for (const item of sheets) {
     if (typeof item === 'string' && item.startsWith('allegati:')) {
       for (const a of allegati[item.slice(9)] || []) await addAttachment(doc, a);
@@ -146,6 +149,12 @@ export async function renderPdf(cells, fields, templateBytes, sheets, allegati) 
       if (!box) continue;
       const { size, bold, lines } = layoutText(value, box);
       for (const l of lines) page.drawText(l.text, { x: l.x, y: l.y, size, font: embedded[bold], color: rgb(0, 0, 0) });
+    }
+    const fb = sign && fields[`${sheet}!${FIRMA[sheet]}`];
+    if (fb) {
+      const nome = c[`${sheet}!${FIRMA[sheet]}`]?.trim() ? fb.size * LEADING + PAD : PAD;
+      const h = fb.h - nome - PAD, s = Math.min((fb.w - 2 * PAD) / sign.width, h / sign.height);
+      page.drawImage(sign, { x: fb.x + (fb.w - sign.width * s) / 2, y: fb.y + nome + (h - sign.height * s) / 2, width: sign.width * s, height: sign.height * s });
     }
   }
   return doc.save();
