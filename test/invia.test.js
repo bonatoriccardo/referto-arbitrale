@@ -1,4 +1,4 @@
-import { test, before, after } from 'node:test';
+import { test, before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import net from 'node:net';
 
@@ -62,12 +62,13 @@ before(async () => {
 });
 after(() => { server.close(); imap.close(); });
 
-const { POST } = await import('../api/invia.js');
-const invia = (campi, pdf = new File(['%PDF-1.4 prova'], 'referto.pdf', { type: 'application/pdf' })) => {
+const { POST, azzeraLimiti } = await import('../api/invia.js');
+beforeEach(() => azzeraLimiti());
+const invia = (campi, pdf = new File(['%PDF-1.4 prova'], 'referto.pdf', { type: 'application/pdf' }), ip = '1.2.3.4') => {
   const f = new FormData();
   for (const [k, v] of Object.entries({ user: 'arbitro@federugby.it', pass: 'giusta', to: 'gsr@crvenetorugby.it', subject: 'Referto', text: 'In allegato', ...campi })) f.set(k, v);
   if (pdf) f.set('pdf', pdf);
-  return POST(new Request('http://x/api/invia', { method: 'POST', body: f }));
+  return POST(new Request('http://x/api/invia', { method: 'POST', body: f, headers: { 'x-real-ip': ip } }));
 };
 
 test('invia il PDF al comitato e salva la copia in Posta inviata', async () => {
@@ -108,4 +109,18 @@ test('prova verso sé stessi, senza copia doppia', async () => {
   const r = await invia({ to: 'Arbitro@federugby.it' });
   assert.equal(r.status, 200);
   assert.deepEqual(ricevuto.rcpt, ['arbitro@federugby.it']);
+});
+
+test('troppe password sbagliate sullo stesso account: blocco prima di contattare il server', async () => {
+  for (let i = 0; i < 5; i++) assert.equal((await invia({ pass: 'sbagliata' }, undefined, `9.9.9.${i}`)).status, 401);
+  const r = await invia({}, undefined, '9.9.9.99'); // anche con la password giusta e da un altro IP
+  assert.equal(r.status, 429);
+  assert.match((await r.json()).errore, /Troppi tentativi/);
+  assert.equal((await invia({ user: 'altro@federugby.it', pass: 'x' }, undefined, '9.9.9.98')).status, 401); // gli altri account no
+});
+
+test('troppe richieste dallo stesso IP: 429', async () => {
+  for (let i = 0; i < 10; i++) await invia({ to: 'chiunque@example.com' }, undefined, '5.5.5.5');
+  assert.equal((await invia({}, undefined, '5.5.5.5')).status, 429);
+  assert.equal((await invia({}, undefined, '5.5.5.6')).status, 200);
 });

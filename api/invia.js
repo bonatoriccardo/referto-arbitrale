@@ -39,7 +39,24 @@ async function salvaInInviata(raw, auth) {
   return false;
 }
 
+// Freno ai tentativi: senza, questa funzione permetterebbe di provare password federali a ripetizione
+// (e il server FIR potrebbe bloccare l'IP di Vercel per tutti gli arbitri).
+// shortcut: contatori in memoria della singola istanza Vercel; se arrivano abusi veri, regola di rate limit nel Firewall Vercel.
+const FINESTRA = 15 * 60e3, MAX_IP = 10, MAX_ERRORI = 5;
+const conti = new Map();
+function conta(chiave, ora = Date.now()) {
+  const c = conti.get(chiave);
+  if (conti.size > 1e4) for (const [k, v] of conti) if (ora - v.da > FINESTRA) conti.delete(k); // memoria limitata sotto attacco
+  if (!c || ora - c.da > FINESTRA) { conti.set(chiave, { da: ora, n: 1 }); return 1; }
+  return ++c.n;
+}
+const errori = chiave => { const c = conti.get(chiave); return c && Date.now() - c.da <= FINESTRA ? c.n : 0; };
+export const azzeraLimiti = () => conti.clear(); // per i test
+const troppi = () => json({ errore: 'Troppi tentativi: riprova tra un quarto d\'ora.' }, 429);
+
 export async function POST(request) {
+  const ip = request.headers.get('x-real-ip') || (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || '?';
+  if (conta(`ip:${ip}`) > MAX_IP) return troppi();
   const cfg = smtp();
   let form;
   try { form = await request.formData(); } catch { return json({ errore: 'Richiesta non valida.' }, 400); }
@@ -53,6 +70,8 @@ export async function POST(request) {
   if (!DESTINATARI.has(to) && to !== user.toLowerCase()) return json({ errore: 'Destinatario non ammesso.' }, 400);
   if (!pdf || typeof pdf === 'string' || pdf.type !== 'application/pdf') return json({ errore: 'Manca il PDF del referto.' }, 400);
   if (pdf.size > MAX_PDF) return json({ errore: 'PDF troppo grande per l\'invio diretto.' }, 413);
+  const account = `errori:${user.toLowerCase()}`;
+  if (errori(account) >= MAX_ERRORI) return troppi();
 
   const transport = nodemailer.createTransport({ ...cfg, secure: cfg.port === 465, auth: { user, pass },
     connectionTimeout: 10e3, greetingTimeout: 10e3, socketTimeout: 30e3 });
@@ -66,7 +85,7 @@ export async function POST(request) {
     if (!inviata && to !== user.toLowerCase()) await transport.sendMail({ envelope: { from: user, to: user }, raw }).catch(() => {});
     return json({ ok: true, inviata });
   } catch (err) {
-    if (err.code === 'EAUTH') return json({ errore: 'E-mail o password non accettate dalla casella federale.' }, 401);
+    if (err.code === 'EAUTH') { conta(account); return json({ errore: 'E-mail o password non accettate dalla casella federale.' }, 401); }
     console.error('invio fallito', err.code, err.responseCode); // mai le credenziali
     return json({ errore: 'La casella federale non ha accettato l\'invio. Riprova o invia a mano.' }, 502);
   } finally { transport.close(); }
