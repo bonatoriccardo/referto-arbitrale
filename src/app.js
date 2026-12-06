@@ -264,7 +264,7 @@ const VIEWS = {
       <div class="grid"><label class="f">E-mail federale<input type="email" data-posta="user" value="${esc(posta().user ?? (/@federugby\.it$/i.test(S.arbitro.email || '') ? S.arbitro.email : ''))}" placeholder="nome.cognome@federugby.it" autocomplete="username"></label>
       <label class="f">Password<input type="password" data-posta="pass" value="${esc(posta().pass || '')}" autocomplete="current-password"></label></div>
       ${pdf.file.size > MAX_INVIO ? `<p class="hint">Il PDF pesa ${(pdf.file.size / 1e6).toFixed(1)} MB: l'invio diretto arriva a ${MAX_INVIO / 1e6} MB. Usa meno foto oppure Scarica e invialo a mano.</p>`
-        : '<div class="row" style="margin-top:12px"><button type="button" class="btn primary" data-act="invia">Invia al giudice sportivo</button></div>'}</section>` : ''}
+        : '<div class="row" style="margin-top:12px"><button type="button" class="btn primary" data-act="invia">Invia al giudice sportivo</button><button type="button" class="btn" data-act="invia-prova">Prova: invialo a me</button></div>'}</section>` : ''}
       <div class="row" style="margin-top:12px">${S.inviato ? '<span class="tag sent">Inviato</span> <button type="button" class="btn small danger" data-act="free">Elimina gli allegati per liberare spazio</button>'
         : '<button type="button" class="btn" data-act="sent">Segna come inviato</button>'}</div>` : ''}`;
   },
@@ -275,10 +275,10 @@ const POSTA = 'posta.v1', MAX_INVIO = 4.4e6; // limite di Vercel per richiesta
 function posta() { try { return JSON.parse(localStorage.getItem(POSTA)) || {}; } catch { return {}; } }
 const oggetto = mail => `Referto ${mail['Mail!C17']} del ${mail['Mail!J15']}`;
 const CORPO = 'In allegato il referto della gara.';
-async function inviaReferto(com) {
+async function inviaReferto(to) {
   const p = posta(), f = new FormData();
   if (!p.user || !p.pass) throw new Error('Inserisci la tua e-mail federale e la password.');
-  Object.entries({ user: p.user, pass: p.pass, to: com.email, subject: oggetto(pagesToPrint(S)[0][1]), text: CORPO }).forEach(([k, v]) => f.set(k, v));
+  Object.entries({ user: p.user, pass: p.pass, to: to || p.user, subject: (to ? '' : 'PROVA - ') + oggetto(pagesToPrint(S)[0][1]), text: CORPO }).forEach(([k, v]) => f.set(k, v));
   f.set('pdf', ui.pdf.file, ui.pdf.name);
   let r;
   try { r = await fetch('api/invia', { method: 'POST', body: f }); } catch { throw new Error('Nessuna connessione: riprova quando hai rete.'); }
@@ -492,11 +492,15 @@ document.addEventListener('click', async e => {
       render(); break;
     case 'share': try { await navigator.share({ files: [ui.pdf.file], title: ui.pdf.name }); } catch { /* annullato */ } break;
     case 'sent': store.markSent(S.id); S.inviato = true; render(); break;
+    case 'invia-prova':
+      b.disabled = true; b.textContent = 'Invio in corso…';
+      try { await inviaReferto(); ui.msg = `Prova riuscita: il referto è partito dalla tua casella verso ${posta().user}. Controlla che sia arrivato.`; ui.msgErr = false; } catch (err) { alertMsg(err.message); }
+      render(); break;
     case 'invia': {
       const com = COMITATI.find(c => c.nome === S.arbitro.comitato);
       if (!com || !confirm(`Inviare il referto a ${com.email}?`)) break;
       b.disabled = true; b.textContent = 'Invio in corso…';
-      try { await inviaReferto(com); store.markSent(S.id); S.inviato = true; ui.msg = `Referto inviato a ${com.email}. Trovi una copia nella tua casella federale.`; ui.msgErr = false; } catch (err) { alertMsg(err.message); }
+      try { await inviaReferto(com.email); store.markSent(S.id); S.inviato = true; ui.msg = `Referto inviato a ${com.email}. Trovi una copia nella tua casella federale.`; ui.msgErr = false; } catch (err) { alertMsg(err.message); }
       render(); break;
     }
     case 'drive-on': case 'drive-sync': case 'drive-pdf': {

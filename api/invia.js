@@ -20,14 +20,15 @@ export async function POST(request) {
   const pdf = form.get('pdf');
   if (!/^[^@\s]+@federugby\.it$/i.test(user) || !pass) return json({ errore: 'Inserisci la tua e-mail @federugby.it e la password.' }, 400);
   // solo verso gli uffici federali: la funzione non diventa un servizio di invio libero
-  if (!DESTINATARI.has(to)) return json({ errore: 'Destinatario non ammesso.' }, 400);
+  // a sé stessi è ammesso: serve per provare la propria casella
+  if (!DESTINATARI.has(to) && to !== user.toLowerCase()) return json({ errore: 'Destinatario non ammesso.' }, 400);
   if (!pdf || typeof pdf === 'string' || pdf.type !== 'application/pdf') return json({ errore: 'Manca il PDF del referto.' }, 400);
   if (pdf.size > MAX_PDF) return json({ errore: 'PDF troppo grande per l\'invio diretto.' }, 413);
 
   const transport = nodemailer.createTransport({ ...cfg, secure: cfg.port === 465, auth: { user, pass },
     connectionTimeout: 10e3, greetingTimeout: 10e3, socketTimeout: 30e3 });
   try {
-    await transport.sendMail({ from: user, to, bcc: user, subject, text,
+    await transport.sendMail({ from: user, to, ...(to !== user.toLowerCase() && { bcc: user }), subject, text,
       attachments: [{ filename: pdf.name || 'referto.pdf', content: Buffer.from(await pdf.arrayBuffer()), contentType: 'application/pdf' }] });
     return json({ ok: true });
   } catch (err) {

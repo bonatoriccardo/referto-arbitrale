@@ -60,9 +60,12 @@ await shot('6-invio');
 // invio diretto dalla mail federale (funzione Vercel finta)
 let inviato;
 await page.route('**/api/invia', r => { inviato = r.request().postDataBuffer().toString('latin1'); r.fulfill({ json: { ok: true } }); });
-page.once('dialog', d => d.accept());
 await page.fill('[data-posta="user"]', 'mario.rossi@federugby.it');
 await page.fill('[data-posta="pass"]', 'segreta');
+await page.click('text=Prova: invialo a me');
+await page.waitForSelector('text=Prova riuscita');
+if (!/mario\.rossi@federugby\.it\r\n[^]*PROVA - Referto/.test(inviato)) { console.error('Prova: destinatario o oggetto sbagliati'); process.exit(1); }
+page.once('dialog', d => d.accept());
 await page.click('text=Invia al giudice sportivo');
 await page.waitForSelector('text=Referto inviato a crveneto@federugby.it');
 if (!/mario\.rossi@federugby\.it/.test(inviato) || !/%PDF/.test(inviato)) { console.error('Invio diretto: dati mancanti'); process.exit(1); }

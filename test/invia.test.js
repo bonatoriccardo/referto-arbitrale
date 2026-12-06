@@ -60,3 +60,9 @@ test('rifiuta destinatari fuori elenco, mittenti non federali e file non PDF', a
   assert.equal((await invia({}, new File(['x'], 'a.txt', { type: 'text/plain' }))).status, 400);
   assert.equal((await invia({}, new File([new Uint8Array(4.5e6)], 'r.pdf', { type: 'application/pdf' }))).status, 413);
 });
+
+test('prova verso sé stessi, senza copia doppia', async () => {
+  const r = await invia({ to: 'Arbitro@federugby.it' });
+  assert.equal(r.status, 200);
+  assert.deepEqual(ricevuto.rcpt, ['arbitro@federugby.it']);
+});
