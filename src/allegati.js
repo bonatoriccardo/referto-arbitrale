@@ -69,3 +69,54 @@ export function byCategory(list) {
   for (const a of list) out[a.categoria]?.push(a);
   return out;
 }
+
+/** Firma fotografata: lo sfondo (il foglio, anche se in ombra) diventa trasparente, resta l'inchiostro.
+ *  Modifica i pixel RGBA sul posto e restituisce il riquadro dell'inchiostro, o null se non c'è. */
+export function inchiostro(px, w, h) {
+  const lum = i => 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+  // Colore del foglio zona per zona (il 10% più chiaro di ogni riquadro di 32 px), così ombre e vignettatura spariscono.
+  const T = 32, tw = Math.ceil(w / T), th = Math.ceil(h / T), tile = [];
+  for (let ty = 0; ty < th; ty++) for (let tx = 0; tx < tw; tx++) {
+    const v = [];
+    for (let y = ty * T; y < Math.min(h, ty * T + T); y++) for (let x = tx * T; x < Math.min(w, tx * T + T); x++) v.push(lum(4 * (y * w + x)));
+    v.sort((p, q) => p - q);
+    tile.push(v[Math.floor(v.length * 0.9)]);
+  }
+  // il massimo coi riquadri vicini: un riquadro pieno d'inchiostro non diventa "foglio"
+  const bg = tile.map((_, k) => {
+    const tx = k % tw, ty = (k / tw) | 0;
+    let m = 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const x = tx + dx, y = ty + dy;
+      if (x >= 0 && y >= 0 && x < tw && y < th) m = Math.max(m, tile[y * tw + x]);
+    }
+    return m;
+  });
+  let box = null;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = 4 * (y * w + x), f = bg[((y / T) | 0) * tw + ((x / T) | 0)], t1 = f * 0.8, t0 = f * 0.45;
+    const a = Math.round(255 * Math.min(1, Math.max(0, (t1 - lum(i)) / (t1 - t0))));
+    px[i + 3] = a;
+    if (a < 64) continue;
+    box = box ? { x0: Math.min(box.x0, x), y0: Math.min(box.y0, y), x1: Math.max(box.x1, x), y1: Math.max(box.y1, y) } : { x0: x, y0: y, x1: x, y1: y };
+  }
+  return box;
+}
+
+/** Foto o scansione della firma -> PNG trasparente ritagliato sull'inchiostro (max 800 px). */
+export async function processFirma(file) {
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const c = Object.assign(document.createElement('canvas'), { width: Math.round(bmp.width * k), height: Math.round(bmp.height * k) });
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(bmp, 0, 0, c.width, c.height);
+  const img = ctx.getImageData(0, 0, c.width, c.height);
+  const b = inchiostro(img.data, c.width, c.height);
+  if (!b) throw new Error('Non trovo la firma nella foto: firma con una penna scura su un foglio bianco.');
+  ctx.putImageData(img, 0, 0);
+  const m = 4, x = Math.max(0, b.x0 - m), y = Math.max(0, b.y0 - m), w = Math.min(c.width, b.x1 + m) - x, h = Math.min(c.height, b.y1 + m) - y;
+  const s = Math.min(1, 800 / w);
+  const out = Object.assign(document.createElement('canvas'), { width: Math.round(w * s), height: Math.round(h * s) });
+  out.getContext('2d').drawImage(c, x, y, w, h, 0, 0, out.width, out.height);
+  return out.toDataURL('image/png');
+}
