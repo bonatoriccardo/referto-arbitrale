@@ -1,4 +1,4 @@
-import { emptyState, pagesToPrint, score, validate, TIPI, MATCH_KEYS, newMatch, matchState, pairsFor, nomeSquadra, LETTERE } from './cells.js';
+import { emptyState, pagesToPrint, score, validate, TIPI, MATCH_KEYS, newMatch, matchState, pairsFor, nomeSquadra, LETTERE, mailInvio } from './cells.js';
 import { COMITATI, CAMPIONATI } from './data.js';
 import { renderPdf, countPages, fileName, overflowFields, useFonts } from './pdf.js';
 import * as store from './store.js';
@@ -264,7 +264,7 @@ const VIEWS = {
       ${drive.linked() ? '<button type="button" class="btn" data-act="drive-pdf">Salva su Google Drive</button>' : ''}
       </div>
       ${com ? `<section class="panel" style="margin-top:12px"><h2>Invia dalla tua mail federale</h2>
-      <p class="hint">Va a ${esc(com.gs || com.email)}, con una copia a te. E-mail e password restano solo su questo dispositivo.</p>
+      <p class="hint">Va a ${esc(com.gs || com.email)}; la copia resta nella tua Posta inviata. E-mail e password restano solo su questo dispositivo.</p>
       <div class="grid"><label class="f">E-mail federale<input type="email" data-posta="user" value="${esc(posta().user ?? (/@federugby\.it$/i.test(S.arbitro.email || '') ? S.arbitro.email : ''))}" placeholder="nome.cognome@federugby.it" autocomplete="username"></label>
       <label class="f">Password<input type="password" data-posta="pass" value="${esc(posta().pass || '')}" autocomplete="current-password"></label></div>
       ${pdf.file.size > MAX_INVIO ? `<p class="hint">Il PDF pesa ${(pdf.file.size / 1e6).toFixed(1)} MB: l'invio diretto arriva a ${MAX_INVIO / 1e6} MB. Usa meno foto oppure Scarica e invialo a mano.</p>`
@@ -276,22 +276,24 @@ const VIEWS = {
 
 // Credenziali della mail federale: chiave a parte, così non finiscono nel backup né su Google Drive.
 const POSTA = 'posta.v1', MAX_INVIO = 4.4e6; // limite di Vercel per richiesta
+// la password resta com'è: uno spazio all'inizio o alla fine può farne parte
+const valorePosta = i => (i.dataset.posta === 'pass' ? i.value : i.value.trim());
 function posta() { try { return JSON.parse(localStorage.getItem(POSTA)) || {}; } catch { return {}; } }
-const oggetto = mail => `Referto ${mail['Mail!C17']} del ${mail['Mail!J15']}`;
-const CORPO = 'In allegato il referto della gara.';
 async function inviaReferto(to) {
   // valori presi dai campi: l'e-mail precompilata e il riempimento automatico del telefono non sempre generano l'evento input
   const p = { ...posta() };
-  document.querySelectorAll('[data-posta]').forEach(i => { p[i.dataset.posta] = i.value.trim(); });
+  document.querySelectorAll('[data-posta]').forEach(i => { p[i.dataset.posta] = valorePosta(i); });
   try { localStorage.setItem(POSTA, JSON.stringify(p)); } catch { /* spazio pieno: si reinseriscono */ }
   const f = new FormData();
   if (!p.user || !p.pass) throw new Error('Inserisci la tua e-mail federale e la password.');
-  Object.entries({ user: p.user, pass: p.pass, to: to || p.user, subject: (to ? '' : 'PROVA - ') + oggetto(pagesToPrint(S)[0][1]), text: CORPO }).forEach(([k, v]) => f.set(k, v));
+  const m = mailInvio(S);
+  Object.entries({ user: p.user, pass: p.pass, nome: `${S.arbitro.nome} ${S.arbitro.cognome}`.trim(), to: to || p.user, subject: (to ? '' : 'PROVA - ') + m.oggetto, text: m.corpo }).forEach(([k, v]) => f.set(k, v));
   f.set('pdf', ui.pdf.file, ui.pdf.name);
   let r;
   try { r = await fetch('api/invia', { method: 'POST', body: f }); } catch { throw new Error('Nessuna connessione: riprova quando hai rete.'); }
   const j = await r.json().catch(() => ({}));
   if (!r.ok || !j.ok) throw new Error(j.errore || `Invio non riuscito (errore ${r.status}).`);
+  return j.inviata ? ' La copia è nella cartella Posta inviata della tua casella federale.' : ' Non è stato possibile salvarla in Posta inviata: trovi una copia nella posta in arrivo della tua casella federale.';
 }
 
 async function syncFogli() {
@@ -417,7 +419,7 @@ function openReport(s, step) {
 // ---------- eventi
 document.addEventListener('input', e => {
   const pk = e.target.dataset?.posta;
-  if (pk) { try { localStorage.setItem(POSTA, JSON.stringify({ ...posta(), [pk]: e.target.value.trim() })); } catch { /* spazio pieno: si reinseriscono */ } return; }
+  if (pk) { try { localStorage.setItem(POSTA, JSON.stringify({ ...posta(), [pk]: valorePosta(e.target) })); } catch { /* spazio pieno: si reinseriscono */ } return; }
   const k = e.target.dataset?.k;
   if (!k || !S) return;
   set(root(k), k, e.target.value);
@@ -502,13 +504,13 @@ document.addEventListener('click', async e => {
     case 'sent': store.markSent(S.id); S.inviato = true; render(); break;
     case 'invia-prova':
       b.disabled = true; b.textContent = 'Invio in corso…';
-      try { await inviaReferto(); ui.msg = `Prova riuscita: il referto è partito dalla tua casella verso ${posta().user}. Controlla che sia arrivato.`; ui.msgErr = false; } catch (err) { alertMsg(err.message); }
+      try { const copia = await inviaReferto(); ui.msg = `Prova riuscita: il referto è partito dalla tua casella verso ${posta().user}. Controlla che sia arrivato.${copia}`; ui.msgErr = false; } catch (err) { alertMsg(err.message); }
       render(); break;
     case 'invia': {
       const com = COMITATI.find(c => c.nome === S.arbitro.comitato);
-      if (!com || !confirm(`Inviare il referto a ${com.gs || com.email}?`)) break;
+      if (!com || !confirm(`${S.inviato ? 'Questo referto risulta già inviato. Inviarlo di nuovo' : 'Inviare il referto'} a ${com.gs || com.email}?`)) break;
       b.disabled = true; b.textContent = 'Invio in corso…';
-      try { await inviaReferto(com.gs || com.email); store.markSent(S.id); S.inviato = true; ui.msg = `Referto inviato a ${com.gs || com.email}. Trovi una copia nella tua casella federale.`; ui.msgErr = false; } catch (err) { alertMsg(err.message); }
+      try { const copia = await inviaReferto(com.gs || com.email); store.markSent(S.id); S.inviato = true; ui.msg = `Referto inviato a ${com.gs || com.email}.${copia}`; ui.msgErr = false; } catch (err) { alertMsg(err.message); }
       render(); break;
     }
     case 'drive-on': case 'drive-sync': case 'drive-pdf': {
