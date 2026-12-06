@@ -41,6 +41,11 @@ await page.click('text=Avanti'); // sostituzioni
 await page.locator('[data-list="gialli"][data-act="add"]').click();
 await page.fill('[data-k="gialli.0.cognome"]', 'Neri');
 await page.fill('[data-k="gialli.0.maglia"]', '7');
+await page.fill('[data-k="gialli.0.minuto"]', '12');
+await page.locator('[data-list="rossi"][data-act="add"]').click(); // chiude il giallo nella riga di riepilogo
+if (!(await page.locator('[data-act="apri"][data-list="gialli"]').innerText()).includes('n° 7 Neri')) { console.error('Manca il riepilogo del giallo'); process.exit(1); }
+await page.click('[data-act="del"][data-list="rossi"]');
+await shot('4-provvedimenti');
 await page.click('text=Avanti');
 await page.click('[data-k="modD.medico"][data-v="SI"]');
 await page.click('text=Avanti');
