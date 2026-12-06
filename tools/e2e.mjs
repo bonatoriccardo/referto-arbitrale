@@ -57,6 +57,17 @@ await page.locator('[data-k="mail.extra.DAE"]').blur();
 await page.click('text=Crea PDF');
 await page.waitForSelector('text=PDF pronto');
 await shot('6-invio');
+// invio diretto dalla mail federale (funzione Vercel finta)
+let inviato;
+await page.route('**/api/invia', r => { inviato = r.request().postDataBuffer().toString('latin1'); r.fulfill({ json: { ok: true } }); });
+page.once('dialog', d => d.accept());
+await page.fill('[data-posta="user"]', 'mario.rossi@federugby.it');
+await page.fill('[data-posta="pass"]', 'segreta');
+await page.click('text=Invia al giudice sportivo');
+await page.waitForSelector('text=Referto inviato a crveneto@federugby.it');
+if (!/mario\.rossi@federugby\.it/.test(inviato) || !/%PDF/.test(inviato)) { console.error('Invio diretto: dati mancanti'); process.exit(1); }
+if (/segreta/.test(await page.evaluate(() => localStorage.getItem('referti.v1')))) { console.error('Password finita nello storico'); process.exit(1); }
+await shot('6b-inviato');
 const [dl] = await Promise.all([page.waitForEvent('download'), page.click('text=Scarica')]);
 await dl.saveAs(`${shots}/referto.pdf`);
 // ricarica: il referto deve essere nello storico

@@ -257,12 +257,34 @@ const VIEWS = {
       <a class="btn" href="${pdf.url}" download="${esc(pdf.name)}">Scarica</a>
       ${navigator.canShare?.({ files: [pdf.file] }) ? '<button type="button" class="btn primary" data-act="share">Condividi</button>' : ''}
       ${drive.linked() ? '<button type="button" class="btn" data-act="drive-pdf">Salva su Google Drive</button>' : ''}
-      ${com ? `<a class="btn" href="mailto:${esc(com.email)}?subject=${encodeURIComponent(`Referto ${mail['Mail!C17']} del ${mail['Mail!J15']}`)}&body=${encodeURIComponent('In allegato il referto della gara.')}">E-mail al comitato</a>` : ''}
+      ${com ? `<a class="btn" href="mailto:${esc(com.email)}?subject=${encodeURIComponent(oggetto(mail))}&body=${encodeURIComponent(CORPO)}">E-mail al comitato</a>` : ''}
       </div>
+      ${com ? `<section class="panel" style="margin-top:12px"><h2>Invia dalla tua mail federale</h2>
+      <p class="hint">Va a ${esc(com.email)}, con una copia a te. E-mail e password restano solo su questo dispositivo.</p>
+      <div class="grid"><label class="f">E-mail federale<input type="email" data-posta="user" value="${esc(posta().user ?? (/@federugby\.it$/i.test(S.arbitro.email || '') ? S.arbitro.email : ''))}" placeholder="nome.cognome@federugby.it" autocomplete="username"></label>
+      <label class="f">Password<input type="password" data-posta="pass" value="${esc(posta().pass || '')}" autocomplete="current-password"></label></div>
+      ${pdf.file.size > MAX_INVIO ? `<p class="hint">Il PDF pesa ${(pdf.file.size / 1e6).toFixed(1)} MB: l'invio diretto arriva a ${MAX_INVIO / 1e6} MB. Usa meno foto oppure Scarica e invialo a mano.</p>`
+        : '<div class="row" style="margin-top:12px"><button type="button" class="btn primary" data-act="invia">Invia al giudice sportivo</button></div>'}</section>` : ''}
       <div class="row" style="margin-top:12px">${S.inviato ? '<span class="tag sent">Inviato</span> <button type="button" class="btn small danger" data-act="free">Elimina gli allegati per liberare spazio</button>'
         : '<button type="button" class="btn" data-act="sent">Segna come inviato</button>'}</div>` : ''}`;
   },
 };
+
+// Credenziali della mail federale: chiave a parte, così non finiscono nel backup né su Google Drive.
+const POSTA = 'posta.v1', MAX_INVIO = 4.4e6; // limite di Vercel per richiesta
+function posta() { try { return JSON.parse(localStorage.getItem(POSTA)) || {}; } catch { return {}; } }
+const oggetto = mail => `Referto ${mail['Mail!C17']} del ${mail['Mail!J15']}`;
+const CORPO = 'In allegato il referto della gara.';
+async function inviaReferto(com) {
+  const p = posta(), f = new FormData();
+  if (!p.user || !p.pass) throw new Error('Inserisci la tua e-mail federale e la password.');
+  Object.entries({ user: p.user, pass: p.pass, to: com.email, subject: oggetto(pagesToPrint(S)[0][1]), text: CORPO }).forEach(([k, v]) => f.set(k, v));
+  f.set('pdf', ui.pdf.file, ui.pdf.name);
+  let r;
+  try { r = await fetch('api/invia', { method: 'POST', body: f }); } catch { throw new Error('Nessuna connessione: riprova quando hai rete.'); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.ok) throw new Error(j.errore || `Invio non riuscito (errore ${r.status}).`);
+}
 
 async function syncFogli() {
   const pages = await countPages(att.byCategory(await att.listAttachments(S.id)));
@@ -386,6 +408,8 @@ function openReport(s, step) {
 
 // ---------- eventi
 document.addEventListener('input', e => {
+  const pk = e.target.dataset?.posta;
+  if (pk) { try { localStorage.setItem(POSTA, JSON.stringify({ ...posta(), [pk]: e.target.value.trim() })); } catch { /* spazio pieno: si reinseriscono */ } return; }
   const k = e.target.dataset?.k;
   if (!k || !S) return;
   set(root(k), k, e.target.value);
@@ -468,6 +492,13 @@ document.addEventListener('click', async e => {
       render(); break;
     case 'share': try { await navigator.share({ files: [ui.pdf.file], title: ui.pdf.name }); } catch { /* annullato */ } break;
     case 'sent': store.markSent(S.id); S.inviato = true; render(); break;
+    case 'invia': {
+      const com = COMITATI.find(c => c.nome === S.arbitro.comitato);
+      if (!com || !confirm(`Inviare il referto a ${com.email}?`)) break;
+      b.disabled = true; b.textContent = 'Invio in corso…';
+      try { await inviaReferto(com); store.markSent(S.id); S.inviato = true; ui.msg = `Referto inviato a ${com.email}. Trovi una copia nella tua casella federale.`; ui.msgErr = false; } catch (err) { alertMsg(err.message); }
+      render(); break;
+    }
     case 'drive-on': case 'drive-sync': case 'drive-pdf': {
       b.disabled = true;
       try {
