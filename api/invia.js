@@ -8,6 +8,8 @@ import { COMITATI } from '../src/data.js';
 const DESTINATARI = new Set(COMITATI.flatMap(c => [c.email, c.gs]).filter(Boolean).map(e => e.toLowerCase()));
 const MAX_PDF = 4.4e6; // Vercel rifiuta richieste sopra 4,5 MB
 const json = (body, status = 200) => Response.json(body, { status, headers: { 'cache-control': 'no-store' } });
+// Ogni rifiuto lascia una riga nei log di Vercel (solo il motivo, mai indirizzi o credenziali): senza, un invio non riuscito non si vede.
+const rifiuta = (motivo, errore, status) => { console.warn('invio rifiutato', status, motivo); return json({ errore }, status); };
 
 // Server della posta federale (istruzioni FIR: relay.federugby.it, 465 con SSL, autenticazione obbligatoria). Le variabili servono ai test.
 const smtp = () => ({ host: process.env.SMTP_HOST || 'relay.federugby.it', port: +process.env.SMTP_PORT || 465 });
@@ -52,26 +54,26 @@ function conta(chiave, ora = Date.now()) {
 }
 const errori = chiave => { const c = conti.get(chiave); return c && Date.now() - c.da <= FINESTRA ? c.n : 0; };
 export const azzeraLimiti = () => conti.clear(); // per i test
-const troppi = () => json({ errore: 'Troppi tentativi: riprova tra un quarto d\'ora.' }, 429);
+const troppi = motivo => rifiuta(motivo, 'Troppi tentativi: riprova tra un quarto d\'ora.', 429);
 
 export async function POST(request) {
   const ip = request.headers.get('x-real-ip') || (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || '?';
-  if (conta(`ip:${ip}`) > MAX_IP) return troppi();
+  if (conta(`ip:${ip}`) > MAX_IP) return troppi('troppi-ip');
   const cfg = smtp();
   let form;
-  try { form = await request.formData(); } catch { return json({ errore: 'Richiesta non valida.' }, 400); }
+  try { form = await request.formData(); } catch { return rifiuta('modulo', 'Richiesta non valida.', 400); }
   const user = String(form.get('user') || '').trim(), pass = String(form.get('pass') || '');
   const to = String(form.get('to') || '').trim().toLowerCase();
   const subject = String(form.get('subject') || '').slice(0, 200), text = String(form.get('text') || '').slice(0, 5000);
   const pdf = form.get('pdf');
-  if (!/^[^@\s]+@federugby\.it$/i.test(user) || !pass) return json({ errore: 'Inserisci la tua e-mail @federugby.it e la password.' }, 400);
+  if (!/^[^@\s]+@federugby\.it$/i.test(user) || !pass) return rifiuta(pass ? 'mittente-non-federale' : 'manca-password', 'Inserisci la tua e-mail @federugby.it e la password.', 400);
   // solo verso gli uffici federali: la funzione non diventa un servizio di invio libero
   // a sé stessi è ammesso: serve per provare la propria casella
-  if (!DESTINATARI.has(to) && to !== user.toLowerCase()) return json({ errore: 'Destinatario non ammesso.' }, 400);
-  if (!pdf || typeof pdf === 'string' || pdf.type !== 'application/pdf') return json({ errore: 'Manca il PDF del referto.' }, 400);
-  if (pdf.size > MAX_PDF) return json({ errore: 'PDF troppo grande per l\'invio diretto.' }, 413);
+  if (!DESTINATARI.has(to) && to !== user.toLowerCase()) return rifiuta('destinatario', 'Destinatario non ammesso.', 400);
+  if (!pdf || typeof pdf === 'string' || pdf.type !== 'application/pdf') return rifiuta('pdf-mancante', 'Manca il PDF del referto.', 400);
+  if (pdf.size > MAX_PDF) return rifiuta('pdf-grande', 'PDF troppo grande per l\'invio diretto.', 413);
   const account = `errori:${user.toLowerCase()}`;
-  if (errori(account) >= MAX_ERRORI) return troppi();
+  if (errori(account) >= MAX_ERRORI) return troppi('troppe-password-errate');
 
   const transport = nodemailer.createTransport({ ...cfg, secure: cfg.port === 465, auth: { user, pass },
     connectionTimeout: 10e3, greetingTimeout: 10e3, socketTimeout: 30e3 });
@@ -83,9 +85,10 @@ export async function POST(request) {
     // Copia per l'arbitro: in Posta inviata; se l'IMAP non risponde, come prima una copia nella sua casella.
     const inviata = await salvaInInviata(raw, { user, pass });
     if (!inviata && to !== user.toLowerCase()) await transport.sendMail({ envelope: { from: user, to: user }, raw }).catch(() => {});
+    console.log('invio riuscito', to === user.toLowerCase() ? 'prova' : 'giudice', inviata ? 'copia-in-inviata' : 'copia-in-arrivo');
     return json({ ok: true, inviata });
   } catch (err) {
-    if (err.code === 'EAUTH') { conta(account); return json({ errore: 'E-mail o password non accettate dalla casella federale.' }, 401); }
+    if (err.code === 'EAUTH') { conta(account); return rifiuta('password-errata', 'E-mail o password non accettate dalla casella federale.', 401); }
     console.error('invio fallito', err.code, err.responseCode); // mai le credenziali
     return json({ errore: 'La casella federale non ha accettato l\'invio. Riprova o invia a mano.' }, 502);
   } finally { transport.close(); }
