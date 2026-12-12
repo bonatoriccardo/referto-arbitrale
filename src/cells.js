@@ -38,6 +38,9 @@ export function matchState(s, i) {
 export const pairsFor = k => Array.from({ length: k }, (_, j) => [k - 1 - j, k]);
 
 export const TIPI = { meta: ['mete', 5], trasf: ['trasf.', 2], puniz: ['puniz.', 3], drop: ['drop', 3] };
+// In U14 una trasformazione può valere 3 punti: resta una trasformazione (X sul cartellino), cambia solo il valore.
+export const TRASF3 = 'U14';
+export const valore = p => p.valore ?? TIPI[p.tipo][1];
 // Caselle del cartellino per squadra e tempo: righe (1° tempo) e colonne squadra 1 / 2. Il 2° tempo è 23 righe sotto.
 const GRIGLIA = { meta: [9, 10, 11], trasf: [12, 13, 14], puniz: [15, 16], drop: [17, 18] };
 const COLS = { 1: ['A', 'B', 'C', 'D', 'E'], 2: ['H', 'I', 'J', 'K', 'L'] };
@@ -59,10 +62,12 @@ const righeTemp = (s, q, tempo) => [
 export function score(s) {
   const out = {};
   for (const q of [1, 2]) {
-    const r = { tot: 0 };
+    const r = { tot: 0, pt: {} };
     for (const tipo of Object.keys(TIPI)) {
-      r[tipo] = [1, 2].map(tm => s.punti.filter(p => p.squadra == q && p.tempo == tm && p.tipo === tipo).length);
-      r.tot += (r[tipo][0] + r[tipo][1]) * TIPI[tipo][1];
+      const mie = s.punti.filter(p => p.squadra == q && p.tipo === tipo);
+      r[tipo] = [1, 2].map(tm => mie.filter(p => p.tempo == tm).length);
+      r.pt[tipo] = mie.reduce((x, p) => x + valore(p), 0);
+      r.tot += r.pt[tipo];
     }
     out[q] = r;
   }
@@ -182,7 +187,7 @@ export function toCells(s, ctx = {}) {
   const colsA = { 1: { meta: 'G', trasf: 'I', puniz: 'K', drop: 'M' }, 2: { meta: 'U', trasf: 'W', puniz: 'Y', drop: 'AA' } };
   for (const q of [1, 2]) for (const [tipo, col] of Object.entries(colsA[q])) {
     const [t1, t2] = sc[q][tipo];
-    set('MOD A', `${col}15`, t1); set('MOD A', `${col}16`, t2); set('MOD A', `${col}17`, t1 + t2); set('MOD A', `${col}19`, (t1 + t2) * TIPI[tipo][1]);
+    set('MOD A', `${col}15`, t1); set('MOD A', `${col}16`, t2); set('MOD A', `${col}17`, t1 + t2); set('MOD A', `${col}19`, sc[q].pt[tipo]);
   }
   // colonna "t/min": tempo e minuto, es. 1°/23; il rientro può cadere nell'altro tempo
   const tMin = (tempo, min) => (String(min ?? '').trim() ? `${tempo}°/${String(min).trim()}` : '');

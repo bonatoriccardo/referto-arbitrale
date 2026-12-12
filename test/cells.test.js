@@ -140,3 +140,16 @@ test('mail di invio: data in testa all\'oggetto, testo con gara e firma', () => 
   assert.equal(mailInvio(s).oggetto, 'Referto SERIE B: Casa - Ospite');
   assert.doesNotMatch(mailInvio(s).corpo, /Data:/);
 });
+
+test('U14: trasformazione da 3 punti, sul cartellino resta una X tra le trasformazioni', () => {
+  const s = esempio();
+  const prima = score(s)[1];
+  s.punti.push({ squadra: 1, tempo: 2, tipo: 'trasf', valore: 3 });
+  const sc = score(s)[1];
+  assert.equal(sc.tot, prima.tot + 3);
+  assert.equal(sc.trasf[1], prima.trasf[1] + 1);
+  const c = toCells(s);
+  assert.equal(c['MOD A!I17'], String(prima.trasf[0] + prima.trasf[1] + 1));
+  assert.equal(c['MOD A!I19'], String(prima.pt.trasf + 3));
+  assert.equal(c['CARTELLINO!A35'], 'X'); // prima casella trasformazioni del 2° tempo
+});

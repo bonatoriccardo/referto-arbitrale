@@ -1,4 +1,4 @@
-import { emptyState, pagesToPrint, score, validate, TIPI, MATCH_KEYS, newMatch, matchState, pairsFor, nomeSquadra, LETTERE, mailInvio } from './cells.js';
+import { emptyState, pagesToPrint, score, validate, TIPI, TRASF3, valore, MATCH_KEYS, newMatch, matchState, pairsFor, nomeSquadra, LETTERE, mailInvio } from './cells.js';
 import { COMITATI, CAMPIONATI } from './data.js';
 import { renderPdf, countPages, fileName, overflowFields, useFonts } from './pdf.js';
 import * as store from './store.js';
@@ -186,9 +186,10 @@ const VIEWS = {
   partita: () => {
     const sc = score(cur()), h = ui.half;
     const add = q => Object.entries(TIPI).map(([tipo, [l, p]]) =>
-      `<button type="button" data-act="punto" data-q="${q}" data-tipo="${tipo}" aria-label="Aggiungi ${NOME_BTN[tipo]} a ${team(q)}">${NOME_BTN[tipo]}<small>+${p}</small></button>`).join('');
+      `<button type="button" data-act="punto" data-q="${q}" data-tipo="${tipo}" aria-label="Aggiungi ${NOME_BTN[tipo]} a ${team(q)}">${NOME_BTN[tipo]}<small>+${p}</small></button>`).join('')
+      + (cur().gara.campionato === TRASF3 ? `<button type="button" data-act="punto" data-q="${q}" data-tipo="trasf" data-valore="3" aria-label="Aggiungi Trasf. da 3 punti a ${team(q)}">Trasf.<small>+3</small></button>` : '');
     const ev = M().punti.map((p, i) => [p, i]).filter(([p]) => p.tempo == h).map(([p, i]) => `<div class="event">
-      <span><b>${NOME_BTN[p.tipo]}</b> ${team(p.squadra)}</span>
+      <span><b>${NOME_BTN[p.tipo]}${valore(p) !== TIPI[p.tipo][1] ? ` (${valore(p)} punti)` : ''}</b> ${team(p.squadra)}</span>
       <button type="button" class="link danger" data-act="del" data-list="punti" data-i="${i}">Elimina</button></div>`).join('');
     return `<h1>Partita</h1>${scelta()}
     <div class="board"><div class="half"><div class="seg" role="group" aria-label="Tempo">
@@ -474,7 +475,7 @@ document.addEventListener('click', async e => {
     case 'prev': ui.step ? go(ui.step - 1) : toHome(); break;
     case 'next': go(ui.step + 1); break;
     case 'half': ui.half = +d.v; render(); break;
-    case 'punto': M().punti.push({ squadra: +d.q, tempo: ui.half, tipo: d.tipo }); changed(true); break;
+    case 'punto': M().punti.push({ squadra: +d.q, tempo: ui.half, tipo: d.tipo, ...(d.valore && { valore: +d.valore }) }); changed(true); break;
     case 'setv': {
       const o = root(d.k), cur = get(o, d.k);
       const v = typeof cur === 'number' || /\.(squadra|tempo|tempoRientro)$/.test(d.k) ? +d.v : d.v === 'true' ? true : d.v === 'false' ? false : d.v;
