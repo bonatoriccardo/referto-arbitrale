@@ -115,15 +115,31 @@ export async function countPages(allegati) {
 async function addAttachment(doc, a) {
   if (a.tipo === 'application/pdf') {
     const src = await loadPdf(a);
-    for (const p of await doc.copyPages(src, src.getPageIndices())) doc.addPage(p);
+    for (const p of await doc.copyPages(src, src.getPageIndices())) toA4(doc.addPage(p));
     return;
   }
   let img;
   try { img = a.tipo === 'image/png' ? await doc.embedPng(a.bytes) : await doc.embedJpg(a.bytes); } catch { throw new Error(`Allegato non leggibile: ${a.nome}`); }
-  const page = doc.addPage(A4);
-  const s = Math.min((A4[0] - 2 * MARGIN) / img.width, (A4[1] - 2 * MARGIN) / img.height);
+  const [W, H] = a4For(img.width, img.height);
+  const page = doc.addPage([W, H]);
+  const s = Math.min((W - 2 * MARGIN) / img.width, (H - 2 * MARGIN) / img.height);
   const w = img.width * s, h = img.height * s;
-  page.drawImage(img, { x: (A4[0] - w) / 2, y: (A4[1] - h) / 2, width: w, height: h });
+  page.drawImage(img, { x: (W - w) / 2, y: (H - h) / 2, width: w, height: h });
+}
+
+/** A4 verticale o orizzontale secondo le proporzioni. */
+const a4For = (w, h) => w > h ? [A4[1], A4[0]] : A4;
+
+/** Porta a A4 una pagina di PDF allegato (es. scansioni da app, grandi quanto la foto in pixel): contenuto scalato e centrato. */
+function toA4(page) {
+  const { x, y, width, height } = page.getMediaBox();
+  const [W, H] = a4For(width, height); // misure non ruotate: un eventuale /Rotate resta valido
+  if (Math.abs(width - W) < 3 && Math.abs(height - H) < 3) return;
+  const s = Math.min(W / width, H / height);
+  page.scaleContent(s, s); // shortcut: annotazioni/link non riposizionati, rari nelle scansioni
+  page.translateContent((W - width * s) / 2 - x * s, (H - height * s) / 2 - y * s);
+  page.setMediaBox(0, 0, W, H);
+  page.setCropBox(0, 0, W, H);
 }
 
 /** sheets: output di sheetsToPrint (fogli e 'allegati:<categoria>') o di pagesToPrint ([foglio, celle]); allegati: {B,DAA,DAE,DOC: [{nome,tipo,bytes}]}; firma: PNG facoltativo */
