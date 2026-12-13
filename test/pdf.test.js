@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { PDFDocument } from '../vendor/pdf-lib.esm.min.js';
 import { renderPdf, countPages, fileName, layoutText } from '../src/pdf.js';
 import { toCells, sheetsToPrint } from '../src/cells.js';
 import { esempio } from './esempio.js';
@@ -41,6 +42,21 @@ test('allegati nelle posizioni giuste e contati', async () => {
   assert.equal(pages(out), 9);
   assert.match(pdftext(out, 3), /^\s*$/); // pagina 3 = foto MOD B (solo immagine)
   assert.match(pdftext(out, 5), /CARTELLINO GIALLO/);
+});
+
+test('allegati su pagine A4 (orizzontale per foto orizzontali, scansioni grandi rimpicciolite)', async () => {
+  const big = await PDFDocument.create();
+  big.addPage([1750, 2640]).drawText('SCANSIONE', { x: 100, y: 2500, size: 80 });
+  const s = esempio();
+  const allegati = { B: [fx('orizzontale.jpg'), fx('verticale.png')], DAA: [], DAE: [], DOC: [{ nome: 'scan.pdf', tipo: 'application/pdf', bytes: await big.save() }] };
+  s.mail.fogli = await countPages(allegati);
+  const out = await renderPdf(toCells(s), fields, template, sheetsToPrint(s), allegati);
+  const p = join(dir, 'o.pdf'); writeFileSync(p, out);
+  const sizes = [...execFileSync('pdfinfo', ['-f', '1', '-l', '99', p]).toString().matchAll(/Page\s+\d+ size:\s+([\d.]+) x ([\d.]+)/g)].map(m => [Math.round(m[1]), Math.round(m[2])]);
+  const a4 = [595, 842], land = [842, 595];
+  assert.deepEqual(sizes, [a4, a4, land, a4, a4, a4, a4, a4]);
+  const last = sizes.length;
+  assert.match(pdftext(out, last), /SCANSIONE/);
 });
 
 test('allegato non leggibile: errore chiaro', async () => {
