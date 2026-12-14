@@ -69,6 +69,7 @@ const motivo = v => page.click(`.sheet [data-v="${v}"]`);
   await page.click('text=Quarto ufficiale');
   await camera(garaPng);
   await page.click('text=Inquadra il QR dell\'arbitro'); await leggi();
+  await page.waitForSelector('text=Gara collegata al referto', { timeout: 5000 }).catch(() => {}); // la decodifica finisce dopo la chiusura della fotocamera
   check(await page.inputValue('[data-q4k="gara.casa"]') === 'Petrarca' && await page.locator('text=Gara collegata al referto').count() === 1, 'il quarto ufficiale si collega alla gara dell\'arbitro col QR');
   await page.fill('[data-q4k="gara.casa"]', 'Petrarca');
   await page.fill('[data-q4k="gara.ospite"]', 'Vicenza');
