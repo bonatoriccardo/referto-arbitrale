@@ -5,6 +5,7 @@ import * as store from './store.js';
 import * as att from './allegati.js';
 import * as drive from './drive.js';
 import * as q4ui from './quarto-ui.js';
+import { scansiona, decodifica } from './passaggio.js';
 
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -196,7 +197,8 @@ const VIEWS = {
     <div class="board"><div class="half"><div class="seg" role="group" aria-label="Tempo">
       ${[1, 2].map(t => `<button type="button" data-act="half" data-v="${t}" aria-pressed="${h === t}">${t}° tempo</button>`).join('')}</div></div>
       <div class="teams">${[1, 2].map(q => `<div class="team"><div class="name">${team(q)}</div><div class="pts" aria-live="polite">${sc[q].tot}</div><div class="add">${add(q)}</div></div>`).join('')}</div></div>
-    <label class="btn" style="width:100%;margin:0 0 16px">Importa dal quarto ufficiale<input type="file" accept="application/json,.json" data-act="import-q4" hidden></label>
+    <div class="q4in"><button type="button" class="btn primary" data-act="scan-q4">Inquadra il QR del quarto ufficiale</button>
+      <label class="btn">Apri il file<input type="file" accept="application/json,.json" data-act="import-q4" hidden></label></div>
     ${ui.msg ? `<div class="alert ${ui.msgErr ? 'err' : ''}">${esc(ui.msg)}</div>` : ''}
     <section class="panel"><h2>Punti del ${h}° tempo</h2>
     <p class="hint">Ogni segnatura viene stampata con una X nel cartellino.</p>
@@ -475,6 +477,8 @@ function importaQuarto(f) {
     + `• gialli/rossi: ${r.gialli.length + r.secondiGialli.length + r.rossi.length} (poi aggiungi cognome e tessera)\n\nProcedo?`;
   if (!confirm(testo)) return false;
   const m = M();
+  // squadre vuote nel referto: le prende dal quarto ufficiale (non nei triangolari, dove sono scelte da elenco)
+  if (!S.multi) for (const k of ['casa', 'ospite']) if (!S.gara[k] && f.gara?.[k]) S.gara[k] = f.gara[k];
   m.tempi = r.tempi.map((x, i) => ({ inizio: x.inizio || m.tempi[i]?.inizio || '', fine: x.fine || m.tempi[i]?.fine || '' }));
   for (const k of ['punti', 'sostTemp', 'sostDef', 'gialli', 'secondiGialli', 'rossi']) m[k] = r[k];
   ui.msg = 'Dati del quarto ufficiale importati: controlla i passi Sostituzioni e Provvedimenti.'; ui.msgErr = false;
@@ -487,6 +491,10 @@ document.addEventListener('click', async e => {
   if (!b || b.tagName === 'INPUT') return;
   const d = b.dataset;
   switch (d.act) {
+    case 'scan-q4': try {
+      const t = await scansiona();
+      if (t && importaQuarto(await decodifica(t))) changed();
+    } catch (err) { alertMsg(err.message); } render(); break;
     case 'quarto': ui.view = 'quarto'; ui.msg = ''; q4ui.apri(() => { q4ui.chiudi(); ui.view = 'home'; render(); scrollTo(0, 0); }); scrollTo(0, 0); break;
     case 'new': { const s = emptyState(); const p = store.loadProfile(); if (p) s.arbitro = p; openReport(s, p?.cognome ? 1 : 0); break; }
     case 'open': openReport(store.getReport(d.id), 1); break;

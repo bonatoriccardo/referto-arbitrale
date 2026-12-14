@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { extname } from 'node:path';
 const [shots = '/tmp'] = process.argv.slice(2);
 const url = 'https://referto.test/';
-const TYPES = { '.ttf': 'font/ttf', '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.pdf': 'application/pdf', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2' };
+const TYPES = { '.ttf': 'font/ttf', '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.pdf': 'application/pdf', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2' };
 const browser = await chromium.launch();
 const fail = m => { console.error('ERRORE:', m); process.exitCode = 1; };
 const check = (c, m) => (c ? console.log('ok -', m) : fail(m));
@@ -116,7 +116,10 @@ const motivo = v => page.click(`.sheet [data-v="${v}"]`);
   await avanti(30);
   await page.click('.cmd button:has-text("Fine 2° tempo")');
   await shot('5-fine');
-  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('text=Condividi il file con l\'arbitro')]);
+  await page.waitForSelector('[data-qr] svg');
+  const qrPng = (await page.locator('[data-qr]').screenshot()).toString('base64');
+  check(true, 'QR per l\'arbitro a schermo nel passo Fine gara');
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('text=Invia il file all\'arbitro')]);
   const file = await dl.path();
   const dati = JSON.parse(readFileSync(file, 'utf8'));
   check(dati.referto.punti.length === 4 && dati.referto.sostTemp.length === 2 && dati.referto.sostDef.length === 1, 'file per l\'arbitro con punti, temporanee e definitive');
@@ -128,7 +131,22 @@ const motivo = v => page.click(`.sheet [data-v="${v}"]`);
   await page.click('text=Avanti');
   await page.fill('[data-k="gara.casa"]', 'Petrarca'); await page.fill('[data-k="gara.ospite"]', 'Vicenza');
   await page.click('text=Avanti');
-  await page.setInputFiles('[data-act="import-q4"]', file);
+  // fotocamera finta: inquadra lo screenshot del QR fatto sul telefono del quarto ufficiale
+  await page.evaluate(png => {
+    navigator.mediaDevices.getUserMedia = async () => {
+      const img = new Image(); img.src = `data:image/png;base64,${png}`; await img.decode();
+      const cv = Object.assign(document.createElement('canvas'), { width: 640, height: 640 }), cx = cv.getContext('2d');
+      const disegna = () => { cx.fillStyle = '#777'; cx.fillRect(0, 0, 640, 640); cx.drawImage(img, 70, 70, 500, 500); };
+      const t0 = Date.now(); cx.fillStyle = '#777'; cx.fillRect(0, 0, 640, 640);
+      setInterval(() => Date.now() - t0 > 1500 && disegna(), 100); // il QR entra nell'inquadratura dopo un attimo
+      return cv.captureStream(10);
+    };
+  }, qrPng);
+  await page.click('text=Inquadra il QR del quarto ufficiale');
+  await page.waitForSelector('.sheet.scan video');
+  if (nome === 'telefono') await page.screenshot({ path: `${shots}/q4-${nome}-7-lettura-qr.png` });
+  for (let i = 0; i < 100 && await page.locator('.sheet.scan').count(); i++) { await page.clock.runFor(200); await page.waitForTimeout(50); }
+  check(!(await page.locator('.sheet.scan').count()), 'QR letto dalla fotocamera del telefono dell\'arbitro');
   await page.waitForFunction(() => document.querySelector('.board .pts')?.textContent !== '0', null, { timeout: 5000 }).catch(() => {});
   const pts = await page.locator('.board .pts').allTextContents();
   check(pts.join('-') === '12-3', `punteggio importato nel referto (${pts.join('-')})`);

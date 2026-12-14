@@ -1,6 +1,7 @@
 // Schermate del quarto ufficiale. Le regole stanno in quarto.js: qui solo disegno e tocchi.
 import * as Q4 from './quarto.js';
 import { CAMPIONATI } from './data.js';
+import { codifica, qrSvg } from './passaggio.js';
 
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -123,8 +124,11 @@ function vFine() {
   ${riga('Sostituzioni', e => e.tipo === 'cambio' && !Q4.TEMPORANEI.includes(e.motivo))}${riga('Temporanee', e => e.tipo === 'cambio' && Q4.TEMPORANEI.includes(e.motivo))}
   ${riga('Cartellini', e => e.tipo === 'cartellino')}</table></section>
   ${aperte.length ? `<div class="alert">Ci sono ${aperte.length} temporanee ancora aperte: segna il rientro oppure «Definitiva» nel passo Partita.</div>` : ''}
-  <section class="panel"><h2>Passa i dati all'arbitro</h2><p class="hint">Invia il file all'arbitro (WhatsApp, mail, AirDrop…). Lui apre il suo referto, passo Partita, «Importa dal quarto ufficiale».</p>
-  <button type="button" class="btn primary" data-q4="condividi" style="width:100%">Condividi il file con l'arbitro</button></section>`;
+  <section class="panel"><h2>Passa i dati all'arbitro</h2>
+  <p class="hint">L'arbitro apre il suo referto, passo Partita, tocca «Inquadra il QR del quarto ufficiale» e punta questo schermo. Funziona senza rete; si può rifare (anche all'intervallo): i nuovi dati sostituiscono i vecchi.</p>
+  <div class="qr" data-qr><p class="hint">Preparo il QR…</p></div>
+  <p class="hint">Se il QR non si legge, manda il file (WhatsApp, mail, AirDrop…): l'arbitro lo apre con «Apri il file».</p>
+  <button type="button" class="btn" data-q4="condividi" style="width:100%">Invia il file all'arbitro</button></section>`;
 }
 
 function vSheet() {
@@ -186,6 +190,8 @@ export function render() {
     ${step < 3 ? `<button type="button" class="btn primary" data-q4="next">${step === 1 ? 'Pronto: vai in campo' : `Avanti: ${PASSI[step + 1][1]}`}</button>` : ''}`;
   document.body.classList.toggle('q4-aperto', !!sheet);
   orologio();
+  const qr = $('[data-qr]');
+  if (qr) codifica(esporta()).then(t => { qr.innerHTML = qrSvg(t); }).catch(() => { qr.innerHTML = '<p class="hint">QR non disponibile su questo browser: usa «Invia il file».</p>'; });
 }
 
 // Ogni secondo aggiorna solo i numeri (non ridisegna: i tocchi restano fluidi); ridisegna quando cambia uno stato.
