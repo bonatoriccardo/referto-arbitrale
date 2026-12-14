@@ -102,7 +102,7 @@ function vPartita() {
     return `<div class="ev"><span class="min">${e.min}'</span><span>${what}</span><button type="button" class="link danger" data-q4="del" data-id="${e.id}">Annulla</button></div>`;
   }).join('');
   return `<div class="board q4board">
-    <div class="clock"><div class="t" data-clock>${mmss(Q4.gioco(Q, now()))}<small>${o.tempo}° tempo</small></div><div class="cmd">${comandi}</div></div>
+    <div class="clock"><div class="t" data-clock>${mmss(Q4.gioco(Q, now()))}<small>${o.tempo}° tempo</small></div><div class="cmd">${comandi}<button type="button" class="ref" data-q4="apri" data-tipo="regole">📖 Regole</button></div></div>
     ${timers(s)}
     <div class="teams">${[1, 2].map(q => `<div class="team"><div class="name">${nome(q)}</div><div class="pts">${sc[q]}</div>
       <div class="add">${Object.entries(PUNTI).map(([k, [l, p]]) => btn(q, 'apri', l, `+${p}`, `data-tipo="punto" data-punto="${k}"`)).join('')}
@@ -110,8 +110,7 @@ function vPartita() {
       <p class="mini">In campo ${s.inCampo[q].length} · sostituzioni ${s.sostUsate[q]}/${Q.squadre[q].maxSost}
       <button type="button" class="link" data-q4="nocontest" data-q="${q}">${s.noContest[q] ? 'No-contest: sì' : 'Mischie contese'}</button></p></div>`).join('')}</div></div>
   ${Object.entries(nc).filter(([, v]) => !v.ok).map(([q, v]) => `<div class="alert err">Mischie no-contest: ${nome(q)} deve avere ${v.attesi} giocatori in campo, ne risultano ${v.inCampo} (tabella World Rugby).</div>`).join('')}
-  <section class="panel"><h2>Cronologia</h2>${ev || '<div class="empty">Avvia il cronometro e tocca i pulsanti del tabellone.</div>'}</section>
-  <button type="button" class="ref" data-q4="apri" data-tipo="regole">📖 Regole</button>`;
+  <section class="panel"><h2>Cronologia</h2>${ev || '<div class="empty">Avvia il cronometro e tocca i pulsanti del tabellone.</div>'}</section>`;
 }
 
 function vFine() {

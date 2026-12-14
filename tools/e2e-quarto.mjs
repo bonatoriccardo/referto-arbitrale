@@ -11,8 +11,8 @@ const browser = await chromium.launch();
 const fail = m => { console.error('ERRORE:', m); process.exitCode = 1; };
 const check = (c, m) => (c ? console.log('ok -', m) : fail(m));
 
-for (const [nome, viewport] of [['telefono', { width: 390, height: 844 }], ['tablet', { width: 1024, height: 768 }]]) {
-  const ctx = await browser.newContext({ viewport, acceptDownloads: true, hasTouch: true, deviceScaleFactor: 2 });
+for (const [nome, viewport, colorScheme = 'light'] of [['telefono', { width: 390, height: 844 }], ['tablet', { width: 1024, height: 768 }], ['telefono-scuro', { width: 390, height: 844 }, 'dark'], ['tablet-scuro', { width: 1024, height: 768 }, 'dark']]) {
+  const ctx = await browser.newContext({ viewport, colorScheme, acceptDownloads: true, hasTouch: true, deviceScaleFactor: 2 });
   await ctx.route('https://referto.test/**', route => {
     const path = new URL(route.request().url()).pathname.replace(/^\/$/, '/index.html');
     try { route.fulfill({ body: readFileSync(new URL(`..${path}`, import.meta.url)), contentType: TYPES[extname(path)] || 'application/octet-stream' }); }
@@ -23,7 +23,19 @@ for (const [nome, viewport] of [['telefono', { width: 390, height: 844 }], ['tab
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   page.on('dialog', d => d.accept());
-  const shot = n => page.screenshot({ path: `${shots}/q4-${nome}-${n}.png`, fullPage: true });
+  // schermata come la vede il quarto ufficiale (in alto e in fondo alla pagina); la barra deve restare attaccata al fondo
+  const shot = async n => {
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.screenshot({ path: `${shots}/q4-${nome}-${n}.png` });
+    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    await page.screenshot({ path: `${shots}/q4-${nome}-${n}-fondo.png` });
+    const b = await page.evaluate(() => {
+      const nav = document.querySelector('.nav'), r = nav?.getBoundingClientRect();
+      const ultimo = [...document.querySelectorAll('main > *')].pop()?.getBoundingClientRect();
+      return { vuota: !nav || !r.height || !!document.querySelector('.sheet'), fondo: r && Math.round(r.bottom) === innerHeight, coperto: r && ultimo && ultimo.bottom > r.top + 1 };
+    });
+    check(b.vuota || (b.fondo && !b.coperto), `${n}: barra attaccata al fondo e contenuto non coperto`);
+  };
   const avanti = min => page.clock.runFor(min * 60000);
   const sheetBtn = t => page.locator('.sheet button', { hasText: t }).first();
 const motivo = v => page.click(`.sheet [data-v="${v}"]`);
