@@ -271,9 +271,10 @@ const VIEWS = {
       ${drive.linked() ? '<button type="button" class="btn" data-act="drive-pdf">Salva su Google Drive</button>' : ''}
       </div>
       ${com ? `<section class="panel" style="margin-top:12px"><h2>Invia dalla tua mail federale</h2>
-      <p class="hint">Va a ${esc(com.gs || com.email)}; la copia resta nella tua Posta inviata. E-mail e password restano solo su questo dispositivo.</p>
+      <p class="hint">Va a ${esc(com.gs || com.email)}; la copia resta nella tua Posta inviata. La password serve solo a spedire: non resta sul telefono, a meno che tu scelga di ricordarla.</p>
       <div class="grid"><label class="f">E-mail federale<input type="email" data-posta="user" value="${esc(posta().user ?? (/@federugby\.it$/i.test(S.arbitro.email || '') ? S.arbitro.email : ''))}" placeholder="nome.cognome@federugby.it" autocomplete="username"></label>
       <label class="f">Password<input type="password" data-posta="pass" value="${esc(posta().pass || '')}" autocomplete="current-password"></label></div>
+      <label class="check"><input type="checkbox" data-posta="ricorda" ${ricorda(posta()) ? 'checked' : ''}> Ricorda la password su questo telefono</label>
       ${pdf.file.size > MAX_INVIO ? `<p class="hint">Il PDF pesa ${(pdf.file.size / 1e6).toFixed(1)} MB: l'invio diretto arriva a ${MAX_INVIO / 1e6} MB. Usa meno foto oppure Scarica e invialo a mano.</p>`
         : '<div class="row" style="margin-top:12px"><button type="button" class="btn primary" data-act="invia">Invia al giudice sportivo</button><button type="button" class="btn" data-act="invia-prova">Prova: invialo a me</button></div>'}</section>` : ''}
       <div class="row" style="margin-top:12px">${S.inviato ? '<span class="tag sent">Inviato</span> <button type="button" class="btn small danger" data-act="free">Elimina gli allegati per liberare spazio</button>'
@@ -287,13 +288,26 @@ const FIRMA = 'firma.v1';
 const firma = () => { try { return localStorage.getItem(FIRMA); } catch { return null; } };
 const POSTA = 'posta.v1', MAX_INVIO = 4.4e6; // limite di Vercel per richiesta
 // la password resta com'è: uno spazio all'inizio o alla fine può farne parte
-const valorePosta = i => (i.dataset.posta === 'pass' ? i.value : i.value.trim());
-function posta() { try { return JSON.parse(localStorage.getItem(POSTA)) || {}; } catch { return {}; } }
+const valorePosta = i => (i.type === 'checkbox' ? i.checked : i.dataset.posta === 'pass' ? i.value : i.value.trim());
+// Password non ricordata (scelta di base, dicembre 2026): vive solo finché l'app resta aperta.
+// Chi l'aveva già salvata prima della scelta la ritrova, finché non toglie la spunta.
+let passMemoria = '';
+const ricorda = p => p.ricorda ?? Boolean(p.pass);
+function posta() {
+  let p; try { p = JSON.parse(localStorage.getItem(POSTA)) || {}; } catch { p = {}; }
+  return ricorda(p) ? p : { ...p, pass: passMemoria };
+}
+function salvaPosta(p) {
+  const { pass = '', ...resto } = p;
+  const r = ricorda(p);
+  passMemoria = r ? '' : pass;
+  try { localStorage.setItem(POSTA, JSON.stringify(r ? { ...resto, pass, ricorda: true } : { ...resto, ricorda: false })); } catch { /* spazio pieno: si reinseriscono */ }
+}
 async function inviaReferto(to) {
   // valori presi dai campi: l'e-mail precompilata e il riempimento automatico del telefono non sempre generano l'evento input
   const p = { ...posta() };
   document.querySelectorAll('[data-posta]').forEach(i => { p[i.dataset.posta] = valorePosta(i); });
-  try { localStorage.setItem(POSTA, JSON.stringify(p)); } catch { /* spazio pieno: si reinseriscono */ }
+  salvaPosta(p);
   const f = new FormData();
   if (!p.user || !p.pass) throw new Error('Inserisci la tua e-mail federale e la password.');
   const m = mailInvio(S);
@@ -430,7 +444,7 @@ function openReport(s, step) {
 // ---------- eventi
 document.addEventListener('input', e => {
   const pk = e.target.dataset?.posta;
-  if (pk) { try { localStorage.setItem(POSTA, JSON.stringify({ ...posta(), [pk]: valorePosta(e.target) })); } catch { /* spazio pieno: si reinseriscono */ } return; }
+  if (pk) { salvaPosta({ ...posta(), [pk]: valorePosta(e.target) }); return; }
   const k = e.target.dataset?.k;
   if (!k || !S) return;
   set(root(k), k, e.target.value);
