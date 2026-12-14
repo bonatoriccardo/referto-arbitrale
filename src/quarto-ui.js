@@ -1,7 +1,7 @@
 // Schermate del quarto ufficiale. Le regole stanno in quarto.js: qui solo disegno e tocchi.
 import * as Q4 from './quarto.js';
 import { CAMPIONATI } from './data.js';
-import { codifica, qrSvg } from './passaggio.js';
+import { codifica, decodifica, qrSvg, scansiona } from './passaggio.js';
 
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -44,6 +44,8 @@ function vGara() {
   const g = Q.gara;
   const f = (l, k, o = '') => `<label class="f">${l}<input data-q4k="${k}" value="${esc(g[k.split('.')[1]])}" ${o} autocomplete="off"></label>`;
   return `<h1>Gara</h1><p class="hint">Prepara tutto prima del calcio d'inizio: in partita tocchi solo i pulsanti. Resta su questo dispositivo, anche senza rete.</p>
+  <section class="panel"><h2>Dall'arbitro</h2><p class="hint">L'arbitro mostra il QR della gara dal suo referto (passo Gara): inquadralo e squadre e campionato si compilano da soli.</p>
+  <button type="button" class="btn primary" data-q4="scan-gara" style="width:100%">Inquadra il QR dell'arbitro</button>${'rif' in g ? '<p class="okline">✓ Gara collegata al referto dell\'arbitro</p>' : ''}</section>
   <section class="panel"><div class="grid">${f('Squadra 1 (casa)', 'gara.casa')}${f('Squadra 2 (ospite)', 'gara.ospite')}
   <label class="f">Campionato<select data-q4k="gara.campionato"><option value=""></option>${CAMPIONATI.map(c => `<option ${c === g.campionato ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
   ${f('Durata di un tempo (minuti)', 'gara.durata', 'inputmode="numeric"')}${f('Intervallo (minuti, max 15)', 'gara.intervallo', 'inputmode="numeric"')}
@@ -296,6 +298,12 @@ document.addEventListener('click', async e => {
     }
     case 'definitiva': if (!confirm('Il giocatore non è rientrato in tempo: la sostituzione diventa definitiva. Confermi?')) return; Q4.definitiva(Q, t, +d.id); break;
     case 'del': if (!confirm('Annullare questo evento?')) return; Q.eventi = Q.eventi.filter(x => x.id !== +d.id && x.ref !== +d.id); break;
+    case 'scan-gara': try {
+      const testo = await scansiona(); if (!testo) return;
+      const f = await decodifica(testo);
+      if (f.tipo !== 'gara-arbitro') throw new Error('Questo non è il QR della gara: l\'arbitro lo trova nel passo Gara del referto.');
+      Object.assign(Q.gara, { casa: f.gara.casa, ospite: f.gara.ospite, campionato: f.gara.campionato, rif: f.gara.rif });
+    } catch (err) { alert(err.message); return; } break;
     case 'condividi': {
       const file = new File([JSON.stringify(esporta())], `quarto-ufficiale-${(Q.gara.casa || 'casa').replace(/\W+/g, '')}-${(Q.gara.ospite || 'ospite').replace(/\W+/g, '')}.json`, { type: 'application/json' });
       try { if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: 'Dati del quarto ufficiale' }); return; } } catch { return; /* annullato */ }
@@ -308,4 +316,4 @@ document.addEventListener('click', async e => {
 });
 
 // Il file per l'arbitro: solo ciò che va nel referto, più le squadre per controllo.
-export const esporta = () => ({ tipo: 'quarto-ufficiale', v: 1, gara: { casa: Q.gara.casa, ospite: Q.gara.ospite }, referto: Q4.perReferto(Q, now()) });
+export const esporta = () => ({ tipo: 'quarto-ufficiale', v: 1, gara: { casa: Q.gara.casa, ospite: Q.gara.ospite, rif: Q.gara.rif || '' }, referto: Q4.perReferto(Q, now()) });

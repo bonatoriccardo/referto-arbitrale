@@ -23,6 +23,16 @@ export function qrSvg(testo) {
   return q.createSvgTag({ cellSize: 4, margin: 4, scalable: true, alt: 'QR per l\'arbitro' });
 }
 
+// QR a tutto schermo sopra la pagina, con Chiudi.
+export function mostraQr(testo, titolo, nota) {
+  const box = document.createElement('div');
+  box.innerHTML = `<div class="dim"></div><div class="sheet" role="dialog" aria-label="${titolo}"><h2>${titolo}</h2><p class="hint">${nota}</p>
+    <div class="qr">${qrSvg(testo)}</div><div class="row"><button type="button" class="btn" style="width:100%">Chiudi</button></div></div>`;
+  const chiudi = () => { box.remove(); document.body.classList.remove('q4-aperto'); };
+  box.querySelector('button').onclick = chiudi; box.querySelector('.dim').onclick = chiudi;
+  document.body.append(box); document.body.classList.add('q4-aperto');
+}
+
 // Lettore con la fotocamera posteriore. BarcodeDetector dove c'è (Android), altrimenti jsQR (iPhone), caricato solo ora.
 let jsQR = null;
 const caricaJsQR = () => jsQR || (jsQR = new Promise((ok, ko) => {

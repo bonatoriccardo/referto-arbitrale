@@ -22,7 +22,7 @@ for (const [nome, viewport, colorScheme = 'light'] of [['telefono', { width: 390
   await page.clock.install({ time: new Date('2026-12-14T14:25:00Z') });
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
-  page.on('dialog', d => d.accept());
+  const dialoghi = []; page.on('dialog', d => { dialoghi.push(d.message()); d.accept(); });
   // schermata come la vede il quarto ufficiale (in alto e in fondo alla pagina); la barra deve restare attaccata al fondo
   const shot = async n => {
     await page.evaluate(() => scrollTo(0, 0));
@@ -41,10 +41,35 @@ for (const [nome, viewport, colorScheme = 'light'] of [['telefono', { width: 390
 const motivo = v => page.click(`.sheet [data-v="${v}"]`);
   const key = (sez, n) => page.locator('.sheet .q4keys').nth(sez).locator(`button:text-is("${n}")`);
   const team = q => page.locator('.q4board .team').nth(q - 1);
+  // fotocamera finta: inquadra lo screenshot di un QR fatto sull'altro telefono
+  const camera = png => page.evaluate(png => {
+    navigator.mediaDevices.getUserMedia = async () => {
+      const img = new Image(); img.src = `data:image/png;base64,${png}`; await img.decode();
+      const cv = Object.assign(document.createElement('canvas'), { width: 640, height: 640 }), cx = cv.getContext('2d');
+      const disegna = () => { cx.fillStyle = '#777'; cx.fillRect(0, 0, 640, 640); cx.drawImage(img, 70, 70, 500, 500); };
+      const t0 = Date.now(); cx.fillStyle = '#777'; cx.fillRect(0, 0, 640, 640);
+      setInterval(() => Date.now() - t0 > 1500 && disegna(), 100); // il QR entra nell'inquadratura dopo un attimo
+      return cv.captureStream(10);
+    };
+  }, png);
+  const leggi = async () => { for (let i = 0; i < 100 && await page.locator('.sheet.scan').count(); i++) { await page.clock.runFor(200); await page.waitForTimeout(50); } };
   console.log(`--- ${nome}`);
 
   await page.goto(url);
+  // l'arbitro prepara la gara e la passa al quarto ufficiale con un QR
+  await page.click('text=Nuovo referto');
+  await page.fill('[data-k="arbitro.nome"]', 'Mario'); await page.fill('[data-k="arbitro.cognome"]', 'Rossi');
+  await page.click('text=Avanti');
+  await page.fill('[data-k="gara.casa"]', 'Petrarca'); await page.fill('[data-k="gara.ospite"]', 'Vicenza');
+  await page.click('text=Mostra il QR della gara');
+  const garaPng = (await page.locator('.sheet .qr').screenshot()).toString('base64');
+  if (nome === 'telefono') await page.screenshot({ path: `${shots}/q4-${nome}-0-qr-gara-arbitro.png` });
+  await page.click('.sheet button:has-text("Chiudi")');
+  await page.click('#home');
   await page.click('text=Quarto ufficiale');
+  await camera(garaPng);
+  await page.click('text=Inquadra il QR dell\'arbitro'); await leggi();
+  check(await page.inputValue('[data-q4k="gara.casa"]') === 'Petrarca' && await page.locator('text=Gara collegata al referto').count() === 1, 'il quarto ufficiale si collega alla gara dell\'arbitro col QR');
   await page.fill('[data-q4k="gara.casa"]', 'Petrarca');
   await page.fill('[data-q4k="gara.ospite"]', 'Vicenza');
   await page.selectOption('[data-q4k="gara.campionato"]', 'SERIE B');
@@ -130,30 +155,20 @@ const motivo = v => page.click(`.sheet [data-v="${v}"]`);
   check(dati.referto.punti.length === 4 && dati.referto.sostTemp.length === 2 && dati.referto.sostDef.length === 1, 'file per l\'arbitro con punti, temporanee e definitive');
 
   // l'arbitro importa nel suo referto
+  // l'arbitro riapre lo stesso referto: nessun avviso di gara diversa
   await page.click('#home');
-  await page.click('text=Nuovo referto');
-  await page.fill('[data-k="arbitro.nome"]', 'Mario'); await page.fill('[data-k="arbitro.cognome"]', 'Rossi');
-  await page.click('text=Avanti');
-  await page.fill('[data-k="gara.casa"]', 'Petrarca'); await page.fill('[data-k="gara.ospite"]', 'Vicenza');
-  await page.click('text=Avanti');
-  // fotocamera finta: inquadra lo screenshot del QR fatto sul telefono del quarto ufficiale
-  await page.evaluate(png => {
-    navigator.mediaDevices.getUserMedia = async () => {
-      const img = new Image(); img.src = `data:image/png;base64,${png}`; await img.decode();
-      const cv = Object.assign(document.createElement('canvas'), { width: 640, height: 640 }), cx = cv.getContext('2d');
-      const disegna = () => { cx.fillStyle = '#777'; cx.fillRect(0, 0, 640, 640); cx.drawImage(img, 70, 70, 500, 500); };
-      const t0 = Date.now(); cx.fillStyle = '#777'; cx.fillRect(0, 0, 640, 640);
-      setInterval(() => Date.now() - t0 > 1500 && disegna(), 100); // il QR entra nell'inquadratura dopo un attimo
-      return cv.captureStream(10);
-    };
-  }, qrPng);
+  await page.click('[data-act="open"]');
+  await page.click('[data-act="step"][data-i="2"]');
+  dialoghi.length = 0;
+  await camera(qrPng);
   await page.click('text=Inquadra il QR del quarto ufficiale');
   await page.waitForSelector('.sheet.scan video');
   if (nome === 'telefono') await page.screenshot({ path: `${shots}/q4-${nome}-7-lettura-qr.png` });
-  for (let i = 0; i < 100 && await page.locator('.sheet.scan').count(); i++) { await page.clock.runFor(200); await page.waitForTimeout(50); }
+  await leggi();
   check(!(await page.locator('.sheet.scan').count()), 'QR letto dalla fotocamera del telefono dell\'arbitro');
   await page.waitForFunction(() => document.querySelector('.board .pts')?.textContent !== '0', null, { timeout: 5000 }).catch(() => {});
   const pts = await page.locator('.board .pts').allTextContents();
+  check(dialoghi.some(m => m.includes('Procedo?')) && !dialoghi.some(m => m.includes('altro referto')), 'i dati tornano nel referto che ha preparato la gara');
   check(pts.join('-') === '12-3', `punteggio importato nel referto (${pts.join('-')})`);
   check((await page.inputValue('[data-k="tempi.0.inizio"]')) === '15:30', 'orario di inizio importato');
   await page.click('text=Avanti');
