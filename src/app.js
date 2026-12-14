@@ -506,7 +506,7 @@ document.addEventListener('click', async e => {
       const t = await scansiona();
       if (t && importaQuarto(await decodifica(t))) changed();
     } catch (err) { alertMsg(err.message); } render(); break;
-    case 'quarto': ui.view = 'quarto'; ui.msg = ''; $('#saved').textContent = ''; // «Salvato» è del referto q4ui.apri(() => { q4ui.chiudi(); ui.view = 'home'; render(); scrollTo(0, 0); }); scrollTo(0, 0); break;
+    case 'quarto': ui.view = 'quarto'; ui.msg = ''; $('#saved').textContent = ''; q4ui.apri(() => { q4ui.chiudi(); ui.view = 'home'; render(); scrollTo(0, 0); }); scrollTo(0, 0); break;
     case 'new': { const s = emptyState(); const p = store.loadProfile(); if (p) s.arbitro = p; openReport(s, p?.cognome ? 1 : 0); break; }
     case 'open': openReport(store.getReport(d.id), 1); break;
     case 'rm': if (confirm('Eliminare questo referto e i suoi allegati?')) { store.deleteReport(d.id); await att.removeAll(d.id).catch(() => {}); render(); } break;
