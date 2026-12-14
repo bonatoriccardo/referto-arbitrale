@@ -16,7 +16,9 @@ const NOME_COLORE = { giallo: 'Giallo', rosso: 'Rosso', secondoGiallo: '2° gial
 let Q = null, step = 0, sheet = null, home = () => {}, tick = null, lock = null, avvisati = new Set();
 const now = () => Date.now();
 const nome = q => esc((q == 2 ? Q.gara.ospite : Q.gara.casa) || (q == 2 ? 'Ospite' : 'Casa'));
-function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }
+function load() {
+  try { const q = JSON.parse(localStorage.getItem(KEY)); if (q) q.gara = { intervallo: 15, durataSupp: 10, ...q.gara }; return q; } catch { return null; }
+}
 function save() { try { localStorage.setItem(KEY, JSON.stringify(Q)); } catch { /* spazio pieno: resta in memoria */ } }
 const mmss = ms => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const ora = ts => new Date(ts).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
@@ -44,7 +46,9 @@ function vGara() {
   return `<h1>Gara</h1><p class="hint">Prepara tutto prima del calcio d'inizio: in partita tocchi solo i pulsanti. Resta su questo dispositivo, anche senza rete.</p>
   <section class="panel"><div class="grid">${f('Squadra 1 (casa)', 'gara.casa')}${f('Squadra 2 (ospite)', 'gara.ospite')}
   <label class="f">Campionato<select data-q4k="gara.campionato"><option value=""></option>${CAMPIONATI.map(c => `<option ${c === g.campionato ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
-  ${f('Durata di un tempo (minuti)', 'gara.durata', 'inputmode="numeric"')}</div></section>
+  ${f('Durata di un tempo (minuti)', 'gara.durata', 'inputmode="numeric"')}${f('Intervallo (minuti, max 15)', 'gara.intervallo', 'inputmode="numeric"')}
+  ${f('Tempo supplementare (minuti)', 'gara.durataSupp', 'inputmode="numeric"')}</div>
+  <p class="hint">Intervallo e supplementari li fissa il regolamento del campionato (Legge 5). I supplementari si avviano a fine gara, solo se servono.</p></section>
   <section class="panel quiet"><h2>Nuova gara</h2><p class="hint">Cancella la gara su questo dispositivo e ne inizia una vuota.</p>
   <button type="button" class="btn danger" data-q4="reset">Inizia una nuova gara</button></section>`;
 }
@@ -66,13 +70,19 @@ function vSquadre() {
 }
 
 function timers(s) {
-  const t = now(), out = [];
+  const t = now(), out = [], iv = Q4.intervallo(Q);
+  // intervallo: conto alla rovescia dopo il 1° tempo; prima e tra i supplementari conta solo il tempo passato
+  if (iv) {
+    const max = iv.prossimo === 2 ? iv.da + Q.gara.intervallo * 60000 : null;
+    out.push(`<div class="tm ${max && t > max ? 'late' : ''}"><span class="c i"></span><span><b>Intervallo</b> · poi ${Q4.nomeTempo(iv.prossimo)}
+      <small>dalle ${ora(iv.da)}${max ? ` · ripresa entro le ${ora(max)}` : ''}</small></span><span class="left" data-k="int">${mmss(max ? Math.max(0, max - t) : t - iv.da)}</span></div>`);
+  }
   for (const q of [1, 2]) {
-    for (const x of s.temp[q].filter(x => x.aperta || x.stato === 'rientro al via del 2° tempo')) {
+    for (const x of s.temp[q].filter(x => x.aperta || x.stato === 'rientro al via del prossimo tempo')) {
       const [mi] = Q4.MEDICI[x.motivo];
       out.push(`<div class="tm ${x.scaduto ? 'late' : x.dalMinimo ? 'ok' : ''}"><span class="c ${x.motivo === 'sangue' ? 'b' : 'h'}"></span>
         <span><b>${NOME_MOTIVO[x.motivo]} · ${nome(q)} n° ${x.esce} ↔ ${x.entra}</b>
-        <small>uscito alle ${ora(x.ts)} · ${x.minimo === x.massimo ? `rientro alle ${ora(x.massimo)}` : `${mi ? `rientro dalle ${ora(x.minimo)} ` : ''}entro le ${ora(x.massimo)}`}${x.stato === 'rientro al via del 2° tempo' ? ' · rientra al via del 2° tempo' : ''}${x.scaduto ? ' · <b>tempo scaduto: si era presentato?</b>' : ''}</small></span>
+        <small>uscito alle ${ora(x.ts)} · ${x.minimo === x.massimo ? `rientro alle ${ora(x.massimo)}` : `${mi ? `rientro dalle ${ora(x.minimo)} ` : ''}entro le ${ora(x.massimo)}`}${x.stato === 'rientro al via del prossimo tempo' ? ` · rientra al via del ${Q4.nomeTempo(Q.orologio.tempo)}` : ''}${x.scaduto ? ' · <b>tempo scaduto: si era presentato?</b>' : ''}</small></span>
         <span class="left" data-k="t${x.id}">${mmss(x.restaReale)}</span>
         <span class="tmb"><button type="button" class="tmbtn" data-q4="rientro" data-id="${x.id}">Rientrato</button>
         ${x.scaduto ? `<button type="button" class="tmbtn no" data-q4="definitiva" data-id="${x.id}">Definitiva</button>` : ''}</span></div>`);
@@ -89,10 +99,11 @@ function timers(s) {
 
 function vPartita() {
   const s = Q4.stato(Q, now()), o = Q.orologio, sc = punteggio(), nc = Q4.avvisiNoContest(Q, now());
-  const finito = o.fini.length === 2;
-  const comandi = finito ? '<span class="fin">Gara finita</span>'
-    : o.corre ? `<button type="button" data-q4="pausa">Pausa</button><button type="button" data-q4="fine-tempo">Fine ${o.tempo}° tempo</button>`
-      : `<button type="button" class="go" data-q4="avvia">${o.inizi.length < o.tempo ? `Via ${o.tempo}° tempo` : 'Riprendi'}</button>${o.inizi.length >= o.tempo ? `<button type="button" data-q4="fine-tempo">Fine ${o.tempo}° tempo</button>` : ''}`;
+  const nt = Q4.nomeTempo(o.tempo);
+  const nb = nt.replace('supplementare', 'suppl.'); // sui pulsanti, così stanno su una riga
+  const comandi = Q4.finita(Q) ? `<span class="fin">Gara finita</span>${o.tempo === 2 ? '<button type="button" data-q4="supplementari">Tempi supplementari</button>' : ''}`
+    : o.corre ? `<button type="button" data-q4="pausa">Pausa</button><button type="button" data-q4="fine-tempo">Fine ${nb}</button>`
+      : `<button type="button" class="go" data-q4="avvia">${o.inizi.length < o.tempo ? `Via ${nb}` : 'Riprendi'}</button>${o.inizi.length >= o.tempo ? `<button type="button" data-q4="fine-tempo">Fine ${nb}</button>` : ''}`;
   const btn = (q, act, l, small, extra = '') => `<button type="button" data-q4="${act}" data-q="${q}" ${extra}>${l}<small>${small}</small></button>`;
   const ev = Q.eventi.slice().reverse().map(e => {
     const what = e.tipo === 'punto' ? `<b>${PUNTI[e.punto][0]}</b> · ${nome(e.squadra)} ${e.n ? `<small>n° ${esc(e.n)}</small>` : ''}`
@@ -103,7 +114,7 @@ function vPartita() {
     return `<div class="ev"><span class="min">${e.min}'</span><span>${what}</span><button type="button" class="link danger" data-q4="del" data-id="${e.id}">Annulla</button></div>`;
   }).join('');
   return `<div class="board q4board">
-    <div class="clock"><div class="t" data-clock>${mmss(Q4.gioco(Q, now()))}<small>${o.tempo}° tempo</small></div><div class="cmd">${comandi}<button type="button" class="ref" data-q4="apri" data-tipo="regole">📖 Regole</button></div></div>
+    <div class="clock"><div class="t" data-clock>${mmss(Q4.gioco(Q, now()))}<small>${nt}</small></div><div class="cmd">${comandi}<button type="button" class="ref" data-q4="apri" data-tipo="regole">📖 Regole</button></div></div>
     ${timers(s)}
     <div class="teams">${[1, 2].map(q => `<div class="team"><div class="name">${nome(q)}</div><div class="pts">${sc[q]}</div>
       <div class="add">${Object.entries(PUNTI).map(([k, [l, p]]) => btn(q, 'apri', l, `+${p}`, `data-tipo="punto" data-punto="${k}"`)).join('')}
@@ -123,6 +134,7 @@ function vFine() {
   ${riga('Mete', e => e.punto === 'meta')}${riga('Trasformazioni', e => e.punto === 'trasf')}${riga('Piazzati / drop', e => e.punto === 'puniz' || e.punto === 'drop')}
   ${riga('Sostituzioni', e => e.tipo === 'cambio' && !Q4.TEMPORANEI.includes(e.motivo))}${riga('Temporanee', e => e.tipo === 'cambio' && Q4.TEMPORANEI.includes(e.motivo))}
   ${riga('Cartellini', e => e.tipo === 'cartellino')}</table></section>
+  ${Q4.finita(Q) && Q.orologio.tempo === 2 ? `<div class="alert">Pareggio in una gara a eliminazione? <button type="button" class="link" data-q4="supplementari">Gioca i tempi supplementari</button></div>` : ''}
   ${aperte.length ? `<div class="alert">Ci sono ${aperte.length} temporanee ancora aperte: segna il rientro oppure «Definitiva» nel passo Partita.</div>` : ''}
   <section class="panel"><h2>Passa i dati all'arbitro</h2>
   <p class="hint">L'arbitro apre il suo referto, passo Partita, tocca «Inquadra il QR del quarto ufficiale» e punta questo schermo. Funziona senza rete; si può rifare (anche all'intervallo): i nuovi dati sostituiscono i vecchi.</p>
@@ -206,14 +218,16 @@ function orologio() {
 function secondo() {
   if (!Q || step !== 2) return;
   const s = Q4.stato(Q, now());
-  const firma = JSON.stringify([1, 2].map(q => [s.temp[q].map(t => t.stato), s.sanzioni[q].map(z => z.finita), s.inCampo[q]]));
+  const iv = Q4.intervallo(Q), maxIv = iv?.prossimo === 2 ? iv.da + Q.gara.intervallo * 60000 : null, t0 = now();
+  const firma = JSON.stringify([!!iv, maxIv && t0 > maxIv, [1, 2].map(q => [s.temp[q].map(t => t.stato), s.sanzioni[q].map(z => z.finita), s.inCampo[q]])]);
+  if (maxIv && t0 > maxIv && !avvisati.has(`int${iv.da}`)) { avvisati.add(`int${iv.da}`); if (ultimo) suona(); }
   // allo scadere di un conto: vibrazione e suono
   for (const q of [1, 2]) for (const x of [...s.temp[q].filter(t => t.dalMinimo && t.motivo !== 'sangue').map(t => `t${t.id}min`), ...s.temp[q].filter(t => t.scaduto).map(t => `t${t.id}`), ...s.sanzioni[q].filter(z => z.finita).map(z => `z${z.id}`)])
     if (!avvisati.has(x)) { avvisati.add(x); if (ultimo) suona(); }
   if (firma !== ultimo) { const primo = !ultimo; ultimo = firma; if (!primo && !sheet) return render(); }
   const c = $('[data-clock]'); if (c) c.firstChild.nodeValue = mmss(Q4.gioco(Q, now()));
   // solo i numeri: i pulsanti restano al loro posto e il tocco non si perde
-  const resta = {};
+  const resta = { int: iv ? mmss(maxIv ? Math.max(0, maxIv - t0) : t0 - iv.da) : '' };
   for (const q of [1, 2]) { for (const t of s.temp[q]) resta[`t${t.id}`] = mmss(t.restaReale); for (const z of s.sanzioni[q]) resta[`z${z.id}`] = z.finita ? 'fatto' : mmss(z.restaGioco); }
   for (const el of document.querySelectorAll('.tm .left[data-k]')) el.textContent = resta[el.dataset.k] ?? el.textContent;
 }
@@ -231,7 +245,7 @@ const set = (path, v) => { const ks = path.split('.'), last = ks.pop(); ks.reduc
 document.addEventListener('input', e => {
   if (!Q) return;
   const k = e.target.dataset?.q4k, num = e.target.dataset?.q4num;
-  if (k) { set(k, /durata|maxSost/.test(k) ? +e.target.value || 0 : e.target.value); save(); if (e.target.tagName === 'SELECT') render(); }
+  if (k) { set(k, /durata|intervallo|maxSost/.test(k) ? +e.target.value || 0 : e.target.value); save(); if (e.target.tagName === 'SELECT') render(); }
   if (num) { const [q, l, i] = num.split('.'); Q.squadre[q][l][i].n = e.target.value === '' ? '' : +e.target.value; save(); }
 });
 document.addEventListener('change', e => {
@@ -255,7 +269,8 @@ document.addEventListener('click', async e => {
     case 'panca-del': Q.squadre[d.q].panchina.pop(); break;
     case 'avvia': Q4.avvia(Q, t); break;
     case 'pausa': Q4.pausa(Q, t); break;
-    case 'fine-tempo': if (!confirm(`Chiudere il ${Q.orologio.tempo}° tempo?`)) return; Q4.fineTempo(Q, t); if (Q.orologio.fini.length === 2) step = 3; break;
+    case 'fine-tempo': if (!confirm(`Chiudere il ${Q4.nomeTempo(Q.orologio.tempo)}?`)) return; Q4.fineTempo(Q, t); if (Q4.finita(Q)) step = 3; break;
+    case 'supplementari': if (!confirm(`Si giocano i tempi supplementari (2 × ${Q.gara.durataSupp}')?`)) return; Q4.supplementari(Q); step = 2; break;
     case 'nocontest': Q4.noContest(Q, t, +d.q); break;
     case 'apri': sheet = { tipo: d.tipo, q: +d.q || 1, punto: d.punto, ...(d.esce && { esce: +d.esce }), ...(d.motivo && { motivo: d.motivo }) }; break;
     case 'chiudi': sheet = null; break;

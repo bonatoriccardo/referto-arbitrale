@@ -14,20 +14,23 @@ const CONTANO = ['tattico', 'infortunio', 'commozione', 'rosso20']; // le tempor
 const MAI_PIU = ['infortunio', 'commozione']; // 3.21, 3.24
 const SANZIONE = { giallo: 10, rosso20: 20 }; // minuti di gioco
 
-export function nuovoQuarto({ casa = '', ospite = '', campionato = '', durata = 40 } = {}) {
+export function nuovoQuarto({ casa = '', ospite = '', campionato = '', durata = 40, intervallo = 15, durataSupp = 10 } = {}) {
   const squadra = () => ({
     cap: '', vice: '', maxSost: 8,
     titolari: Array.from({ length: 15 }, (_, i) => ({ n: i + 1, ruoli: [['PS'], ['T'], ['PD']][i] || [] })),
     panchina: Array.from({ length: 8 }, (_, i) => ({ n: 16 + i, ruoli: [] })),
   });
-  return { gara: { casa, ospite, campionato, durata }, squadre: { 1: squadra(), 2: squadra() },
+  return { gara: { casa, ospite, campionato, durata, intervallo, durataSupp }, squadre: { 1: squadra(), 2: squadra() },
     orologio: { tempo: 1, corre: false, base: 0, da: 0, inizi: [], fini: [] }, eventi: [], seq: 0 };
 }
 
 // ---------- orologio ----------
 export const gioco = (Q, now) => Q.orologio.base + (Q.orologio.corre ? now - Q.orologio.da : 0);
-// Minuto da scrivere sul referto: si conta dall'inizio della gara (il 2° tempo parte da 41).
-export const minuto = (Q, now) => Math.floor(gioco(Q, now) / MIN) + 1 + (Q.orologio.tempo === 2 ? Q.gara.durata : 0);
+// Tempi 1-2 regolamentari, 3-4 supplementari (Legge 5: durata e intervallo li decide il regolamento della competizione).
+export const nomeTempo = t => (t <= 2 ? `${t}° tempo` : `${t - 2}° supplementare`);
+const inizioTempo = (g, t) => (t <= 2 ? (t - 1) * g.durata : 2 * g.durata + (t - 3) * (g.durataSupp ?? 10));
+// Minuto da scrivere sul referto: si conta dall'inizio della gara (il 2° tempo parte da 41, il 1° supplementare da 81).
+export const minuto = (Q, now) => Math.floor(gioco(Q, now) / MIN) + 1 + inizioTempo(Q.gara, Q.orologio.tempo);
 export function avvia(Q, now) {
   const o = Q.orologio; if (o.corre) return;
   if (o.inizi.length < o.tempo) o.inizi.push(now);
@@ -36,11 +39,20 @@ export function avvia(Q, now) {
 export function pausa(Q, now) { const o = Q.orologio; if (!o.corre) return; o.base += now - o.da; o.corre = false; }
 export function fineTempo(Q, now) {
   pausa(Q, now); const o = Q.orologio; o.fini[o.tempo - 1] = now;
-  // il tempo di gioco delle sanzioni in corso passa al 2° tempo: si salva quanto ne era trascorso
-  if (o.tempo === 1) { o.giocoPrimo = o.base; o.tempo = 2; o.base = 0; }
+  // dopo il 2° tempo la gara è finita, salvo supplementari (li chiede il quarto uomo)
+  if (o.tempo === 1 || o.tempo === 3) prossimo(o);
 }
-// Tempo di gioco totale (1° + 2°) per i conti delle sanzioni, che continuano nel 2° tempo.
-const giocoTot = (Q, now) => (Q.orologio.tempo === 2 ? Q.orologio.giocoPrimo || 0 : 0) + gioco(Q, now);
+export function supplementari(Q) { const o = Q.orologio; if (o.tempo === 2 && o.fini[1] != null) prossimo(o); }
+// il tempo di gioco delle sanzioni in corso passa al tempo dopo: si salva quanto ne era trascorso
+function prossimo(o) { o.giocoPrec = (o.giocoPrec ?? o.giocoPrimo ?? 0) + o.base; o.tempo++; o.base = 0; }
+export const finita = Q => { const o = Q.orologio; return o.fini.length === 4 || (o.tempo === 2 && o.fini.length === 2); };
+// Intervallo in corso (dalla fine di un tempo al via del successivo): { da, tempo che segue }, altrimenti null.
+export function intervallo(Q) {
+  const o = Q.orologio;
+  return o.fini.length === o.tempo - 1 && o.inizi.length < o.tempo ? { da: o.fini[o.tempo - 2], prossimo: o.tempo } : null;
+}
+// Tempo di gioco totale dei tempi giocati per i conti delle sanzioni, che continuano nei tempi dopo.
+const giocoTot = (Q, now) => (Q.orologio.tempo > 1 ? Q.orologio.giocoPrec ?? Q.orologio.giocoPrimo ?? 0 : 0) + gioco(Q, now);
 
 // ---------- eventi ----------
 function add(Q, now, e) {
@@ -175,17 +187,19 @@ export function stato(Q, now) {
       z.restaGioco = Math.max(0, z.fineGt - gt); z.finita = z.restaGioco === 0;
       if (z.finita && z.colore === 'rosso20') z.rossoScaduto = true;
     }
-    // temporanee: l'orologio reale non si ferma. Se scade durante l'intervallo vale il via del 2° tempo (3.32).
+    // temporanee: l'orologio reale non si ferma. Se scade durante un intervallo vale il via del tempo dopo (3.32).
     for (const t of T.temp) {
       t.restaReale = Math.max(0, t.massimo - now);
       t.dalMinimo = now >= t.minimo;
-      const fine1 = o.fini[0], inizio2 = o.inizi[1];
-      t.scadeIntervallo = fine1 != null && t.massimo >= fine1 && (inizio2 == null || t.massimo < inizio2);
+      // intervallo vero: dopo il 1° tempo, tra i supplementari, o prima dei supplementari se sono stati chiesti
+      const k = o.fini.findIndex((f, i) => f != null && t.massimo >= f && (o.inizi[i + 1] == null || t.massimo < o.inizi[i + 1]) && (i !== 1 || o.tempo >= 3) && i < 3);
+      const inizio2 = k < 0 ? null : o.inizi[k + 1];
+      t.scadeIntervallo = k >= 0;
       // Scaduto il massimo non diventa definitiva da sola: chi si è presentato in tempo rientra alla prima occasione
       // (per l'HIA minimo e massimo coincidono). Il quarto uomo conferma: «Rientrato» o «Definitiva».
       t.scaduto = t.aperta && now > t.massimo && !(t.scadeIntervallo && (inizio2 == null || now <= inizio2));
       t.stato = t.rientro ? 'rientrato' : t.espulso ? 'sostituto espulso' : t.definitiva ? 'definitiva' : t.scaduto ? 'scaduto: da confermare'
-        : t.scadeIntervallo && now > t.massimo ? 'rientro al via del 2° tempo' : t.dalMinimo ? 'può rientrare' : 'attesa';
+        : t.scadeIntervallo && now > t.massimo ? 'rientro al via del prossimo tempo' : t.dalMinimo ? 'può rientrare' : 'attesa';
     }
     out.inCampo[q] = [...T.inCampo].sort((a, b) => a - b);
     out.ruoloInCampo[q] = T.ruoloInCampo;
@@ -302,22 +316,24 @@ export function avvisiNoContest(Q, now) {
 
 // ---------- passaggio al referto ----------
 const ora = ts => (ts == null ? '' : new Date(ts).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Rome' }));
+// Il referto FIR ha due tempi: quel che succede nei supplementari va nel 2° col suo minuto (81' e oltre).
+const t2 = t => Math.min(t, 2);
 export function perReferto(Q, now) {
   const s = stato(Q, now), E = Q.eventi, o = Q.orologio;
   const r = {
     tempi: [0, 1].map(i => ({ inizio: ora(o.inizi[i]), fine: ora(o.fini[i]) })),
-    punti: E.filter(e => e.tipo === 'punto').map(e => ({ squadra: e.squadra, tempo: e.tempo, tipo: e.punto })),
+    punti: E.filter(e => e.tipo === 'punto').map(e => ({ squadra: e.squadra, tempo: t2(e.tempo), tipo: e.punto })),
     sostTemp: [], sostDef: [], gialli: [], secondiGialli: [], rossi: [],
   };
   for (const q of [1, 2]) for (const t of s.temp[q]) {
     const ri = t.rientro;
-    r.sostTemp.push({ squadra: q, tempo: t.tempo, nEsce: String(t.esce), esce: '', nEntra: String(t.entra), entra: '', min: String(t.min),
-      tempoRientro: ri ? ri.tempo : t.tempo, minRientro: ri ? String(ri.min) : '' });
+    r.sostTemp.push({ squadra: q, tempo: t2(t.tempo), nEsce: String(t.esce), esce: '', nEntra: String(t.entra), entra: '', min: String(t.min),
+      tempoRientro: t2(ri ? ri.tempo : t.tempo), minRientro: ri ? String(ri.min) : '' });
   }
   for (const e of E.filter(x => x.tipo === 'cambio' && !TEMPORANEI.includes(x.motivo)))
-    r.sostDef.push({ squadra: e.squadra, tempo: e.tempo, al: String(e.min), esce: String(e.esce), entra: String(e.entra) });
+    r.sostDef.push({ squadra: e.squadra, tempo: t2(e.tempo), al: String(e.min), esce: String(e.esce), entra: String(e.entra) });
   const lista = { giallo: 'gialli', secondoGiallo: 'secondiGialli', rosso: 'rossi', rosso20: 'rossi' };
   for (const e of E.filter(x => x.tipo === 'cartellino'))
-    r[lista[e.colore]].push({ squadra: e.squadra, maglia: String(e.n), cognome: '', tessera: '', tempo: String(e.tempo), minuto: String(e.min), ...(lista[e.colore] === 'rossi' && { motivo: '' }) });
+    r[lista[e.colore]].push({ squadra: e.squadra, maglia: String(e.n), cognome: '', tessera: '', tempo: String(t2(e.tempo)), minuto: String(e.min), ...(lista[e.colore] === 'rossi' && { motivo: '' }) });
   return r;
 }

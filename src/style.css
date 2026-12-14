@@ -295,7 +295,7 @@ input:focus, select:focus, textarea:focus { outline: 3px solid var(--fir-gold); 
 .tm { display: grid; grid-template-columns: auto 1fr auto auto; gap: 10px; align-items: center; background: rgba(255,255,255,.1); border-radius: 8px; padding: 8px 12px; }
 .tm .c { width: 16px; height: 22px; border-radius: 3px; }
 .tm .c.y { background: var(--card-yellow); } .tm .c.r { background: var(--card-red); }
-.tm .c.b { background: #d64545; border-radius: 50%; height: 16px; } .tm .c.h { background: #b79cf0; border-radius: 50%; height: 16px; }
+.tm .c.i { background: var(--fir-gold); border-radius: 50%; height: 16px; } .tm .c.b { background: #d64545; border-radius: 50%; height: 16px; } .tm .c.h { background: #b79cf0; border-radius: 50%; height: 16px; }
 .tm small { display: block; color: #c3cde6; font-size: 13px; }
 .tm .left { font: 700 28px/1 var(--display); font-variant-numeric: tabular-nums; }
 .tm.ok .left { color: #9fe0b4; }

@@ -84,7 +84,7 @@ test('temporanea che scade durante l\'intervallo: rientro valido solo al via del
   const c = ok(Q4.cambio(Q, at(38), { squadra: 1, esce: 6, entra: 20, motivo: 'sangue' })); // scade a 53'
   Q4.fineTempo(Q, at(41));
   let t = Q4.stato(Q, at(55)).temp[1][0];
-  assert.equal(t.stato, 'rientro al via del 2° tempo');
+  assert.equal(t.stato, 'rientro al via del prossimo tempo');
   ok(Q4.rientro(Q, at(55), c.evento.id)); // rientra prima che riprenda il gioco
   Q4.avvia(Q, at(56));
   assert.equal(Q4.stato(Q, at(57)).temp[1][0].stato, 'rientrato');
@@ -262,4 +262,43 @@ test('stato salvabile: dopo JSON (chiusura app o QR) i conti sono identici', () 
   const copia = JSON.parse(JSON.stringify(Q));
   assert.deepEqual(Q4.stato(copia, at(17)).temp, Q4.stato(Q, at(17)).temp);
   assert.deepEqual(Q4.stato(copia, at(17)).sanzioni, Q4.stato(Q, at(17)).sanzioni);
+});
+
+test('intervallo e supplementari: 2 x 10\', minuti da 81, giallo che continua, referto su due tempi', () => {
+  const Q = gara();
+  Q4.fineTempo(Q, at(41));
+  assert.deepEqual(Q4.intervallo(Q), { da: at(41), prossimo: 2 }); // il conto dell'intervallo parte a fine 1° tempo
+  Q4.avvia(Q, at(55));
+  assert.equal(Q4.intervallo(Q), null);
+  ok(Q4.cartellino(Q, at(91), { squadra: 2, n: 6, colore: 'giallo' })); // 37' del 2° tempo: restano 7' dopo i regolamentari
+  Q4.fineTempo(Q, at(94));
+  assert.ok(Q4.finita(Q) && !Q4.intervallo(Q), 'pari: la gara finisce, a meno di supplementari');
+  Q4.supplementari(Q);
+  assert.ok(!Q4.finita(Q));
+  assert.deepEqual(Q4.intervallo(Q), { da: at(94), prossimo: 3 });
+  Q4.avvia(Q, at(99));
+  assert.equal(Q4.minuto(Q, at(99.5)), 81);
+  assert.equal(Q4.stato(Q, at(105)).sanzioni[2][0].finita, false);
+  assert.equal(Q4.stato(Q, at(106.1)).sanzioni[2][0].finita, true); // 3' + 7' di gioco: rientra nel 1° supplementare
+  Q4.punto(Q, at(104), 1, 'puniz', 10);
+  Q4.fineTempo(Q, at(109));
+  assert.deepEqual(Q4.intervallo(Q), { da: at(109), prossimo: 4 });
+  Q4.avvia(Q, at(110));
+  assert.equal(Q4.minuto(Q, at(110.5)), 91);
+  Q4.fineTempo(Q, at(120));
+  assert.ok(Q4.finita(Q));
+  const r = Q4.perReferto(Q, at(121));
+  assert.deepEqual(r.punti, [{ squadra: 1, tempo: 2, tipo: 'puniz' }]); // il referto FIR ha due tempi
+  assert.equal(r.tempi.length, 2);
+});
+
+test('sangue che scade nell\'intervallo prima dei supplementari: rientro al via del 1° supplementare (3.32)', () => {
+  const Q = gara();
+  Q4.fineTempo(Q, at(41)); Q4.avvia(Q, at(55));
+  const c = ok(Q4.cambio(Q, at(90), { squadra: 1, esce: 1, entra: 16, motivo: 'sangue' }));
+  Q4.fineTempo(Q, at(95));
+  Q4.supplementari(Q);
+  const t = () => Q4.stato(Q, at(106)).temp[1].find(x => x.id === c.evento.id);
+  assert.equal(t().stato, 'rientro al via del prossimo tempo');
+  assert.ok(!t().scaduto);
 });
