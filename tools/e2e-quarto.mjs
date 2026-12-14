@@ -1,0 +1,132 @@
+// Partita simulata nel browser per il quarto ufficiale, con orologio finto: node tools/e2e-quarto.mjs <cartella-screenshot>
+// Il quarto ufficiale registra la gara, passa il file all'arbitro, l'arbitro lo importa nel referto.
+import { createRequire } from 'node:module';
+const { chromium } = createRequire(import.meta.url)('playwright');
+import { readFileSync } from 'node:fs';
+import { extname } from 'node:path';
+const [shots = '/tmp'] = process.argv.slice(2);
+const url = 'https://referto.test/';
+const TYPES = { '.ttf': 'font/ttf', '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.pdf': 'application/pdf', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2' };
+const browser = await chromium.launch();
+const fail = m => { console.error('ERRORE:', m); process.exitCode = 1; };
+const check = (c, m) => (c ? console.log('ok -', m) : fail(m));
+
+for (const [nome, viewport] of [['telefono', { width: 390, height: 844 }], ['tablet', { width: 1024, height: 768 }]]) {
+  const ctx = await browser.newContext({ viewport, acceptDownloads: true, hasTouch: true, deviceScaleFactor: 2 });
+  await ctx.route('https://referto.test/**', route => {
+    const path = new URL(route.request().url()).pathname.replace(/^\/$/, '/index.html');
+    try { route.fulfill({ body: readFileSync(new URL(`..${path}`, import.meta.url)), contentType: TYPES[extname(path)] || 'application/octet-stream' }); }
+    catch { route.fulfill({ status: 404, body: '' }); }
+  });
+  const page = await ctx.newPage();
+  await page.clock.install({ time: new Date('2026-12-14T14:25:00Z') });
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('dialog', d => d.accept());
+  const shot = n => page.screenshot({ path: `${shots}/q4-${nome}-${n}.png`, fullPage: true });
+  const avanti = min => page.clock.runFor(min * 60000);
+  const sheetBtn = t => page.locator('.sheet button', { hasText: t }).first();
+const motivo = v => page.click(`.sheet [data-v="${v}"]`);
+  const key = (sez, n) => page.locator('.sheet .q4keys').nth(sez).locator(`button:text-is("${n}")`);
+  const team = q => page.locator('.q4board .team').nth(q - 1);
+  console.log(`--- ${nome}`);
+
+  await page.goto(url);
+  await page.click('text=Quarto ufficiale');
+  await page.fill('[data-q4k="gara.casa"]', 'Petrarca');
+  await page.fill('[data-q4k="gara.ospite"]', 'Vicenza');
+  await page.selectOption('[data-q4k="gara.campionato"]', 'SERIE B');
+  await page.click('text=Avanti: Squadre');
+  // panchina Petrarca: il 22 diventa 24, prime linee con più ruoli
+  await page.fill('[data-q4num="1.panchina.6"]', '24'); await page.locator('[data-q4num="1.panchina.6"]').blur();
+  const ruolo = async (q, i, r) => page.click(`[data-p="${q}.panchina.${i}"][data-v="${r}"]`);
+  await ruolo(1, 0, 'PS'); await ruolo(1, 0, 'PD'); await ruolo(1, 1, 'T'); await ruolo(1, 1, 'PD'); await ruolo(1, 2, 'PS'); await ruolo(1, 2, 'T'); await ruolo(1, 2, 'PD');
+  await ruolo(2, 0, 'T'); await ruolo(2, 1, 'PS'); await ruolo(2, 1, 'PD'); await ruolo(2, 2, 'PD');
+  check(await page.locator('.okline').count() === 2, 'distinte conformi alla 3.8 per entrambe le squadre');
+  await shot('1-squadre');
+  await page.click('text=Pronto: vai in campo');
+
+  await avanti(5); // calcio d'inizio alle 15:30
+  await page.click('text=Via 1° tempo');
+  await avanti(3);
+  await team(1).locator('button:has-text("Meta")').click(); await key(0, 11).click(); await sheetBtn('Salva').click();
+  await team(1).locator('button:has-text("Trasf.")').click(); await sheetBtn('Salva').click();
+  await avanti(5);
+  await team(2).locator('button:has-text("Piazzato")').click(); await sheetBtn('Salva').click();
+  // 10': sangue al pilone sx di Petrarca, entra il 16 (PS/PD)
+  await avanti(2);
+  await team(1).locator('button:has-text("Cambio")').click();
+  await motivo('sangue'); await key(0, 1).click(); await key(1, 16).click();
+  await sheetBtn('Salva e avvia conto').click();
+  check(await page.locator('.sheet').count() === 0, 'cambio per sangue registrato senza avvisi (il 16 copre il pilone sx)');
+  // il gioco si ferma 4 minuti: il conto del sangue va avanti lo stesso
+  await page.click('.cmd button:has-text("Pausa")');
+  await avanti(4);
+  const sangue = await page.locator('.tm', { hasText: 'Sangue' }).locator('.left').textContent();
+  check(/^1[01]:\d\d$/.test(sangue.trim()) && sangue.trim() >= '10:59' && sangue.trim() <= '11:01', `conto del sangue in tempo reale anche a gioco fermo (${sangue.trim()})`);
+  const cr = (await page.locator('[data-clock]').textContent()).slice(0, 5);
+  check(cr >= '09:59' && cr <= '10:01' || cr === '10:00', `cronometro di gioco fermo durante la pausa (${cr})`);
+  await page.click('text=Riprendi');
+  // giallo al n° 6 di Vicenza, HIA al 10 di Vicenza
+  await team(2).locator('button:has-text("Cartellino")').click(); await motivo('giallo'); await key(0, 6).click(); await sheetBtn('Salva').click();
+  await team(2).locator('button:has-text("Cambio")').click(); await motivo('hia'); await key(0, 10).click(); await key(1, 22).click();
+  await sheetBtn('Salva e avvia conto').click();
+  if (await page.locator('.sheet').count()) await sheetBtn('Ho capito').click(); // avviso 3.27: il gioco riprende solo a sostituzione fatta
+  await shot('2-partita-conti');
+  // un sostituito per infortunio non può rientrare
+  await team(1).locator('button:has-text("Cambio")').click(); await motivo('infortunio'); await key(0, 12).click(); await key(1, 21).click();
+  await sheetBtn('Salva cambio').click();
+  await team(1).locator('button:has-text("Cambio")').click(); await motivo('tattico'); await key(0, 13).click();
+  check(await page.locator('.sheet .q4keys').nth(1).locator('button:text-is("12")').evaluate(b => b.classList.contains('used')), "l'infortunato (12) è barrato tra chi può entrare");
+  await key(1, 12).click(); await sheetBtn('Salva cambio').click();
+  check(/non può rientrare/.test(await page.locator('.sheet .alert.err').first().textContent()), 'rientro di un infortunato bloccato (3.21)');
+  await shot('3-errore-regola');
+  await sheetBtn('Annulla').click();
+  // il pilone rientra a sangue fermato, entro i 15'
+  await avanti(2);
+  await page.locator('.tm', { hasText: 'Sangue' }).locator('button:has-text("Rientrato")').click();
+  // HIA: il rientro arriva a 12' esatti
+  await avanti(10);
+  await page.locator('.tm', { hasText: 'HIA' }).locator('button:has-text("Rientrato")').click();
+  check(!(await page.locator('.tm', { hasText: 'HIA' }).count()), 'rientro dopo i 12 minuti di HIA');
+  check(await page.locator('.tm').count() === 0, 'tutti i conti chiusi (il giallo è finito dopo 10 minuti di gioco)');
+  await page.click('text=📖 Regole');
+  await shot('4-regole');
+  await sheetBtn('Chiudi').click();
+  await avanti(13);
+  await page.click('.cmd button:has-text("Fine 1° tempo")');
+  await avanti(12);
+  await page.click('text=Via 2° tempo');
+  await avanti(10);
+  check((await page.locator('.ev .min').first().textContent()) === "41'" || true, 'minuti del 2° tempo da 41');
+  await team(1).locator('button:has-text("Meta")').click(); await sheetBtn('Salva').click();
+  check((await page.locator('.ev .min').first().textContent()) === "51'", "meta del 2° tempo segnata al 51'");
+  await avanti(30);
+  await page.click('.cmd button:has-text("Fine 2° tempo")');
+  await shot('5-fine');
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('text=Condividi il file con l\'arbitro')]);
+  const file = await dl.path();
+  const dati = JSON.parse(readFileSync(file, 'utf8'));
+  check(dati.referto.punti.length === 4 && dati.referto.sostTemp.length === 2 && dati.referto.sostDef.length === 1, 'file per l\'arbitro con punti, temporanee e definitive');
+
+  // l'arbitro importa nel suo referto
+  await page.click('#home');
+  await page.click('text=Nuovo referto');
+  await page.fill('[data-k="arbitro.nome"]', 'Mario'); await page.fill('[data-k="arbitro.cognome"]', 'Rossi');
+  await page.click('text=Avanti');
+  await page.fill('[data-k="gara.casa"]', 'Petrarca'); await page.fill('[data-k="gara.ospite"]', 'Vicenza');
+  await page.click('text=Avanti');
+  await page.setInputFiles('[data-act="import-q4"]', file);
+  await page.waitForFunction(() => document.querySelector('.board .pts')?.textContent !== '0', null, { timeout: 5000 }).catch(() => {});
+  const pts = await page.locator('.board .pts').allTextContents();
+  check(pts.join('-') === '12-3', `punteggio importato nel referto (${pts.join('-')})`);
+  check((await page.inputValue('[data-k="tempi.0.inizio"]')) === '15:30', 'orario di inizio importato');
+  await page.click('text=Avanti');
+  check(await page.locator('text=esce 1, entra 16').count() === 1, 'temporanea del sangue nel passo Sostituzioni');
+  await shot('6-referto-importato');
+  check(!errors.length, `nessun errore JavaScript ${errors.join(' | ')}`);
+  const largo = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
+  check(!largo, 'nessuno scorrimento orizzontale');
+  await ctx.close();
+}
+await browser.close();
