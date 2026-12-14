@@ -46,3 +46,14 @@ test('variabili mancanti -> passa', async () => {
   const s = process.env.SITO_URL; delete process.env.SITO_URL;
   try { assert.equal(await middleware(await req()), undefined); } finally { process.env.SITO_URL = s; }
 });
+
+// La funzione di invio usa lo stesso pass della pagina.
+const { POST } = await import('../api/invia.js');
+const invio = async accesso => POST(new Request('https://referto.example/api/invia', { method: 'POST', body: new FormData(),
+  headers: { 'x-real-ip': `7.7.7.${String(accesso).length}`, ...(accesso === undefined ? {} : { cookie: (await req(accesso)).headers.get('cookie') }) } }));
+test('invio senza pass, aspirante o non attivo -> 401', async () => {
+  for (const a of [undefined, 'aspirante', 'non_attivo']) assert.equal((await invio(a)).status, 401, String(a));
+});
+test('invio di arbitro e collaboratore -> supera il controllo (qui 400: modulo vuoto)', async () => {
+  for (const a of ['arbitro', 'collaboratore']) assert.equal((await invio(a)).status, 400, a);
+});

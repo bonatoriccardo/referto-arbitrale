@@ -4,6 +4,7 @@ import nodemailer from 'nodemailer';
 import MailComposer from 'nodemailer/lib/mail-composer/index.js';
 import { ImapFlow } from 'imapflow';
 import { COMITATI } from '../src/data.js';
+import { leggiAccesso, ammesso } from '../tools/pass.js';
 
 const DESTINATARI = new Set(COMITATI.flatMap(c => [c.email, c.gs]).filter(Boolean).map(e => e.toLowerCase()));
 const MAX_PDF = 4.4e6; // Vercel rifiuta richieste sopra 4,5 MB
@@ -59,6 +60,9 @@ const troppi = motivo => rifiuta(motivo, 'Troppi tentativi: riprova tra un quart
 export async function POST(request) {
   const ip = request.headers.get('x-real-ip') || (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || '?';
   if (conta(`ip:${ip}`) > MAX_IP) return troppi('troppi-ip');
+  // Stesso controllo della pagina: senza, chiunque su internet potrebbe usare questa funzione per provare password federali.
+  const accesso = await leggiAccesso(request);
+  if (accesso !== undefined && !ammesso(accesso)) return rifiuta(`accesso-${accesso ?? 'assente'}`, 'Accesso scaduto o non valido: ricarica la pagina, rientra dal sito e riprova. Il referto resta salvato.', 401);
   const cfg = smtp();
   let form;
   try { form = await request.formData(); } catch { return rifiuta('modulo', 'Richiesta non valida.', 400); }
