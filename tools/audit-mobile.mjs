@@ -5,7 +5,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 import { readFileSync } from 'node:fs';
 import { extname } from 'node:path';
 const [shots] = process.argv.slice(2);
-const TYPES = { '.ttf': 'font/ttf', '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.pdf': 'application/pdf', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
+const TYPES = { '.ttf': 'font/ttf', '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.pdf': 'application/pdf', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 const browser = await chromium.launch();
 const problemi = [];
 for (const width of [320, 360, 390]) for (const scheme of ['light', 'dark']) {

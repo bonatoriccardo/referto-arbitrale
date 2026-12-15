@@ -4,6 +4,8 @@ import { renderPdf, countPages, fileName, overflowFields, useFonts } from './pdf
 import * as store from './store.js';
 import * as att from './allegati.js';
 import * as drive from './drive.js';
+import * as q4ui from './quarto-ui.js';
+import { scansiona, decodifica, codifica, mostraQr } from './passaggio.js';
 
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -155,6 +157,8 @@ const VIEWS = {
     ${field('Campionato', 'gara.campionato', { type: 'select', opts: [...new Set([...CAMPIONATI, S.gara.campionato].filter(Boolean))], wide: true })}
     ${S.multi ? '' : `${field('Squadra di casa', 'gara.casa')}${field('Squadra ospite', 'gara.ospite')}`}
     ${field('Località', 'gara.localita')}${field('Campo', 'gara.campo')}</div></section>
+    ${S.multi ? '' : `<section class="panel"><h2>Quarto ufficiale</h2><p class="hint">Fai inquadrare il QR al quarto ufficiale: la sua app prende squadre e campionato, e a fine gara ti ripassa i dati di questa partita.</p>
+      <button type="button" class="btn" data-act="qr-gara" style="width:100%">Mostra il QR della gara</button></section>`}
     ${S.multi ? `<section class="panel"><h2>Squadre <span class="count">${S.squadre.length}</span></h2><div class="list">
       ${S.squadre.map((_, i) => `<div class="squadrarow"><span class="lettera">${LETTERE[i]}</span>${field(`Squadra ${LETTERE[i]}`, `squadre.${i}`)}
         ${S.squadre.length > 2 ? `<button type="button" class="link danger" data-act="sq-del" data-i="${i}">Elimina</button>` : ''}</div>`).join('')}</div>
@@ -195,6 +199,9 @@ const VIEWS = {
     <div class="board"><div class="half"><div class="seg" role="group" aria-label="Tempo">
       ${[1, 2].map(t => `<button type="button" data-act="half" data-v="${t}" aria-pressed="${h === t}">${t}° tempo</button>`).join('')}</div></div>
       <div class="teams">${[1, 2].map(q => `<div class="team"><div class="name">${team(q)}</div><div class="pts" aria-live="polite">${sc[q].tot}</div><div class="add">${add(q)}</div></div>`).join('')}</div></div>
+    <div class="q4in"><button type="button" class="btn primary" data-act="scan-q4">Inquadra il QR del quarto ufficiale</button>
+      <label class="btn">Apri il file<input type="file" accept="application/json,.json" data-act="import-q4" hidden></label></div>
+    ${ui.msg ? `<div class="alert ${ui.msgErr ? 'err' : ''}">${esc(ui.msg)}</div>` : ''}
     <section class="panel"><h2>Punti del ${h}° tempo</h2>
     <p class="hint">Ogni segnatura viene stampata con una X nel cartellino.</p>
     <div class="events">${ev || '<div class="empty">Tocca Meta, Trasf., Punizione o Drop sul tabellone.</div>'}</div></section>
@@ -378,7 +385,7 @@ function installa() {
 function home() {
   const items = store.listReports();
   const fmt = d => (d ? d.split('-').reverse().join('/') : 'senza data');
-  return `<div class="homehead"><h1>I tuoi referti</h1><button type="button" class="btn primary" data-act="new">+ Nuovo referto</button></div>
+  return `<div class="homehead"><h1>I tuoi referti</h1><div class="row"><button type="button" class="btn" data-act="quarto">Quarto ufficiale</button><button type="button" class="btn primary" data-act="new">+ Nuovo referto</button></div></div>
     ${store.available() ? '' : '<div class="alert err">Questo browser non permette di salvare: lo storico non verrà conservato.</div>'}
     <div class="cards">${items.map(r => `<article class="card">
       <button type="button" class="open" data-act="open" data-id="${esc(r.id)}">
@@ -407,6 +414,7 @@ function home() {
 let seq = 0;
 async function render() {
   const my = ++seq;
+  if (ui.view === 'quarto') return q4ui.render();
   const html = ui.view === 'home' ? home() : await VIEWS[steps()[ui.step][0]]();
   if (my !== seq) return;
   $('#main').innerHTML = html;
@@ -465,12 +473,34 @@ document.addEventListener('change', async e => {
     }
     changed(true);
   } else if (t.dataset.act === 'scan') ui.scan = t.checked;
-  else if (t.dataset.act === 'import' && t.files[0]) {
+  else if (t.dataset.act === 'import-q4' && t.files[0]) {
+    try { if (importaQuarto(JSON.parse(await t.files[0].text()))) changed(); } catch (err) { alertMsg(err instanceof SyntaxError ? 'File non valido.' : err.message); }
+    t.value = ''; render();
+  } else if (t.dataset.act === 'import' && t.files[0]) {
     try { const r = store.importBackup(await t.files[0].text()); ui.msg = `Backup importato: ${r.aggiunti} nuovi referti, ${r.aggiornati} aggiornati.`; }
     catch (err) { ui.msg = err.message; }
     render();
   }
 });
+// Dati del quarto ufficiale nell'incontro aperto: si controlla un riepilogo e si conferma; poi si corregge nei singoli passi.
+function importaQuarto(f) {
+  if (f?.tipo !== 'quarto-ufficiale' || !f.referto) throw new Error('Questo non è un file del quarto ufficiale.');
+  const r = f.referto, n = (k, q) => r[k].filter(e => e.squadra === q).length;
+  const pt = q => r.punti.filter(p => p.squadra === q).reduce((x, p) => x + (TIPI[p.tipo]?.[1] || 0), 0);
+  const altra = f.gara?.rif && S.id && f.gara.rif !== S.id ? '⚠ Questi dati sono di una gara preparata da un altro referto.\n\n' : '';
+  const testo = altra + `Gara del quarto ufficiale: ${f.gara.casa || 'Casa'} ${pt(1)} – ${pt(2)} ${f.gara.ospite || 'Ospite'}\n`
+    + `Nel referto (${nomeTeam(1)} – ${nomeTeam(2)}) sostituisco:\n• punteggio: ${r.punti.length} segnature\n• orari dei tempi\n`
+    + `• sostituzioni definitive: ${n('sostDef', 1)} + ${n('sostDef', 2)}\n• temporanee: ${n('sostTemp', 1)} + ${n('sostTemp', 2)}\n`
+    + `• gialli/rossi: ${r.gialli.length + r.secondiGialli.length + r.rossi.length} (poi aggiungi cognome e tessera)\n\nProcedo?`;
+  if (!confirm(testo)) return false;
+  const m = M();
+  // squadre vuote nel referto: le prende dal quarto ufficiale (non nei triangolari, dove sono scelte da elenco)
+  if (!S.multi) for (const k of ['casa', 'ospite']) if (!S.gara[k] && f.gara?.[k]) S.gara[k] = f.gara[k];
+  m.tempi = r.tempi.map((x, i) => ({ inizio: x.inizio || m.tempi[i]?.inizio || '', fine: x.fine || m.tempi[i]?.fine || '' }));
+  for (const k of ['punti', 'sostTemp', 'sostDef', 'gialli', 'secondiGialli', 'rossi']) m[k] = r[k];
+  ui.msg = 'Dati del quarto ufficiale importati: controlla i passi Sostituzioni e Provvedimenti.'; ui.msgErr = false;
+  return true;
+}
 const alertMsg = m => { ui.msg = m; ui.msgErr = true; };
 
 document.addEventListener('click', async e => {
@@ -478,6 +508,19 @@ document.addEventListener('click', async e => {
   if (!b || b.tagName === 'INPUT') return;
   const d = b.dataset;
   switch (d.act) {
+    case 'qr-gara': {
+      const g = S.gara;
+      if (!g.casa || !g.ospite) { alertMsg('Prima scrivi le due squadre.'); render(); break; }
+      flush(); // serve l'id del referto: i dati del quarto ufficiale torneranno qui
+      mostraQr(await codifica({ tipo: 'gara-arbitro', v: 1, gara: { casa: g.casa, ospite: g.ospite, campionato: g.campionato, rif: S.id || '' } }),
+        'QR della gara', `${esc(g.casa)} – ${esc(g.ospite)}. Il quarto ufficiale tocca «Inquadra il QR dell'arbitro» nel passo Gara della sua app.`);
+      break;
+    }
+    case 'scan-q4': try {
+      const t = await scansiona();
+      if (t && importaQuarto(await decodifica(t))) changed();
+    } catch (err) { alertMsg(err.message); } render(); break;
+    case 'quarto': ui.view = 'quarto'; ui.msg = ''; $('#saved').textContent = ''; q4ui.apri(() => { q4ui.chiudi(); ui.view = 'home'; render(); scrollTo(0, 0); }); scrollTo(0, 0); break;
     case 'new': { const s = emptyState(); const p = store.loadProfile(); if (p) s.arbitro = p; openReport(s, p?.cognome ? 1 : 0); break; }
     case 'open': openReport(store.getReport(d.id), 1); break;
     case 'rm': if (confirm('Eliminare questo referto e i suoi allegati?')) { store.deleteReport(d.id); await att.removeAll(d.id).catch(() => {}); render(); } break;
@@ -560,7 +603,7 @@ document.addEventListener('click', async e => {
 });
 
 const syncSilently = () => drive.ready() && drive.sync().then(() => ui.view === 'home' && render()).catch(() => { /* riproverà col tasto Sincronizza */ });
-$('#home').addEventListener('click', () => (S ? toHome() : render()));
+$('#home').addEventListener('click', () => { if (ui.view === 'quarto') { q4ui.chiudi(); ui.view = 'home'; } return S && ui.view !== 'home' ? toHome() : render(); });
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   const primaVolta = !navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {});
