@@ -279,7 +279,7 @@ const VIEWS = {
       </div>
       ${com ? `<section class="panel" style="margin-top:12px"><h2>Invia dalla tua mail federale</h2>
       <p class="hint">Va a ${esc(com.gs || com.email)}; la copia resta nella tua Posta inviata. La password serve solo a spedire: non resta sul telefono, a meno che tu scelga di ricordarla.</p>
-      <div class="grid"><label class="f">E-mail federale<input type="email" data-posta="user" value="${esc(posta().user ?? (/@federugby\.it$/i.test(S.arbitro.email || '') ? S.arbitro.email : ''))}" placeholder="nome.cognome@federugby.it" autocomplete="username"></label>
+      <div class="grid" style="grid-template-columns:1fr"><label class="f">E-mail federale<input type="email" data-posta="user" value="${esc(posta().user ?? (/@federugby\.it$/i.test(S.arbitro.email || '') ? S.arbitro.email : ''))}" placeholder="nome.cognome@federugby.it" autocomplete="username"></label>
       <label class="f">Password<input type="password" data-posta="pass" value="${esc(posta().pass || '')}" autocomplete="current-password"></label></div>
       <label class="check"><input type="checkbox" data-posta="ricorda" ${ricorda(posta()) ? 'checked' : ''}> Ricorda la password su questo telefono</label>
       ${pdf.file.size > MAX_INVIO ? `<p class="hint">Il PDF pesa ${(pdf.file.size / 1e6).toFixed(1)} MB: l'invio diretto arriva a ${MAX_INVIO / 1e6} MB. Usa meno foto oppure Scarica e invialo a mano.</p>`
