@@ -41,6 +41,18 @@ async function salvaInInviata(raw, auth) {
   return false;
 }
 
+/** Quando l'SMTP rifiuta la password: la stessa casella accetta l'accesso IMAP (quello della webmail)? Solo per capire il guasto nei log. */
+async function provaImap(auth) {
+  for (const opt of imap()) {
+    const client = new ImapFlow({ host: smtp().host, ...opt, auth, logger: false, connectionTimeout: 6e3, greetingTimeout: 6e3, socketTimeout: 10e3 });
+    try { await client.connect(); await client.logout().catch(() => client.close()); return 'accetta'; } catch (err) {
+      client.close();
+      if (err.authenticationFailed) return 'rifiuta';
+    }
+  }
+  return 'irraggiungibile';
+}
+
 // Freno ai tentativi: senza, questa funzione permetterebbe di provare password federali a ripetizione
 // (e il server FIR potrebbe bloccare l'IP di Vercel per tutti gli arbitri).
 // shortcut: contatori in memoria della singola istanza Vercel; se arrivano abusi veri, regola di rate limit nel Firewall Vercel.
@@ -88,7 +100,11 @@ export async function POST(request) {
     console.log('invio riuscito', to === user.toLowerCase() ? 'prova' : 'giudice', inviata ? 'copia-in-inviata' : 'copia-in-arrivo');
     return json({ ok: true, inviata });
   } catch (err) {
-    if (err.code === 'EAUTH') { conta(account); return rifiuta('password-errata', 'E-mail o password non accettate dalla casella federale.', 401); }
+    if (err.code === 'EAUTH') {
+      conta(account);
+      // risposta del server (es. «535 Incorrect authentication data»): non contiene credenziali
+      console.warn('smtp rifiuta', String(err.response || '').slice(0, 120), 'imap', await provaImap({ user, pass }));
+      return rifiuta('password-errata', 'E-mail o password non accettate dalla casella federale.', 401); }
     console.error('invio fallito', err.code, err.responseCode); // mai le credenziali
     return json({ errore: 'La casella federale non ha accettato l\'invio. Riprova o invia a mano.' }, 502);
   } finally { transport.close(); }
