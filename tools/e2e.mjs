@@ -76,6 +76,10 @@ await page.click('text=Invia al giudice sportivo');
 await page.waitForSelector('text=Referto inviato a gsr@crvenetorugby.it');
 if (!/mario\.rossi@federugby\.it/.test(inviato) || !/%PDF/.test(inviato)) { console.error('Invio diretto: dati mancanti'); process.exit(1); }
 if (/segreta/.test(await page.evaluate(() => localStorage.getItem('referti.v1')))) { console.error('Password finita nello storico'); process.exit(1); }
+// di base la password non resta sul telefono; con la spunta sì
+if (/segreta/.test(await page.evaluate(() => localStorage.getItem('posta.v1')))) { console.error('Password salvata senza la spunta'); process.exit(1); }
+await page.check('[data-posta="ricorda"]');
+if (!/segreta/.test(await page.evaluate(() => localStorage.getItem('posta.v1')))) { console.error('Password non ricordata con la spunta'); process.exit(1); }
 await shot('6b-inviato');
 const [dl] = await Promise.all([page.waitForEvent('download'), page.click('text=Scarica')]);
 await dl.saveAs(`${shots}/referto.pdf`);
