@@ -240,7 +240,7 @@ test('partita completa simulata: i dati passano al referto e il referto si stamp
   const r = Q4.perReferto(Q, at(98));
   assert.deepEqual(r.tempi, [{ inizio: '15:30', fine: '16:12' }, { inizio: '16:25', fine: '17:07' }]);
   assert.deepEqual(r.sostTemp, [{ squadra: 2, tempo: 1, nEsce: '3', esce: '', nEntra: '17', entra: '', min: '20', tempoRientro: 1, minRientro: '32' }]);
-  assert.deepEqual(r.sostDef, [{ squadra: 1, tempo: 2, al: '56', esce: '1', entra: '16' }]);
+  assert.deepEqual(r.sostDef, [{ squadra: 1, tempo: 2, al: '56', esce: '1', entra: '16', motivo: 'tattico' }]);
   assert.deepEqual(r.gialli, [{ squadra: 2, maglia: '6', cognome: '', tessera: '', tempo: '1', minuto: '15' }]);
 
   // dentro il referto vero: punteggio e caselle del cartellino
@@ -301,4 +301,37 @@ test('sangue che scade nell\'intervallo prima dei supplementari: rientro al via 
   const t = () => Q4.stato(Q, at(106)).temp[1].find(x => x.id === c.evento.id);
   assert.equal(t().stato, 'rientro al via del prossimo tempo');
   assert.ok(!t().scaduto);
+});
+
+test('modifica di un evento: cambio corretto con le regole di allora, minuto spostato, conferme collegate', () => {
+  const Q = gara();
+  ok(Q4.cambio(Q, at(10), { squadra: 1, esce: 4, entra: 19, motivo: 'tattico' }));
+  const p = Q4.punto(Q, at(15), 1, 'meta', 7);
+  const c = ok(Q4.cambio(Q, at(20), { squadra: 1, esce: 5, entra: 20, motivo: 'sangue' }));
+  // era un infortunio, non sangue, ed è avvenuto al 18': la temporanea sparisce e conta tra le sostituzioni
+  ok(Q4.modifica(Q, at(30), c.evento.id, { squadra: 1, esce: 5, entra: 20, motivo: 'infortunio', min: 18 }));
+  let s = Q4.stato(Q, at(30));
+  assert.equal(s.temp[1].length, 0);
+  assert.equal(s.sostUsate[1], 2);
+  assert.equal(s.fuori[1][5], 'infortunio');
+  assert.equal(Q.eventi.find(e => e.id === c.evento.id).min, 18);
+  // ricontrollata sulla gara di allora: il 4 era già uscito per scelta tecnica e non può entrare al posto del 5
+  no(Q4.modifica(Q, at(30), c.evento.id, { squadra: 1, esce: 5, entra: 4, motivo: 'infortunio' }), /scelta tecnica/);
+  // temporanea con rientro: cambiando motivo in tattico il rientro collegato si toglie
+  const h = ok(Q4.cambio(Q, at(31), { squadra: 2, esce: 2, entra: 16, motivo: 'sangue' }));
+  ok(Q4.rientro(Q, at(35), h.evento.id));
+  ok(Q4.modifica(Q, at(36), h.evento.id, { squadra: 2, esce: 2, entra: 16, motivo: 'tattico' }));
+  assert.equal(Q.eventi.filter(e => e.ref === h.evento.id).length, 0);
+  s = Q4.stato(Q, at(36));
+  assert.ok(s.inCampo[2].includes(16) && !s.inCampo[2].includes(2));
+  // punto: tipo e squadra corretti
+  Q4.modifica(Q, at(37), p.id, { squadra: 2, punto: 'drop', n: 10 });
+  assert.deepEqual(Q4.perReferto(Q, at(37)).punti, [{ squadra: 2, tempo: 1, tipo: 'drop' }]);
+  assert.equal(Q4.perReferto(Q, at(37)).sostDef.find(x => x.esce === '5').motivo, 'infortunio');
+});
+
+test('meta tecnica: sul referto una meta e una trasformazione', () => {
+  const Q = gara();
+  Q4.punto(Q, at(5), 2, 'metaTecnica');
+  assert.deepEqual(Q4.perReferto(Q, at(6)).punti, [{ squadra: 2, tempo: 1, tipo: 'meta' }, { squadra: 2, tempo: 1, tipo: 'trasf' }]);
 });

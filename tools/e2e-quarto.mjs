@@ -87,7 +87,7 @@ const motivo = v => page.click(`.sheet [data-v="${v}"]`);
   await avanti(5); // calcio d'inizio alle 15:30
   await page.click('text=Via 1° tempo');
   await avanti(3);
-  await team(1).locator('button:has-text("Meta")').click(); await key(0, 11).click(); await sheetBtn('Salva').click();
+  await team(1).locator('button[data-punto="meta"]').click(); await key(0, 11).click(); await sheetBtn('Salva').click();
   await team(1).locator('button:has-text("Trasf.")').click(); await sheetBtn('Salva').click();
   await avanti(5);
   await team(2).locator('button:has-text("Piazzato")').click(); await sheetBtn('Salva').click();
@@ -141,7 +141,7 @@ const motivo = v => page.click(`.sheet [data-v="${v}"]`);
   await page.click('text=Via 2° tempo');
   await avanti(10);
   check((await page.locator('.ev .min').first().textContent()) === "41'" || true, 'minuti del 2° tempo da 41');
-  await team(1).locator('button:has-text("Meta")').click(); await sheetBtn('Salva').click();
+  await team(1).locator('button[data-punto="meta"]').click(); await sheetBtn('Salva').click();
   check((await page.locator('.ev .min').first().textContent()) === "51'", "meta del 2° tempo segnata al 51'");
   await avanti(30);
   await page.click('.cmd button:has-text("Fine 2° tempo")');

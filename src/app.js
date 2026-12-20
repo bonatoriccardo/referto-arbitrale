@@ -81,7 +81,7 @@ const LISTS = {
     form: p => `<div class="when"><span class="lab">Quando</span>${halfSeg(`${p}.tempo`)}${field('Minuto', `${p}.al`, { mode: 'numeric' })}</div>
       <div class="who2"><span class="lab">Esce</span><span class="lab">Entra</span>
       ${field('N° maglia', `${p}.esce`, { mode: 'numeric' })}${field('N° maglia', `${p}.entra`, { mode: 'numeric' })}</div>`,
-    riga: e => [`esce ${e.esce || '?'}, entra ${e.entra || '?'}`, `${e.tempo}°/${e.al || '?'}`],
+    riga: e => [`esce ${e.esce || '?'}, entra ${e.entra || '?'}`, `${e.tempo}°/${e.al || '?'}${{ infortunio: ' · infortunio', commozione: ' · commozione' }[e.motivo] || ''}`],
     manca: e => !e.esce || !e.entra || !e.al },
   gialli: { titolo: 'Cartellini gialli', add: 'Aggiungi giallo', css: 'yellow', ...provv(GIOCATORE, giocatore) },
   secondiGialli: { titolo: 'Espulsi per 2° giallo', add: 'Aggiungi 2° giallo', chip: 'yellow2', css: 'yellow', ...provv(GIOCATORE, giocatore) },

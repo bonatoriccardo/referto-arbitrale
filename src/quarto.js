@@ -96,6 +96,24 @@ export function cartellino(Q, now, { squadra, n, colore }, { forza = false } = {
 }
 export function noContest(Q, now, squadra) { return add(Q, now, { tipo: 'nocontest', squadra }); }
 
+// Gara com'era subito prima di un evento: lì si ricontrolla la correzione, con le stesse regole di quando è stato registrato.
+export const prima = (Q, id) => ({ ...Q, eventi: Q.eventi.slice(0, Q.eventi.findIndex(e => e.id === id)) });
+// Corregge un evento già registrato (punto, cambio, cartellino): dati come per crearlo, più min per spostarne il minuto.
+export function modifica(Q, now, id, dati, opz = {}) {
+  const i = Q.eventi.findIndex(e => e.id === id), e = Q.eventi[i], P = prima(Q, id);
+  const r = e.tipo === 'cambio' ? cambio(P, now, dati, opz) : e.tipo === 'cartellino' ? cartellino(P, now, dati, opz)
+    : { ok: true, errori: [], avvisi: [], evento: { tipo: 'punto', squadra: dati.squadra, punto: dati.punto, n: dati.n ?? '' } };
+  if (!r.ok) return r;
+  const sposta = (Math.max(1, +dati.min || e.min) - e.min) * MIN; // anche l'orologio reale: i conti medici partono dal minuto giusto
+  const nuovo = { ...r.evento, id, tempo: e.tempo, min: e.min + sposta / MIN, ts: e.ts + sposta, gt: e.gt + sposta };
+  Q.eventi[i] = nuovo;
+  // rientro e definitiva seguono la loro temporanea; se il cambio non è più temporaneo non hanno più senso
+  const temp = nuovo.tipo === 'cambio' && TEMPORANEI.includes(nuovo.motivo);
+  Q.eventi = Q.eventi.filter(x => x.ref !== id || temp);
+  for (const x of Q.eventi) if (x.ref === id) x.squadra = nuovo.squadra;
+  return { ...r, evento: nuovo };
+}
+
 // ---------- stato ricalcolato ----------
 // Ricostruisce in ordine chi è in campo, chi è fuori e perché, le temporanee aperte, le sanzioni in corso.
 export function stato(Q, now) {
@@ -322,7 +340,8 @@ export function perReferto(Q, now) {
   const s = stato(Q, now), E = Q.eventi, o = Q.orologio;
   const r = {
     tempi: [0, 1].map(i => ({ inizio: ora(o.inizi[i]), fine: ora(o.fini[i]) })),
-    punti: E.filter(e => e.tipo === 'punto').map(e => ({ squadra: e.squadra, tempo: t2(e.tempo), tipo: e.punto })),
+    // meta tecnica: sul referto una meta e una trasformazione (Riccardo, 20 dic 2026)
+    punti: E.filter(e => e.tipo === 'punto').flatMap(e => (e.punto === 'metaTecnica' ? ['meta', 'trasf'] : [e.punto]).map(tipo => ({ squadra: e.squadra, tempo: t2(e.tempo), tipo }))),
     sostTemp: [], sostDef: [], gialli: [], secondiGialli: [], rossi: [],
   };
   for (const q of [1, 2]) for (const t of s.temp[q]) {
@@ -331,7 +350,7 @@ export function perReferto(Q, now) {
       tempoRientro: t2(ri ? ri.tempo : t.tempo), minRientro: ri ? String(ri.min) : '' });
   }
   for (const e of E.filter(x => x.tipo === 'cambio' && !TEMPORANEI.includes(x.motivo)))
-    r.sostDef.push({ squadra: e.squadra, tempo: t2(e.tempo), al: String(e.min), esce: String(e.esce), entra: String(e.entra) });
+    r.sostDef.push({ squadra: e.squadra, tempo: t2(e.tempo), al: String(e.min), esce: String(e.esce), entra: String(e.entra), motivo: e.motivo });
   const lista = { giallo: 'gialli', secondoGiallo: 'secondiGialli', rosso: 'rossi', rosso20: 'rossi' };
   for (const e of E.filter(x => x.tipo === 'cartellino'))
     r[lista[e.colore]].push({ squadra: e.squadra, maglia: String(e.n), cognome: '', tessera: '', tempo: String(t2(e.tempo)), minuto: String(e.min), ...(lista[e.colore] === 'rossi' && { motivo: '' }) });
