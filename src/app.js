@@ -285,9 +285,28 @@ const VIEWS = {
       ${pdf.file.size > MAX_INVIO ? `<p class="hint">Il PDF pesa ${(pdf.file.size / 1e6).toFixed(1)} MB: l'invio diretto arriva a ${MAX_INVIO / 1e6} MB. Usa meno foto oppure Scarica e invialo a mano.</p>`
         : '<div class="row" style="margin-top:12px"><button type="button" class="btn primary" data-act="invia">Invia al giudice sportivo</button><button type="button" class="btn" data-act="invia-prova">Prova: invialo a me</button></div>'}</section>` : ''}
       <div class="row" style="margin-top:12px">${S.inviato ? '<span class="tag sent">Inviato</span> <button type="button" class="btn small danger" data-act="free">Elimina gli allegati per liberare spazio</button>'
-        : '<button type="button" class="btn" data-act="sent">Segna come inviato</button>'}</div>` : ''}`;
+        : '<button type="button" class="btn" data-act="sent">Segna come inviato</button>'}</div>` : ''}
+    <section class="panel" style="margin-top:12px"><h2>Da copiare sul portale FIR</h2>
+    <p class="hint">Risultati → In attesa → tocca la gara: i campi sono in questo ordine. Si scrivono i conteggi, non i punti.</p>
+    ${S.multi ? S.incontri.map((_, i) => portale(matchState(S, i), `${i + 1}. ${matchState(S, i).gara.casa} – ${matchState(S, i).gara.ospite}`)).join('') : portale(S)}
+    <div class="row" style="margin-top:12px"><a class="btn" href="${PORTALE}" target="_blank" rel="noopener">Apri portale FIR</a></div></section>`;
   },
 };
+
+// Riepilogo per il popup "Referto arbitrale" del portale FIR (fir.gisa.net), nello stesso ordine: tempi, poi conteggi per tempo.
+const PORTALE = 'https://fir.gisa.net/index.php';
+function portale(m, titolo = '') {
+  const sc = score(m), ora = v => esc(v) || '—', tempo = t => (t.inizio || t.fine ? `${ora(t.inizio)} – ${ora(t.fine)}` : '—');
+  const sq = (q, ruolo) => `<p class="hint" style="margin:8px 0 0"><b>${ruolo}</b> · ${esc(q == 2 ? m.gara.ospite || 'Ospite' : m.gara.casa || 'Casa')}</p>
+    <table class="nc"><tr><th class="r"></th><th>Mete</th><th>Trasf.</th><th>Puniz.</th><th>Drop</th></tr>
+    ${[0, 1].map(i => `<tr><th class="r">${i + 1}°T</th>${Object.keys(TIPI).map(k => `<td>${sc[q][k][i]}</td>`).join('')}</tr>`).join('')}</table>`;
+  return `${titolo ? `<h3>${esc(titolo)}</h3>` : ''}
+    <table class="tabella"><tr><th>1° tempo</th><td>${tempo(m.tempi[0])}</td></tr>
+    <tr><th>2° tempo</th><td>${tempo(m.tempi[1])}</td></tr>
+    <tr><th>Ho lasciato il campo alle ore</th><td>${ora(m.uscitaCampo)}</td></tr>
+    <tr><th>Risultato</th><td><b>${sc[1].tot} – ${sc[2].tot}</b> · disputata</td></tr></table>
+    <div class="scroll">${sq(1, 'S. Ospitante')}${sq(2, 'S. Ospitata')}</div>`;
+}
 
 // Credenziali della mail federale: chiave a parte, così non finiscono nel backup né su Google Drive.
 // Firma: anche lei a parte (immagine PNG come data URL), uguale per tutti i referti.

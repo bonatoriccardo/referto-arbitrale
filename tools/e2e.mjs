@@ -62,6 +62,7 @@ await page.locator('[data-k="mail.extra.DAE"]').blur();
 await page.click('text=Crea PDF');
 await page.waitForSelector('text=PDF pronto');
 await shot('6-invio');
+if (!(await page.locator('main').innerText()).includes('Da copiare sul portale FIR')) { console.error('Manca il riepilogo per il portale FIR'); process.exit(1); }
 // invio diretto dalla mail federale (funzione Vercel finta)
 let inviato;
 await page.route('**/api/invia', r => { inviato = r.request().postDataBuffer().toString('latin1'); r.fulfill({ json: { ok: true } }); });
