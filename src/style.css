@@ -306,6 +306,13 @@ input:focus, select:focus, textarea:focus { outline: 3px solid var(--fir-gold); 
 .ev small { color: var(--muted); font-size: 14px; }
 .pill { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 13px; font-weight: 600; background: var(--soft); color: var(--heading); }
 .pill.y { background: var(--card-yellow); color: #222; } .pill.r { background: var(--card-red); color: #fff; } .pill.h { background: #e7defa; color: #4a2a8a; }
+.pill.inf { background: #ffe0c7; color: #8a3300; } .pill.inf::before { content: "✚ "; }
+.ev .evb { display: flex; gap: 12px; }
+.q4min { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 15px; }
+.q4min button { width: 44px; height: 44px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--input-bg); color: var(--text); font: 600 22px/1 var(--display); cursor: pointer; }
+.q4min b { font: 700 22px/1 var(--display); min-width: 44px; text-align: center; }
+.prosp td:not(:first-child), .prosp th:not(:first-child) { text-align: center; }
+.prosp tr.tot td { font-weight: 700; border-top: 2px solid var(--border-strong); }
 .dim { position: fixed; inset: 0; background: rgba(0,16,48,.45); z-index: 20; }
 .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; background: var(--card); border-radius: 16px 16px 0 0; box-shadow: 0 -10px 40px rgba(0,0,0,.25);
   padding: 18px 16px calc(22px + env(safe-area-inset-bottom)); max-height: 88vh; overflow: auto; max-width: 720px; margin: 0 auto; }

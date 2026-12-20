@@ -11,6 +11,8 @@ const PUNTI = { meta: ['Meta', 5], trasf: ['Trasf.', 2], puniz: ['Piazzato', 3],
 const MOTIVI = [['tattico', 'Tattico'], ['infortunio', 'Infortunio'], ['sangue', "Sangue · max 15'"], ['hia', "HIA · 12'"], ['sangueHia', "Sangue + HIA · 12'–17'"], ['commozione', 'Commozione · fuori']];
 const COLORI = [['giallo', "Giallo · 10'"], ['rosso', 'Rosso'], ['secondoGiallo', '2° giallo'], ['rosso20', "Rosso · 20'"]];
 const NOME_MOTIVO = Object.fromEntries([...MOTIVI.map(([k, l]) => [k, l.split(' · ')[0]]), ['rosso20', "Sostituto rosso 20'"]]);
+// infortunio e commozione con un colore loro: si distinguono a colpo d'occhio dai cambi tattici
+const pillMotivo = m => (Q4.TEMPORANEI.includes(m) ? 'h' : ['infortunio', 'commozione'].includes(m) ? 'inf' : '');
 const NOME_COLORE = { giallo: 'Giallo', rosso: 'Rosso', secondoGiallo: '2° giallo', rosso20: "Rosso 20'" };
 
 let Q = null, step = 0, sheet = null, home = () => {}, tick = null, lock = null, avvisati = new Set();
@@ -109,11 +111,11 @@ function vPartita() {
   const btn = (q, act, l, small, extra = '') => `<button type="button" data-q4="${act}" data-q="${q}" ${extra}>${l}<small>${small}</small></button>`;
   const ev = Q.eventi.slice().reverse().map(e => {
     const what = e.tipo === 'punto' ? `<b>${PUNTI[e.punto][0]}</b> · ${nome(e.squadra)} ${e.n ? `<small>n° ${esc(e.n)}</small>` : ''}`
-      : e.tipo === 'cambio' ? `<span class="pill ${Q4.TEMPORANEI.includes(e.motivo) ? 'h' : ''}">${NOME_MOTIVO[e.motivo]}</span> ${nome(e.squadra)} <small>esce ${e.esce}, entra ${e.entra}${e.giocoSleale ? ' · gioco sleale' : ''}</small>`
+      : e.tipo === 'cambio' ? `<span class="pill ${pillMotivo(e.motivo)}">${NOME_MOTIVO[e.motivo]}</span> ${nome(e.squadra)} <small>esce ${e.esce}, entra ${e.entra}${e.giocoSleale ? ' · gioco sleale' : ''}</small>`
       : e.tipo === 'rientro' ? `<b>Rientro</b> · ${nome(e.squadra)} <small>${(() => { const c = Q.eventi.find(x => x.id === e.ref); return `rientra ${c.esce}, esce ${s.temp[e.squadra].find(t => t.id === e.ref)?.entra ?? c.entra}`; })()}</small>`
       : e.tipo === 'cartellino' ? `<span class="pill ${e.colore === 'giallo' ? 'y' : 'r'}">${NOME_COLORE[e.colore]}</span> ${nome(e.squadra)} <small>n° ${e.n}</small>`
       : `<b>Mischie no-contest</b> · ${nome(e.squadra)}`;
-    return `<div class="ev"><span class="min">${e.min}'</span><span>${what}</span><button type="button" class="link danger" data-q4="del" data-id="${e.id}">Annulla</button></div>`;
+    return `<div class="ev"><span class="min">${e.min}'</span><span>${what}</span><span class="evb">${['punto', 'cambio', 'cartellino'].includes(e.tipo) ? `<button type="button" class="link" data-q4="mod" data-id="${e.id}">Modifica</button>` : ''}<button type="button" class="link danger" data-q4="del" data-id="${e.id}">Annulla</button></span></div>`;
   }).join('');
   return `<div class="board q4board">
     <div class="clock"><div class="t" data-clock>${mmss(Q4.gioco(Q, now()))}<small>${nt}</small></div><div class="cmd">${comandi}<button type="button" class="ref" data-q4="apri" data-tipo="regole">📖 Regole</button></div></div>
@@ -134,8 +136,9 @@ function vFine() {
   return `<h1>Fine gara</h1>
   <section class="panel"><h2>${nome(1)} ${sc[1]} – ${sc[2]} ${nome(2)}</h2><table class="tabella"><tr><th></th><th>${nome(1)}</th><th>${nome(2)}</th></tr>
   ${riga('Mete', e => e.punto === 'meta')}${riga('Trasformazioni', e => e.punto === 'trasf')}${riga('Piazzati / drop', e => e.punto === 'puniz' || e.punto === 'drop')}
-  ${riga('Sostituzioni', e => e.tipo === 'cambio' && !Q4.TEMPORANEI.includes(e.motivo))}${riga('Temporanee', e => e.tipo === 'cambio' && Q4.TEMPORANEI.includes(e.motivo))}
+  ${riga('Sostituzioni tattiche', e => e.tipo === 'cambio' && ['tattico', 'rosso20'].includes(e.motivo))}${riga('Sostituzioni per infortunio', e => e.tipo === 'cambio' && ['infortunio', 'commozione'].includes(e.motivo))}${riga('Temporanee', e => e.tipo === 'cambio' && Q4.TEMPORANEI.includes(e.motivo))}
   ${riga('Cartellini', e => e.tipo === 'cartellino')}</table></section>
+  ${prospetto()}${elencoCambi(s)}
   ${Q4.finita(Q) && Q.orologio.tempo === 2 ? `<div class="alert">Pareggio in una gara a eliminazione? <button type="button" class="link" data-q4="supplementari">Gioca i tempi supplementari</button></div>` : ''}
   ${aperte.length ? `<div class="alert">Ci sono ${aperte.length} temporanee ancora aperte: segna il rientro oppure «Definitiva» nel passo Partita.</div>` : ''}
   <section class="panel"><h2>Passa i dati all'arbitro</h2>
@@ -145,25 +148,46 @@ function vFine() {
   <button type="button" class="btn" data-q4="condividi" style="width:100%">Invia il file all'arbitro</button></section>`;
 }
 
+// Punti per squadra e per tempo: segnature andate a buon fine (solo quelle registrate).
+function prospetto() {
+  const tempi = [...new Set([1, 2, ...Q.eventi.filter(e => e.tipo === 'punto').map(e => e.tempo)])].sort();
+  const conta = (q, t, k) => Q.eventi.filter(e => e.tipo === 'punto' && e.squadra === q && (t == null || e.tempo === t) && (k == null || e.punto === k));
+  const cella = (q, t) => `${Object.keys(PUNTI).map(k => `<td>${conta(q, t, k).length}</td>`).join('')}<td><b>${conta(q, t).reduce((x, e) => x + PUNTI[e.punto][1], 0)}</b></td>`;
+  return `<section class="panel"><h2>Prospetto punti</h2>${[1, 2].map(q => `<p class="lbl">${nome(q)}</p>
+    <div class="scroll"><table class="tabella prosp"><tr><th></th><th>Mete</th><th>Trasf.</th><th>Punizioni</th><th>Drop</th><th>Punti</th></tr>
+    ${tempi.map(t => `<tr><td>${Q4.nomeTempo(t)}</td>${cella(q, t)}</tr>`).join('')}<tr class="tot"><td>Totale</td>${cella(q)}</tr></table></div>`).join('')}</section>`;
+}
+// Sostituzioni una per una, con il motivo ben visibile.
+function elencoCambi(s) {
+  const riga = e => `<div class="ev"><span class="min">${e.min}'</span><span><span class="pill ${pillMotivo(e.motivo)}">${NOME_MOTIVO[e.motivo]}</span>
+    <small>esce ${e.esce}, entra ${e.entra}${e.giocoSleale ? ' · gioco sleale' : ''}${Q4.TEMPORANEI.includes(e.motivo) ? ` · ${s.temp[e.squadra].find(t => t.id === e.id)?.stato || ''}` : ''}</small></span></div>`;
+  const cambi = q => Q.eventi.filter(e => e.tipo === 'cambio' && e.squadra === q);
+  return `<section class="panel"><h2>Sostituzioni</h2>${[1, 2].map(q => `<p class="lbl">${nome(q)}</p>${cambi(q).map(riga).join('') || '<div class="empty">Nessuna</div>'}`).join('')}</section>`;
+}
+
 function vSheet() {
   if (sheet.tipo === 'avviso') return `<h2>Registrato. Attenzione:</h2>${sheet.avvisi.map(a => `<div class="alert">${esc(a)}</div>`).join('')}
     <div class="row"><button type="button" class="btn primary" style="flex:1" data-q4="chiudi">Ho capito</button></div>`;
-  const s = Q4.stato(Q, now()), q = sheet.q, sq = Q.squadre[q];
+  const mod = !!sheet.id, s = Q4.stato(mod ? Q4.prima(Q, sheet.id) : Q, now()), q = sheet.q, sq = Q.squadre[q];
   const rosa = [...sq.titolari, ...sq.panchina].map(p => +p.n).filter(Boolean);
   const msg = (sheet.errori || []).map(e => `<div class="alert err">${esc(e)}</div>`).join('') + (sheet.avvisi || []).map(e => `<div class="alert">${esc(e)}</div>`).join('');
   const piede = (l, dis) => `<div class="row"><button type="button" class="btn" data-q4="chiudi">Annulla</button>
     ${sheet.errori?.length ? '<button type="button" class="btn danger" data-q4="salva" data-forza="1">Registra comunque</button>' : ''}
-    <button type="button" class="btn primary" style="flex:1" data-q4="salva" ${dis ? 'disabled' : ''}>${l}</button></div>`;
-  const minuto = `<p class="hint" style="margin:0">Minuto <b>${Q4.minuto(Q, now())}'</b> dal cronometro</p>${msg}`; // errori in alto: si vedono senza scorrere
-  if (sheet.tipo === 'punto') return `<h2>${PUNTI[sheet.punto][0]} · ${nome(q)}</h2>${minuto}
+    <button type="button" class="btn primary" style="flex:1" data-q4="salva" ${dis ? 'disabled' : ''}>${mod ? 'Salva modifica' : l}</button></div>`;
+  // in modifica: squadra e minuto correggibili; errori in alto, si vedono senza scorrere
+  const minuto = (mod ? `<div class="q4min">Minuto <button type="button" data-q4="min" data-v="-1" aria-label="Un minuto prima">−</button><b>${sheet.min}'</b><button type="button" data-q4="min" data-v="1" aria-label="Un minuto dopo">+</button></div>
+    ${segQ('squadra', [[1, nome(1)], [2, nome(2)]], q)}` : `<p class="hint" style="margin:0">Minuto <b>${Q4.minuto(Q, now())}'</b> dal cronometro</p>`) + msg;
+  const titolo = t => (mod ? `Modifica · ${t}` : `${t} · ${nome(q)}`);
+  if (sheet.tipo === 'punto') return `<h2>${titolo(PUNTI[sheet.punto][0])}</h2>${minuto}
+    ${mod ? segQ('punto', Object.entries(PUNTI).map(([k, [l]]) => [k, l]), sheet.punto) : ''}
     <p class="lbl">Chi ha segnato? <span>facoltativo</span></p>${keys(s.inCampo[q], { sel: sheet.n, act: 'n' })}${piede('Salva')}`;
-  if (sheet.tipo === 'cartellino') return `<h2>Cartellino · ${nome(q)}</h2>${minuto}
+  if (sheet.tipo === 'cartellino') return `<h2>${titolo('Cartellino')}</h2>${minuto}
     <p class="lbl">Tipo</p>${segQ('colore', COLORI.filter(([c]) => c !== 'rosso20' || Q.gara.campionato === Q4.ELITE_20), sheet.colore)}
     <p class="lbl">Giocatore</p>${keys(s.inCampo[q], { sel: sheet.n, act: 'n' })}${piede('Salva', !sheet.colore || !sheet.n)}`;
   if (sheet.tipo === 'cambio') {
     const vietati = Object.entries(s.fuori[q]).filter(([, v]) => ['infortunio', 'commozione', 'rosso', 'temporaneo', 'temporaneo-scaduto', 'giallo'].includes(v)).map(([n]) => +n);
     const fuori = rosa.filter(n => !s.inCampo[q].includes(n)).sort((a, c) => a - c), r20 = sheet.motivo === 'rosso20';
-    return `<h2>${r20 ? "Sostituto del rosso 20'" : 'Cambio'} · ${nome(q)}</h2>${minuto}
+    return `<h2>${titolo(r20 ? "Sostituto del rosso 20'" : 'Cambio')}</h2>${minuto}
     ${r20 ? `<p class="hint">Entra al posto del n° ${sheet.esce}, espulso.</p>` : `<p class="lbl">Motivo</p>${segQ('motivo', MOTIVI, sheet.motivo)}
     ${Q4.TEMPORANEI.includes(sheet.motivo) ? '<p class="hint" style="margin:8px 0 0">Le temporanee contano in tempo reale: il conto non si ferma con il cronometro di gioco.</p>' : ''}
     ${sheet.motivo === 'infortunio' ? `<label class="chk"><input type="checkbox" data-q4="sleale" ${sheet.giocoSleale ? 'checked' : ''}> Infortunio per gioco sleale (3.33d)</label>` : ''}
@@ -279,13 +303,25 @@ document.addEventListener('click', async e => {
     case 'tab': sheet.tab = d.v; break;
     case 'n': sheet.n = sheet.n === +d.v ? null : +d.v; break;
     case 'esce': case 'entra': sheet[d.q4] = +d.v; sheet.errori = sheet.avvisi = null; break;
-    case 'motivo': case 'colore': sheet[d.q4] = d.v; sheet.errori = sheet.avvisi = null; break;
+    case 'motivo': case 'colore': case 'punto': sheet[d.q4] = d.v; sheet.errori = sheet.avvisi = null; break;
+    case 'squadra': if (sheet.q !== +d.v) Object.assign(sheet, { q: +d.v, n: null, esce: sheet.motivo === 'rosso20' ? sheet.esce : null, entra: null, errori: null, avvisi: null }); break;
+    case 'min': sheet.min = Math.max(1, sheet.min + +d.v); break;
+    case 'mod': {
+      const e = Q.eventi.find(x => x.id === +d.id);
+      sheet = { tipo: e.tipo, id: e.id, q: e.squadra, min: e.min, punto: e.punto, colore: e.colore, esce: e.esce, entra: e.entra,
+        motivo: e.motivo, giocoSleale: e.giocoSleale, nominato: e.nominato, n: e.n === '' || e.n == null ? null : +e.n };
+      break;
+    }
     case 'salva': {
       const forza = !!d.forza, s = sheet;
+      const dati = s.tipo === 'punto' ? { squadra: s.q, punto: s.punto, n: s.n || '' }
+        : s.tipo === 'cartellino' ? { squadra: s.q, n: s.n, colore: s.colore }
+          : { squadra: s.q, esce: s.esce, entra: s.entra, motivo: s.motivo, giocoSleale: !!s.giocoSleale, nominato: !!s.nominato };
       let r;
-      if (s.tipo === 'punto') { Q4.punto(Q, t, s.q, s.punto, s.n || ''); r = { ok: true, avvisi: [] }; }
-      if (s.tipo === 'cartellino') r = Q4.cartellino(Q, t, { squadra: s.q, n: s.n, colore: s.colore }, { forza });
-      if (s.tipo === 'cambio') r = Q4.cambio(Q, t, { squadra: s.q, esce: s.esce, entra: s.entra, motivo: s.motivo, giocoSleale: s.giocoSleale, nominato: s.nominato }, { forza });
+      if (s.id) r = Q4.modifica(Q, t, s.id, { ...dati, min: s.min }, { forza });
+      else if (s.tipo === 'punto') { Q4.punto(Q, t, s.q, s.punto, s.n || ''); r = { ok: true, avvisi: [] }; }
+      else if (s.tipo === 'cartellino') r = Q4.cartellino(Q, t, dati, { forza });
+      else r = Q4.cambio(Q, t, dati, { forza });
       if (!r.ok) Object.assign(s, { errori: r.errori, avvisi: r.avvisi }); // resta aperta: si corregge o si registra comunque
       else sheet = r.avvisi.length ? { tipo: 'avviso', avvisi: r.avvisi } : null; // registrato: gli avvisi restano a schermo finché non si chiudono
       break;
