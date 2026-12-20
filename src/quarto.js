@@ -340,7 +340,8 @@ export function perReferto(Q, now) {
   const s = stato(Q, now), E = Q.eventi, o = Q.orologio;
   const r = {
     tempi: [0, 1].map(i => ({ inizio: ora(o.inizi[i]), fine: ora(o.fini[i]) })),
-    punti: E.filter(e => e.tipo === 'punto').map(e => ({ squadra: e.squadra, tempo: t2(e.tempo), tipo: e.punto })),
+    // meta tecnica: sul referto una meta e una trasformazione (Riccardo, 20 dic 2026)
+    punti: E.filter(e => e.tipo === 'punto').flatMap(e => (e.punto === 'metaTecnica' ? ['meta', 'trasf'] : [e.punto]).map(tipo => ({ squadra: e.squadra, tempo: t2(e.tempo), tipo }))),
     sostTemp: [], sostDef: [], gialli: [], secondiGialli: [], rossi: [],
   };
   for (const q of [1, 2]) for (const t of s.temp[q]) {

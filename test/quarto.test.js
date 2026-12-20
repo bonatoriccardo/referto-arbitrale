@@ -329,3 +329,9 @@ test('modifica di un evento: cambio corretto con le regole di allora, minuto spo
   assert.deepEqual(Q4.perReferto(Q, at(37)).punti, [{ squadra: 2, tempo: 1, tipo: 'drop' }]);
   assert.equal(Q4.perReferto(Q, at(37)).sostDef.find(x => x.esce === '5').motivo, 'infortunio');
 });
+
+test('meta tecnica: sul referto una meta e una trasformazione', () => {
+  const Q = gara();
+  Q4.punto(Q, at(5), 2, 'metaTecnica');
+  assert.deepEqual(Q4.perReferto(Q, at(6)).punti, [{ squadra: 2, tempo: 1, tipo: 'meta' }, { squadra: 2, tempo: 1, tipo: 'trasf' }]);
+});

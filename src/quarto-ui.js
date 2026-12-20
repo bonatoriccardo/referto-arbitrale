@@ -7,7 +7,9 @@ const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KEY = 'quarto.v1';
 const PASSI = [['gara', 'Gara'], ['squadre', 'Squadre'], ['partita', 'Partita'], ['fine', 'Fine gara']];
-const PUNTI = { meta: ['Meta', 5], trasf: ['Trasf.', 2], puniz: ['Piazzato', 3], drop: ['Drop', 3] };
+const PUNTI = { meta: ['Meta', 5], trasf: ['Trasf.', 2], puniz: ['Piazzato', 3], drop: ['Drop', 3], metaTecnica: ['Meta tecnica', 7] };
+// Come si conta per il referto e il portale: la meta tecnica vale una meta e una trasformazione.
+const VALE = { meta: ['meta', 'metaTecnica'], trasf: ['trasf', 'metaTecnica'], puniz: ['puniz'], drop: ['drop'] };
 const MOTIVI = [['tattico', 'Tattico'], ['infortunio', 'Infortunio'], ['sangue', "Sangue · max 15'"], ['hia', "HIA · 12'"], ['sangueHia', "Sangue + HIA · 12'–17'"], ['commozione', 'Commozione · fuori']];
 const COLORI = [['giallo', "Giallo · 10'"], ['rosso', 'Rosso'], ['secondoGiallo', '2° giallo'], ['rosso20', "Rosso · 20'"]];
 const NOME_MOTIVO = Object.fromEntries([...MOTIVI.map(([k, l]) => [k, l.split(' · ')[0]]), ['rosso20', "Sostituto rosso 20'"]]);
@@ -121,7 +123,7 @@ function vPartita() {
     <div class="clock"><div class="t" data-clock>${mmss(Q4.gioco(Q, now()))}<small>${nt}</small></div><div class="cmd">${comandi}<button type="button" class="ref" data-q4="apri" data-tipo="regole">📖 Regole</button></div></div>
     ${timers(s)}
     <div class="teams">${[1, 2].map(q => `<div class="team"><div class="name">${nome(q)}</div><div class="pts">${sc[q]}</div>
-      <div class="add">${Object.entries(PUNTI).map(([k, [l, p]]) => btn(q, 'apri', l, `+${p}`, `data-tipo="punto" data-punto="${k}"`)).join('')}
+      <div class="add">${Object.entries(PUNTI).map(([k, [l, p]]) => btn(q, 'apri', l, k === 'metaTecnica' ? `+${p} · 5 + 2` : `+${p}`, `data-tipo="punto" data-punto="${k}"${k === 'metaTecnica' ? ' class="wide"' : ''}`)).join('')}
       ${btn(q, 'apri', 'Cambio', 'sost. / medici', 'data-tipo="cambio" class="alt"')}${btn(q, 'apri', 'Cartellino', 'giallo / rosso', 'data-tipo="cartellino" class="alt"')}</div>
       <p class="mini">In campo ${s.inCampo[q].length} · sostituzioni ${s.sostUsate[q]}/${Q.squadre[q].maxSost}
       <button type="button" class="link" data-q4="nocontest" data-q="${q}">${s.noContest[q] ? 'No-contest: sì' : 'Mischie contese'}</button></p></div>`).join('')}</div></div>
@@ -135,7 +137,7 @@ function vFine() {
   const aperte = [1, 2].flatMap(q => s.temp[q].filter(t => t.aperta));
   return `<h1>Fine gara</h1>
   <section class="panel"><h2>${nome(1)} ${sc[1]} – ${sc[2]} ${nome(2)}</h2><table class="tabella"><tr><th></th><th>${nome(1)}</th><th>${nome(2)}</th></tr>
-  ${riga('Mete', e => e.punto === 'meta')}${riga('Trasformazioni', e => e.punto === 'trasf')}${riga('Piazzati / drop', e => e.punto === 'puniz' || e.punto === 'drop')}
+  ${riga('Mete', e => VALE.meta.includes(e.punto))}${riga('Trasformazioni', e => VALE.trasf.includes(e.punto))}${riga('Piazzati / drop', e => e.punto === 'puniz' || e.punto === 'drop')}
   ${riga('Sostituzioni tattiche', e => e.tipo === 'cambio' && ['tattico', 'rosso20'].includes(e.motivo))}${riga('Sostituzioni per infortunio', e => e.tipo === 'cambio' && ['infortunio', 'commozione'].includes(e.motivo))}${riga('Temporanee', e => e.tipo === 'cambio' && Q4.TEMPORANEI.includes(e.motivo))}
   ${riga('Cartellini', e => e.tipo === 'cartellino')}</table></section>
   ${prospetto()}${elencoCambi(s)}
@@ -151,8 +153,8 @@ function vFine() {
 // Punti per squadra e per tempo: segnature andate a buon fine (solo quelle registrate).
 function prospetto() {
   const tempi = [...new Set([1, 2, ...Q.eventi.filter(e => e.tipo === 'punto').map(e => e.tempo)])].sort();
-  const conta = (q, t, k) => Q.eventi.filter(e => e.tipo === 'punto' && e.squadra === q && (t == null || e.tempo === t) && (k == null || e.punto === k));
-  const cella = (q, t) => `${Object.keys(PUNTI).map(k => `<td>${conta(q, t, k).length}</td>`).join('')}<td><b>${conta(q, t).reduce((x, e) => x + PUNTI[e.punto][1], 0)}</b></td>`;
+  const conta = (q, t, k) => Q.eventi.filter(e => e.tipo === 'punto' && e.squadra === q && (t == null || e.tempo === t) && (k == null || VALE[k].includes(e.punto)));
+  const cella = (q, t) => `${Object.keys(VALE).map(k => `<td>${conta(q, t, k).length}</td>`).join('')}<td><b>${conta(q, t).reduce((x, e) => x + PUNTI[e.punto][1], 0)}</b></td>`;
   return `<section class="panel"><h2>Prospetto punti</h2>${[1, 2].map(q => `<p class="lbl">${nome(q)}</p>
     <div class="scroll"><table class="tabella prosp"><tr><th></th><th>Mete</th><th>Trasf.</th><th>Punizioni</th><th>Drop</th><th>Punti</th></tr>
     ${tempi.map(t => `<tr><td>${Q4.nomeTempo(t)}</td>${cella(q, t)}</tr>`).join('')}<tr class="tot"><td>Totale</td>${cella(q)}</tr></table></div>`).join('')}</section>`;
